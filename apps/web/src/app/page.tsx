@@ -6,10 +6,10 @@ import {
 } from "@pdftoolkit/seo";
 import { HeroSearch } from "@/components/home/hero-search";
 import {
+  AboutPlatformSection,
+  AllPdfToolsSection,
   HowItWorksSection,
   PlatformBenefitsSection,
-  PopularToolsSection,
-  RemainingPdfToolsSection,
 } from "@/components/home/tool-sections";
 import { CompressionPresetsSection } from "@/components/home/compression-presets-section";
 import { SecurityPrivacySection } from "@/components/home/security-privacy-section";
@@ -32,25 +32,25 @@ export default function HomePage() {
 
       <HeroSearch />
 
-      {/* Display Slot 1 of max 2 per public page */}
+      {/* Display Slot 1 of max 2 per public page: Responsive Leaderboard */}
       <div className="container-pdftoolkit py-3">
         <AdvertisementSlot placement="HOME_TOP" />
       </div>
 
-      <PopularToolsSection />
+      <AllPdfToolsSection />
 
-      <RemainingPdfToolsSection />
-
-      <CompressionPresetsSection />
-
-      {/* Display Slot 2 of max 2 per public page */}
+      {/* Display Slot 2 of max 2 per public page: Native Banner / 300x250 */}
       <div className="container-pdftoolkit py-3">
         <AdvertisementSlot placement="HOME_CONTENT" />
       </div>
 
+      <CompressionPresetsSection />
+
       <HowItWorksSection />
 
       <PlatformBenefitsSection />
+
+      <AboutPlatformSection />
 
       <SecurityPrivacySection />
 

@@ -17,7 +17,23 @@ export function getCategoryMetadata(slug: string): Metadata {
       title: category.seoTitle,
       description: category.seoDescription,
       url: canonicalUrl,
+      siteName: DOMAIN_CONFIG.brandName,
       type: "website",
+      locale: "en_US",
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: `${category.title} — ${DOMAIN_CONFIG.brandName}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: category.seoTitle,
+      description: category.seoDescription,
+      images: ["/og-image.png"],
     },
   };
 }

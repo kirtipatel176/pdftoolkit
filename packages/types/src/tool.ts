@@ -70,6 +70,35 @@ export interface ToolDefinition {
   workspaceRoute?: string;
 }
 
+export type SearchIntent = "transactional" | "informational" | "navigational";
+
+export interface ToolFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface ToolSeoRegistryEntry {
+  toolId: string;
+  slug: string;
+  seoTitle: string;
+  metaDescription: string;
+  h1: string;
+  primaryKeyword: string;
+  secondaryKeywords: readonly string[];
+  longTailKeywords: readonly string[];
+  searchIntent: SearchIntent;
+  canonicalUrl: string;
+  ogTitle: string;
+  ogDescription: string;
+  ogImage: string;
+  faqs: readonly ToolFaqItem[];
+  relatedTools: readonly string[];
+  implementationStatus: ToolImplementationStatus;
+  verificationStatus: ToolVerificationStatus;
+  indexingEligibility: boolean;
+  lastModified: string;
+}
+
 export type CompressionPresetTargetType = "pdf" | "image";
 
 export interface CompressionPresetDefinition {

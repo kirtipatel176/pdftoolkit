@@ -1,0 +1,98 @@
+import fs from "node:fs";
+import path from "node:path";
+import { describe, it, expect } from "vitest";
+import {
+  HOMEPAGE_SEO,
+  TOOL_SEO_REGISTRY,
+  buildBreadcrumbJsonLd,
+  buildOrganizationJsonLd,
+  buildSoftwareAppJsonLd,
+  buildWebsiteJsonLd,
+  getIndexableToolSeoEntries,
+  getToolSeoEntry,
+  getVerifiedToolSeoContent,
+} from "@pdftoolkit/seo";
+import { getEnabledTools } from "@pdftoolkit/tool-registry";
+
+describe("Centralized SEO Registry & JSON-LD", () => {
+  it("configures exact Homepage SEO metadata", () => {
+    expect(HOMEPAGE_SEO.title).toBe(
+      "Free Online PDF Tools & PDF Converter | PDFToolkit"
+    );
+    expect(HOMEPAGE_SEO.h1).toBe("Free Online PDF Tools & Converters");
+    expect(HOMEPAGE_SEO.description).toBe(
+      "Merge, split, compress, convert and organize PDF files online for free with PDFToolkit. Easy-to-use PDF tools with no registration required."
+    );
+    expect(HOMEPAGE_SEO.canonicalUrl).toBe("https://pdftoolkit.in/");
+  });
+
+  it("marks only the 14 verified PDF tools as indexable and provides complete SEO fields", () => {
+    expect(TOOL_SEO_REGISTRY).toHaveLength(32);
+    const indexable = getIndexableToolSeoEntries();
+    expect(indexable).toHaveLength(14);
+
+    const publicDir = path.resolve(process.cwd(), "apps/web/public");
+    const canonicalSet = new Set<string>();
+    const titleSet = new Set<string>();
+    const h1Set = new Set<string>();
+
+    for (const entry of indexable) {
+      expect(entry.canonicalUrl).toBe(`https://pdftoolkit.in/${entry.slug}/`);
+      expect(entry.seoTitle.length).toBeGreaterThan(20);
+      expect(entry.metaDescription.length).toBeGreaterThan(50);
+      expect(entry.h1.length).toBeGreaterThan(10);
+      expect(entry.primaryKeyword.length).toBeGreaterThan(2);
+      expect(entry.secondaryKeywords.length).toBeGreaterThan(0);
+      expect(entry.longTailKeywords.length).toBeGreaterThan(0);
+      expect(entry.faqs.length).toBeGreaterThan(0);
+      expect(entry.relatedTools.length).toBeGreaterThan(0);
+      expect(entry.verificationStatus).toBe("verified");
+      expect(entry.implementationStatus).toBe("available");
+
+      canonicalSet.add(entry.canonicalUrl);
+      titleSet.add(entry.seoTitle);
+      h1Set.add(entry.h1);
+
+      const ogFile = path.join(publicDir, entry.ogImage.replace(/^\//, ""));
+      expect(fs.existsSync(ogFile)).toBe(true);
+
+      const content = getVerifiedToolSeoContent(entry.toolId);
+      expect(content).toBeDefined();
+      expect(content?.steps.length).toBeGreaterThanOrEqual(3);
+      expect(content?.settingsInfo.length).toBeGreaterThanOrEqual(1);
+      expect(content?.useCases.length).toBeGreaterThanOrEqual(1);
+      expect(content?.outputQualityInfo.length).toBeGreaterThan(10);
+      expect(content?.securityPrivacyInfo.length).toBeGreaterThan(10);
+    }
+
+    expect(canonicalSet.size).toBe(14);
+    expect(titleSet.size).toBe(14);
+    expect(h1Set.size).toBe(14);
+  });
+
+  it("builds valid JSON-LD without fabricated ratings or reviews", () => {
+    const website = buildWebsiteJsonLd();
+    const org = buildOrganizationJsonLd();
+    const breadcrumb = buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "PDF Tools", path: "/pdf-tools" },
+      { name: "Merge PDF", path: "/merge-pdf" },
+    ]);
+
+    expect(website["@type"]).toBe("WebSite");
+    expect(org["@type"]).toBe("Organization");
+
+    const items = breadcrumb.itemListElement as Array<{ item: string }>;
+    expect(items[0].item).toBe("https://pdftoolkit.in/");
+    expect(items[1].item).toBe("https://pdftoolkit.in/pdf-tools/");
+    expect(items[2].item).toBe("https://pdftoolkit.in/merge-pdf/");
+
+    for (const tool of getEnabledTools()) {
+      const appLd = buildSoftwareAppJsonLd(tool);
+      expect(appLd["@type"]).toBe("WebApplication");
+      expect(appLd).not.toHaveProperty("aggregateRating");
+      expect(appLd).not.toHaveProperty("review");
+      expect(getToolSeoEntry(tool.id)?.canonicalUrl).toBe(appLd.url);
+    }
+  });
+});

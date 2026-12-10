@@ -1,5 +1,6 @@
 import * as React from "react";
-import { CheckCircle2, Cpu, Shield, Zap } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, Cpu, Shield, Zap } from "lucide-react";
 import { getEnabledTools, getPopularTools } from "@pdftoolkit/tool-registry";
 import type { ToolDefinition } from "@pdftoolkit/types";
 import { ToolCard } from "@/components/tools/tool-card";
@@ -17,10 +18,10 @@ function ToolSectionBlock({ id, title, subtitle, tools }: SectionBlockProps) {
       <div className="container-pdftoolkit">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-[var(--color-heading)]">
+            <h2 className="text-2xl font-semibold tracking-normal text-[var(--color-heading)]">
               {title}
             </h2>
-            <p className="mt-1 text-sm text-[var(--color-body)]">{subtitle}</p>
+            <p className="mt-1 text-sm text-[var(--color-muted)]">{subtitle}</p>
           </div>
           <span className="text-xs font-medium text-[var(--color-muted)]">
             {tools.length} {tools.length === 1 ? "tool" : "tools"}
@@ -29,6 +30,21 @@ function ToolSectionBlock({ id, title, subtitle, tools }: SectionBlockProps) {
 
         <div className="mt-6 grid grid-cols-1 gap-[var(--grid-gap)] sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {tools.map((tool) => (
+            <ToolCard key={tool.id} tool={tool} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function AllPdfToolsSection() {
+  const allEnabled = getEnabledTools();
+  return (
+    <section id="pdf-tools" className="scroll-mt-20 pb-10 pt-2">
+      <div className="container-pdftoolkit">
+        <div className="grid grid-cols-1 gap-[var(--grid-gap)] sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          {allEnabled.map((tool) => (
             <ToolCard key={tool.id} tool={tool} />
           ))}
         </div>
@@ -56,7 +72,7 @@ export function RemainingPdfToolsSection() {
 
   return (
     <ToolSectionBlock
-      id="pdf-tools"
+      id="more-pdf-tools"
       title="More PDF Tools"
       subtitle="Organize pages, add page numbers, convert PNGs, and encrypt or unlock PDFs."
       tools={remaining}
@@ -67,44 +83,55 @@ export function RemainingPdfToolsSection() {
 export function HowItWorksSection() {
   const steps = [
     {
-      step: "1. Select PDF",
+      num: "1",
+      title: "Select your PDF files",
       detail:
-        "Choose a PDF tool and open the isolated workspace to pick files from your device.",
+        "Choose any of the 14 PDF tools and pick files directly from your device inside the isolated workspace.",
     },
     {
-      step: "2. Configure & Process",
+      num: "2",
+      title: "Configure and process locally",
       detail:
-        "Adjust page ranges, compression presets, or AES-256 encryption settings locally in your browser.",
+        "Set page ranges, compression quality or target size, or AES-256 encryption — all processed in your browser.",
     },
     {
-      step: "3. Verify & Download",
+      num: "3",
+      title: "Verify and download",
       detail:
-        "Outputs are structurally checked before enabling your manual Download Now button.",
+        "Every generated PDF, image, or ZIP bundle is structurally validated before your Download Now button unlocks.",
     },
   ];
 
   return (
-    <section id="how-it-works" className="scroll-mt-20 py-10">
+    <section id="how-it-works" className="scroll-mt-20 py-12">
       <div className="container-pdftoolkit">
-        <h2 className="text-2xl font-bold tracking-tight text-[var(--color-heading)]">
-          How It Works
-        </h2>
-        <p className="mt-1 text-sm text-[var(--color-body)]">
-          Three straightforward steps with zero account creation or permanent storage.
-        </p>
+        <div className="max-w-2xl">
+          <h2 className="text-2xl font-semibold tracking-normal text-[var(--color-heading)] sm:text-[32px] sm:leading-[40px]">
+            How PDFToolkit works
+          </h2>
+          <p className="mt-1.5 text-sm text-[var(--color-muted)]">
+            Three simple steps with zero registration, zero watermarks, and zero
+            permanent file storage.
+          </p>
+        </div>
 
         <div className="mt-6 grid grid-cols-1 gap-[var(--grid-gap)] md:grid-cols-3">
           {steps.map((item) => (
             <div
-              key={item.step}
-              className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
+              key={item.num}
+              className="flex items-start gap-3.5 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
             >
-              <h3 className="text-base font-semibold text-[var(--color-heading)]">
-                {item.step}
-              </h3>
-              <p className="mt-1.5 text-sm text-[var(--color-body)]">
-                {item.detail}
-              </p>
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary)] text-sm font-semibold text-white">
+                {item.num}
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-[var(--color-heading)]">
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-xs leading-5 text-[var(--color-muted)]">
+                  {item.detail}
+                </p>
+              </div>
             </div>
           ))}
         </div>
@@ -117,24 +144,28 @@ export function PlatformBenefitsSection() {
   const benefits = [
     {
       Icon: Cpu,
+      bg: "bg-[#2563EB]",
       title: "WebAssembly & Worker Powered",
       detail:
         "Compression and AES-256 encryption run in dedicated Web Workers so your browser stays responsive.",
     },
     {
       Icon: Shield,
+      bg: "bg-[#22C55E]",
       title: "Ad-Free Secure Workspace",
       detail:
         "File selection and processing run inside isolated workspaces free from third-party ad scripts.",
     },
     {
       Icon: Zap,
+      bg: "bg-[#F97316]",
       title: "Instant Browser Execution",
       detail:
         "Skip slow server upload queues for supported PDF workflows within device limits.",
     },
     {
       Icon: CheckCircle2,
+      bg: "bg-[#7C3AED]",
       title: "Validated Outputs",
       detail:
         "Every generated PDF, image, or ZIP bundle is checked before download becomes available.",
@@ -142,24 +173,118 @@ export function PlatformBenefitsSection() {
   ];
 
   return (
-    <section id="benefits" className="scroll-mt-20 border-t border-[var(--color-border)] bg-[var(--color-surface)] py-10">
+    <section
+      id="benefits"
+      className="scroll-mt-20 border-t border-[var(--color-border)] bg-[var(--color-surface)] py-12"
+    >
       <div className="container-pdftoolkit">
-        <h2 className="text-2xl font-bold tracking-tight text-[var(--color-heading)]">
-          Why Use PDFToolkit
-        </h2>
+        <div className="max-w-2xl">
+          <h2 className="text-2xl font-semibold tracking-normal text-[var(--color-heading)] sm:text-[32px] sm:leading-[40px]">
+            Why use PDFToolkit
+          </h2>
+          <p className="mt-1.5 text-sm text-[var(--color-muted)]">
+            Engineered for fast everyday PDF work without trading away privacy.
+          </p>
+        </div>
+
         <div className="mt-6 grid grid-cols-1 gap-[var(--grid-gap)] sm:grid-cols-2 lg:grid-cols-4">
-          {benefits.map(({ Icon, title, detail }) => (
+          {benefits.map(({ Icon, bg, title, detail }) => (
             <div
               key={title}
               className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-background)] p-5"
             >
-              <Icon className="h-5 w-5 text-[var(--color-primary)]" aria-hidden="true" />
-              <h3 className="mt-3 text-base font-semibold text-[var(--color-heading)]">
+              <span
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-button)] text-white ${bg}`}
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h3 className="mt-4 text-base font-semibold text-[var(--color-heading)]">
                 {title}
               </h3>
-              <p className="mt-1.5 text-sm text-[var(--color-body)]">{detail}</p>
+              <p className="mt-1.5 text-xs leading-5 text-[var(--color-muted)]">
+                {detail}
+              </p>
             </div>
           ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function AboutPlatformSection() {
+  return (
+    <section
+      id="about-platform"
+      className="scroll-mt-20 border-t border-[var(--color-border)] bg-[var(--color-background)] py-12"
+    >
+      <div className="container-pdftoolkit">
+        <div className="grid items-center gap-8 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
+              About PDFToolkit
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-normal text-[var(--color-heading)] sm:text-[32px] sm:leading-[40px]">
+              The PDF toolkit built for speed and privacy
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--color-body)] sm:text-base">
+              PDFToolkit brings 14 essential PDF tools together in one clean
+              browser-first workspace — from merging and organizing pages to
+              QPDF WebAssembly compression and AES-256 password protection —
+              with no accounts, no subscriptions, and no permanent server
+              storage.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Link
+                href="/tools/"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-primary)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
+              >
+                <span>Explore All 14 PDF Tools</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/about/"
+                className="inline-flex h-10 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-transparent px-4 text-sm font-semibold text-[var(--color-body)] transition-colors hover:bg-[var(--color-tertiary)]/50 hover:text-[var(--color-heading)]"
+              >
+                Learn About Us
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 lg:col-span-4">
+            <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-background)] p-4">
+              <p className="text-2xl font-semibold text-[var(--color-heading)]">
+                14
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--color-muted)]">
+                Verified PDF tools
+              </p>
+            </div>
+            <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-background)] p-4">
+              <p className="text-2xl font-semibold text-[var(--color-heading)]">
+                AES-256
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--color-muted)]">
+                PDF R6 encryption
+              </p>
+            </div>
+            <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-background)] p-4">
+              <p className="text-2xl font-semibold text-[var(--color-heading)]">
+                20 MB
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--color-muted)]">
+                Desktop PDF limit
+              </p>
+            </div>
+            <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-background)] p-4">
+              <p className="text-2xl font-semibold text-[var(--color-primary)]">
+                0
+              </p>
+              <p className="mt-0.5 text-xs text-[var(--color-muted)]">
+                Accounts or logins
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -19,7 +19,17 @@ interface NavGroup {
 
 const NAV_GROUPS: readonly NavGroup[] = [
   {
-    label: "Organize PDF",
+    label: "CONVERT PDF",
+    href: "/convert-pdf/",
+    items: [
+      { label: "PDF to JPG", href: "/pdf-to-jpg/" },
+      { label: "JPG to PDF", href: "/jpg-to-pdf/" },
+      { label: "PNG to PDF", href: "/png-to-pdf/" },
+      { label: "PDF to PNG", href: "/pdf-to-png/" },
+    ],
+  },
+  {
+    label: "ORGANIZE PDF",
     href: "/organize-pdf-tools/",
     items: [
       { label: "Merge PDF", href: "/merge-pdf/" },
@@ -32,32 +42,22 @@ const NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
-    label: "Compress PDF",
-    href: "/compress-pdf-tools/",
-    items: [
-      { label: "Compress PDF", href: "/compress-pdf/" },
-      { label: "Compress to 100 KB", href: "/compress-pdf/?target=100&unit=kb" },
-      { label: "Compress to 200 KB", href: "/compress-pdf/?target=200&unit=kb" },
-      { label: "Compress to 500 KB", href: "/compress-pdf/?target=500&unit=kb" },
-      { label: "Compress to 1 MB", href: "/compress-pdf/?target=1&unit=mb" },
-    ],
-  },
-  {
-    label: "Convert PDF",
-    href: "/convert-pdf/",
-    items: [
-      { label: "PDF to JPG", href: "/pdf-to-jpg/" },
-      { label: "JPG to PDF", href: "/jpg-to-pdf/" },
-      { label: "PNG to PDF", href: "/png-to-pdf/" },
-      { label: "PDF to PNG", href: "/pdf-to-png/" },
-    ],
-  },
-  {
-    label: "PDF Security",
+    label: "PDF SECURITY",
     href: "/pdf-security/",
     items: [
       { label: "Unlock PDF", href: "/unlock-pdf/" },
       { label: "Protect PDF", href: "/protect-pdf/" },
+    ],
+  },
+  {
+    label: "ALL PDF TOOLS",
+    href: "/tools/",
+    items: [
+      { label: "All 14 PDF Tools", href: "/tools/" },
+      { label: "Compress to 100 KB", href: "/compress-pdf/?target=100&unit=kb" },
+      { label: "Compress to 200 KB", href: "/compress-pdf/?target=200&unit=kb" },
+      { label: "Compress to 500 KB", href: "/compress-pdf/?target=500&unit=kb" },
+      { label: "Compress to 1 MB", href: "/compress-pdf/?target=1&unit=mb" },
     ],
   },
 ];
@@ -89,20 +89,32 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur-xs">
-      <div className="container-pdftoolkit flex h-[var(--header-height)] items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+      <div className="container-pdftoolkit flex h-[var(--header-height)] items-center justify-between gap-3">
         <BrandLogo />
 
         <nav
           aria-label="Primary navigation"
-          className="hidden lg:flex items-center gap-1"
+          className="hidden lg:flex items-center gap-1 xl:gap-2"
           onMouseLeave={() => setOpenDropdown(null)}
         >
           <Link
-            href="/tools/"
-            className="rounded-[var(--radius-button)] px-3 py-2 text-sm font-medium text-[var(--color-body)] transition-colors hover:bg-[var(--color-background)] hover:text-[var(--color-heading)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+            href="/merge-pdf/"
+            className="shrink-0 whitespace-nowrap rounded-[var(--radius-sm)] px-2 py-2 text-[11px] xl:text-xs font-semibold tracking-wide text-[var(--color-heading)] transition-colors hover:text-[var(--color-primary)]"
           >
-            All Tools
+            MERGE PDF
+          </Link>
+          <Link
+            href="/split-pdf/"
+            className="shrink-0 whitespace-nowrap rounded-[var(--radius-sm)] px-2 py-2 text-[11px] xl:text-xs font-semibold tracking-wide text-[var(--color-heading)] transition-colors hover:text-[var(--color-primary)]"
+          >
+            SPLIT PDF
+          </Link>
+          <Link
+            href="/compress-pdf/"
+            className="shrink-0 whitespace-nowrap rounded-[var(--radius-sm)] px-2 py-2 text-[11px] xl:text-xs font-semibold tracking-wide text-[var(--color-heading)] transition-colors hover:text-[var(--color-primary)]"
+          >
+            COMPRESS PDF
           </Link>
 
           {NAV_GROUPS.map((group) => {
@@ -110,7 +122,7 @@ export function Header() {
             return (
               <div
                 key={group.label}
-                className="relative"
+                className="relative shrink-0"
                 onMouseEnter={() => setOpenDropdown(group.label)}
               >
                 <button
@@ -122,20 +134,20 @@ export function Header() {
                       prev === group.label ? null : group.label
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded-[var(--radius-button)] px-3 py-2 text-sm font-medium text-[var(--color-body)] transition-colors hover:bg-[var(--color-background)] hover:text-[var(--color-heading)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer"
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[var(--radius-sm)] px-2 py-2 text-[11px] xl:text-xs font-semibold tracking-wide text-[var(--color-heading)] transition-colors hover:text-[var(--color-primary)] cursor-pointer"
                 >
                   <span>{group.label}</span>
                   <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
 
                 {isOpen && (
-                  <div className="absolute left-0 top-full z-50 mt-1 w-56 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-lg">
+                  <div className="absolute left-0 top-full z-50 mt-1 w-52 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-1.5 shadow-sm">
                     <Link
                       href={group.href}
                       onClick={() => setOpenDropdown(null)}
-                      className="block rounded-[6px] px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]"
+                      className="block rounded-[4px] px-3 py-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]"
                     >
-                      All {group.label}
+                      View {group.label}
                     </Link>
                     <div className="my-1 border-t border-[var(--color-border)]" />
                     {group.items.map((item) => (
@@ -143,7 +155,7 @@ export function Header() {
                         key={item.href}
                         href={item.href}
                         onClick={() => setOpenDropdown(null)}
-                        className="block rounded-[6px] px-3 py-2 text-sm text-[var(--color-heading)] hover:bg-[var(--color-background)] hover:text-[var(--color-primary)]"
+                        className="block rounded-[4px] px-3 py-2 text-sm text-[var(--color-heading)] hover:bg-[var(--color-background)] hover:text-[var(--color-primary)]"
                       >
                         {item.label}
                       </Link>
@@ -153,22 +165,21 @@ export function Header() {
               </div>
             );
           })}
+        </nav>
 
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={handleSearchFocus}
             aria-label="Search PDF tools"
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius-button)] px-3 py-2 text-sm font-medium text-[var(--color-body)] transition-colors hover:bg-[var(--color-background)] hover:text-[var(--color-heading)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer"
+            className="hidden lg:inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-[var(--color-heading)] hover:bg-[var(--color-background)] hover:text-[var(--color-primary)] cursor-pointer"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
-            <span>Search</span>
           </button>
-        </nav>
 
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-1 text-xs font-medium text-[var(--color-body)]">
+          <div className="hidden xl:inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-1 text-xs font-medium text-[var(--color-body)]">
             <ShieldCheck
-              className="h-3.5 w-3.5 text-[var(--color-success)]"
+              className="h-3.5 w-3.5 shrink-0 text-[var(--color-success)]"
               aria-hidden="true"
             />
             <span>100% Free · No Login</span>
@@ -176,7 +187,7 @@ export function Header() {
 
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-button)] border border-[var(--color-border)] text-[var(--color-heading)] hover:bg-[var(--color-background)] lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] text-[var(--color-heading)] hover:bg-[var(--color-background)] lg:hidden"
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-menu"
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}

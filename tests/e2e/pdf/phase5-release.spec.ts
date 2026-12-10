@@ -59,7 +59,7 @@ test.describe("Phase 5: PDF-Only Release Route Regression, Search & SEO", () => 
   }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toContainText(
-      "Every PDF tool. One simple place."
+      "Every PDF tool you need, in one place"
     );
 
     const headerText = await page.locator("header").innerText();
