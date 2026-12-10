@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "noEmit": true,
+    "paths": {
+      "@pdftoolkit/*": ["./packages/*/src/index.ts"],
+      "pdf-lib": ["./packages/pdf-engine/node_modules/pdf-lib"],
+      "fflate": ["./packages/pdf-engine/node_modules/fflate"]
+    }
+  },
+  "include": [
+    "playwright.config.ts",
+    "vitest.config.ts",
+    "tests/**/*.ts"
+  ]
+}

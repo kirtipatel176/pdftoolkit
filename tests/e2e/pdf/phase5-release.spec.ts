@@ -59,7 +59,7 @@ test.describe("Phase 5: PDF-Only Release Route Regression, Search & SEO", () => 
   }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toContainText(
-      "Every PDF tool you need, in one place"
+      "Free Online PDF Tools & Converters"
     );
 
     const headerText = await page.locator("header").innerText();
@@ -99,10 +99,9 @@ test.describe("Phase 5: PDF-Only Release Route Regression, Search & SEO", () => 
     page,
   }) => {
     await page.goto("/compress-pdf/?target=200&unit=kb");
-    const launchHref = await page
-      .getByRole("link", { name: /Select Files in Workspace/i })
-      .getAttribute("href");
-    expect(launchHref).toBe("/workspace/compress-pdf/?target=200&unit=kb");
+    await expect(
+      page.getByRole("link", { name: /Select Files in Workspace/i })
+    ).toHaveAttribute("href", "/workspace/compress-pdf/?target=200&unit=kb");
 
     await page.goto("/workspace/compress-pdf/?target=200&unit=kb");
     await expect(page.getByLabel(/Custom Target Size/i)).toBeChecked();

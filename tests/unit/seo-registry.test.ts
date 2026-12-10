@@ -83,9 +83,9 @@ describe("Centralized SEO Registry & JSON-LD", () => {
     expect(org["@type"]).toBe("Organization");
 
     const items = breadcrumb.itemListElement as Array<{ item: string }>;
-    expect(items[0].item).toBe("https://pdftoolkit.in/");
-    expect(items[1].item).toBe("https://pdftoolkit.in/pdf-tools/");
-    expect(items[2].item).toBe("https://pdftoolkit.in/merge-pdf/");
+    expect(items[0]?.item).toBe("https://pdftoolkit.in/");
+    expect(items[1]?.item).toBe("https://pdftoolkit.in/pdf-tools/");
+    expect(items[2]?.item).toBe("https://pdftoolkit.in/merge-pdf/");
 
     for (const tool of getEnabledTools()) {
       const appLd = buildSoftwareAppJsonLd(tool);
