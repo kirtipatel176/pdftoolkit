@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -17,7 +18,7 @@ export default defineConfig({
     headless: true,
     acceptDownloads: true,
     launchOptions: {
-      executablePath: cachedExecutable,
+      ...(fs.existsSync(cachedExecutable) ? { executablePath: cachedExecutable } : {}),
       args: ["--no-sandbox"],
     },
   },
