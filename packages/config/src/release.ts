@@ -1,6 +1,13 @@
-declare const process:
-  | { readonly env?: Record<string, string | undefined> }
-  | undefined;
+declare const process: {
+  readonly env: {
+    readonly NEXT_PUBLIC_RELEASE_SCOPE?: string;
+    readonly NEXT_PUBLIC_ENABLE_IMAGE_TOOLS?: string;
+    readonly NEXT_PUBLIC_ENABLE_APPLICATION_TOOLS?: string;
+    readonly NEXT_PUBLIC_ENABLE_ADVANCED_PDF_PRESETS?: string;
+    readonly NEXT_PUBLIC_ADS_ENABLED?: string;
+    readonly NEXT_PUBLIC_ENABLE_VIDEO_ADS?: string;
+  };
+};
 
 export type ReleaseScope = "pdf-only" | "full";
 
@@ -15,8 +22,7 @@ function parseBooleanFlag(
   return defaultValue;
 }
 
-const env = typeof process !== "undefined" ? process.env : undefined;
-const rawScope = env?.NEXT_PUBLIC_RELEASE_SCOPE?.trim().toLowerCase();
+const rawScope = process.env.NEXT_PUBLIC_RELEASE_SCOPE?.trim().toLowerCase();
 const releaseScope: ReleaseScope = rawScope === "full" ? "full" : "pdf-only";
 
 export const RELEASE_CONFIG = {
@@ -24,20 +30,20 @@ export const RELEASE_CONFIG = {
   ENABLE_PDF_TOOLS: true,
   ENABLE_IMAGE_TOOLS:
     releaseScope === "full" &&
-    parseBooleanFlag(env?.NEXT_PUBLIC_ENABLE_IMAGE_TOOLS, false),
+    parseBooleanFlag(process.env.NEXT_PUBLIC_ENABLE_IMAGE_TOOLS, false),
   ENABLE_APPLICATION_TOOLS:
     releaseScope === "full" &&
-    parseBooleanFlag(env?.NEXT_PUBLIC_ENABLE_APPLICATION_TOOLS, false),
+    parseBooleanFlag(process.env.NEXT_PUBLIC_ENABLE_APPLICATION_TOOLS, false),
   ENABLE_ADVANCED_PDF_PRESETS: parseBooleanFlag(
-    env?.NEXT_PUBLIC_ENABLE_ADVANCED_PDF_PRESETS,
+    process.env.NEXT_PUBLIC_ENABLE_ADVANCED_PDF_PRESETS,
     false
   ),
   ENABLE_LIVE_ADVERTISEMENTS: parseBooleanFlag(
-    env?.NEXT_PUBLIC_ADS_ENABLED,
+    process.env.NEXT_PUBLIC_ADS_ENABLED,
     false
   ),
   ENABLE_VIDEO_ADVERTISEMENTS: parseBooleanFlag(
-    env?.NEXT_PUBLIC_ENABLE_VIDEO_ADS,
+    process.env.NEXT_PUBLIC_ENABLE_VIDEO_ADS,
     false
   ),
   ENABLE_AUTOMATIC_DOWNLOAD: false,
