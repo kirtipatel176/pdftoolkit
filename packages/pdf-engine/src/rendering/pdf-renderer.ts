@@ -60,7 +60,7 @@ export class PDFRenderingEngine {
       params.pageNumbers.length
     );
     if (!totalPixelsCheck.allowed) {
-      await doc.destroy();
+      await loadingTask.destroy();
       throw new PDFLoadError(
         "PIXEL_LIMIT_EXCEEDED",
         totalPixelsCheck.reason ?? "Render job pixel limit exceeded."
@@ -160,7 +160,7 @@ export class PDFRenderingEngine {
         page.cleanup();
       }
     } finally {
-      await doc.destroy();
+      await loadingTask.destroy();
     }
 
     return results;
@@ -205,7 +205,7 @@ export class PDFRenderingEngine {
       page.cleanup();
       return url;
     } finally {
-      await doc.destroy();
+      await task.destroy();
     }
   }
 }

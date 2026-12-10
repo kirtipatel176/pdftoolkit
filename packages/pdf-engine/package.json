@@ -12,7 +12,7 @@
     "@pdftoolkit/validation-engine": "workspace:*",
     "fflate": "^0.8.2",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^5.0.0"
+    "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {
     "typescript": "^5.8.2"

@@ -26,5 +26,10 @@
     "turbo": "^2.5.0",
     "typescript": "^5.8.2",
     "vitest": "^3.1.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "tinypool": ">=2.1.2"
+    }
   }
 }
