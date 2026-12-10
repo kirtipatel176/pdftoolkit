@@ -12,7 +12,8 @@ Security headers (CSP, HSTS, COOP, WASM MIME types, and `/workspace/*` `no-store
 - **Root directory**: `/`
 - **Build command**: `pnpm run build`
 - **Deploy command**: `cd apps/web && npx wrangler deploy`
-- **Config**: `apps/web/wrangler.toml` (serves `apps/web/out` as Static Assets with `404-page` handling and `_headers`)
+- **Config**: `wrangler.toml` (root) or `apps/web/wrangler.toml` (serves `apps/web/out` as Static Assets with `404-page` handling and `_headers`)
+- **Domain Redirect (`www` → apex)**: Configure `www.pdftoolkit.in/*` → `https://pdftoolkit.in/$1` (301) via **Cloudflare Dashboard → Rules → Redirect Rules** (Cloudflare Workers `_redirects` only supports relative source paths).
 - **Environment variables**:
   - `NODE_VERSION=20.19.0`
   - Public `NEXT_PUBLIC_*` variables from `.env.example`
