@@ -1,0 +1,6 @@
+name = "pdftoolkit"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./apps/web/out"
+not_found_handling = "404-page"
