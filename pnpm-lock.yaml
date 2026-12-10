@@ -47,6 +47,9 @@ importers:
       '@pdftoolkit/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@pdftoolkit/download-manager':
+        specifier: workspace:*
+        version: link:../../packages/download-manager
       '@pdftoolkit/pdf-engine':
         specifier: workspace:*
         version: link:../../packages/pdf-engine
@@ -62,6 +65,12 @@ importers:
       '@pdftoolkit/types':
         specifier: workspace:*
         version: link:../../packages/types
+      '@pdftoolkit/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@pdftoolkit/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
       '@pdftoolkit/validation-engine':
         specifier: workspace:*
         version: link:../../packages/validation-engine
@@ -163,6 +172,22 @@ importers:
         specifier: ^5.8.2
         version: 5.9.3
 
+  packages/download-manager:
+    dependencies:
+      '@pdftoolkit/advertisement-manager':
+        specifier: workspace:*
+        version: link:../advertisement-manager
+      '@pdftoolkit/types':
+        specifier: workspace:*
+        version: link:../types
+      '@pdftoolkit/utils':
+        specifier: workspace:*
+        version: link:../utils
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+
   packages/pdf-engine:
     dependencies:
       '@neslinesli93/qpdf-wasm':
@@ -240,6 +265,38 @@ importers:
         version: 5.9.3
 
   packages/types:
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+
+  packages/ui:
+    dependencies:
+      '@pdftoolkit/utils':
+        specifier: workspace:*
+        version: link:../utils
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+    devDependencies:
+      '@types/react':
+        specifier: ^19.1.0
+        version: 19.3.3
+      react:
+        specifier: ^19.1.0
+        version: 19.3.1
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+
+  packages/utils:
+    dependencies:
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+      tailwind-merge:
+        specifier: ^3.2.0
+        version: 3.7.3
     devDependencies:
       typescript:
         specifier: ^5.8.2

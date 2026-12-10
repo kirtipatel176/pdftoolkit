@@ -20,7 +20,10 @@ const nextConfig: NextConfig = {
     "@pdftoolkit/security-engine",
     "@pdftoolkit/worker-manager",
     "@pdftoolkit/cleanup-manager",
+    "@pdftoolkit/download-manager",
     "@pdftoolkit/pdf-engine",
+    "@pdftoolkit/ui",
+    "@pdftoolkit/utils",
   ],
 };
 

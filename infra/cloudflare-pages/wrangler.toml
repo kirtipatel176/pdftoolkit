@@ -1,0 +1,5 @@
+# Cloudflare Pages configuration for PDFToolkit static export
+# Deploy with: pnpm --filter @pdftoolkit/web build && pnpm exec wrangler pages deploy apps/web/out
+name = "pdftoolkit"
+pages_build_output_dir = "../../apps/web/out"
+compatibility_date = "2026-12-01"

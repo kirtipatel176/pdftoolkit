@@ -44,10 +44,16 @@ export default defineConfig({
         __dirname,
         "packages/cleanup-manager/src/index.ts"
       ),
+      "@pdftoolkit/download-manager": path.resolve(
+        __dirname,
+        "packages/download-manager/src/index.ts"
+      ),
       "@pdftoolkit/pdf-engine": path.resolve(
         __dirname,
         "packages/pdf-engine/src/index.ts"
       ),
+      "@pdftoolkit/ui": path.resolve(__dirname, "packages/ui/src/index.ts"),
+      "@pdftoolkit/utils": path.resolve(__dirname, "packages/utils/src/index.ts"),
       "pdf-lib": path.resolve(
         __dirname,
         "packages/pdf-engine/node_modules/pdf-lib"
