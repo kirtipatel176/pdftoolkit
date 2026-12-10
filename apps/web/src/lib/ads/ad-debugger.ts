@@ -12,8 +12,12 @@ export type AdDebugEventType =
 
 export interface AdDebugRecord {
   placementId: AdPlacementId;
+  pathname?: string;
+  routeEligible?: boolean;
+  deviceEligible?: boolean;
   enabled: boolean;
   containerMounted: boolean;
+  containerDimensions?: string;
   scriptRequested: boolean;
   scriptLoaded: boolean;
   scriptFailed: boolean;

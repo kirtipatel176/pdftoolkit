@@ -46,14 +46,21 @@ describe("Adsterra Centralized Configuration & Feature Flags", () => {
     expect(ADSTERRA_BANNERS["300x250"].key).toBe("53fcb424dcbfad663e9ce49459f45635");
     expect(ADSTERRA_BANNERS["728x90"].key).toBe("6f8a2109c1800d56e96a3860a76148b7");
 
+    expect(ADSTERRA_BANNERS["728x90"].invokeScriptUrl).toBe(
+      "https://bauval.org/22/6f8a2109c1800d56e96a3860a76148b7"
+    );
+    expect(ADSTERRA_BANNERS["728x90"].enabled).toBe(true);
+
     for (const banner of Object.values(ADSTERRA_BANNERS)) {
       expect(banner.format).toBe("iframe");
       expect(banner.params).toEqual({});
-      expect(banner.invokeScriptUrl).toBe("");
-      expect(banner.enabled).toBe(false);
+      if (banner.id !== "728x90") {
+        expect(banner.invokeScriptUrl).toBe("");
+        expect(banner.enabled).toBe(false);
+      }
     }
 
-    expect(getIncompleteAdsterraBanners()).toHaveLength(6);
+    expect(getIncompleteAdsterraBanners()).toHaveLength(5);
     expect(ADSTERRA_NATIVE_BANNER.containerId).toBe(
       "container-4450e4289b4eae9cabcf57f2d7ede996"
     );
@@ -102,17 +109,14 @@ describe("Adsterra Security, Isolation & Responsive Selection", () => {
   });
 
   it("refuses to build srcDoc for incomplete banners and isolates complete banners", () => {
-    expect(buildIsolatedBannerSrcDoc(ADSTERRA_BANNERS["728x90"])).toBeNull();
+    expect(buildIsolatedBannerSrcDoc(ADSTERRA_BANNERS["300x250"])).toBeNull();
 
-    const completeBanner = {
-      ...ADSTERRA_BANNERS["728x90"],
-      enabled: true,
-      invokeScriptUrl:
-        "https://www.highperformanceformat.com/6f8a2109c1800d56e96a3860a76148b7/invoke.js",
-    };
-    const srcDoc = buildIsolatedBannerSrcDoc(completeBanner);
+    const srcDoc = buildIsolatedBannerSrcDoc(ADSTERRA_BANNERS["728x90"]);
     expect(srcDoc).toContain("window.atOptions");
     expect(srcDoc).toContain("6f8a2109c1800d56e96a3860a76148b7");
+    expect(srcDoc).toContain(
+      "https://bauval.org/22/6f8a2109c1800d56e96a3860a76148b7"
+    );
   });
 
   it("selects ad sizes based on container width and enforces max 2 slots + unique container IDs", () => {

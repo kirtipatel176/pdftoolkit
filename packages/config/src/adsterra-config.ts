@@ -151,12 +151,10 @@ export const ADSTERRA_BANNERS: Record<AdsterraBannerUnitId, AdsterraBannerConfig
     width: 728,
     height: 90,
     params: {},
-    invokeScriptUrl: cleanEnvUrl(
-      process.env.NEXT_PUBLIC_ADSTERRA_BANNER_728X90_SCRIPT_URL
-    ),
-    enabled: Boolean(
-      cleanEnvUrl(process.env.NEXT_PUBLIC_ADSTERRA_BANNER_728X90_SCRIPT_URL)
-    ),
+    invokeScriptUrl:
+      cleanEnvUrl(process.env.NEXT_PUBLIC_ADSTERRA_BANNER_728X90_SCRIPT_URL) ||
+      "https://bauval.org/22/6f8a2109c1800d56e96a3860a76148b7",
+    enabled: true,
   },
 };
 
