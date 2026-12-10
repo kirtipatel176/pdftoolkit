@@ -1,0 +1,11 @@
+title = "PDFToolkit Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore lockfiles and build artifacts"
+paths = [
+  '''pnpm-lock\.yaml''',
+  '''apps/web/out/''',
+]

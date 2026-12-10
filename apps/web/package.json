@@ -1,0 +1,46 @@
+{
+  "name": "@pdftoolkit/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.0.1",
+    "@pdftoolkit/advertisement-manager": "workspace:*",
+    "@pdftoolkit/analytics": "workspace:*",
+    "@pdftoolkit/cleanup-manager": "workspace:*",
+    "@pdftoolkit/config": "workspace:*",
+    "@pdftoolkit/pdf-engine": "workspace:*",
+    "@pdftoolkit/security-engine": "workspace:*",
+    "@pdftoolkit/seo": "workspace:*",
+    "@pdftoolkit/tool-registry": "workspace:*",
+    "@pdftoolkit/types": "workspace:*",
+    "@pdftoolkit/validation-engine": "workspace:*",
+    "@pdftoolkit/worker-manager": "workspace:*",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.511.0",
+    "next": "^16.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-hook-form": "^7.56.0",
+    "tailwind-merge": "^3.2.0",
+    "zod": "^3.24.3",
+    "zustand": "^5.0.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^9.25.0",
+    "eslint-config-next": "^16.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.2"
+  }
+}

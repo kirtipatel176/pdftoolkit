@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+apps/web/.next/
+apps/web/out/
+
+# Turbo
+.turbo/
+
+# Testing & Coverage
+coverage/
+playwright-report/
+test-results/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS & Editor
+.DS_Store
+*.tsbuildinfo
+.vscode/
+.idea/

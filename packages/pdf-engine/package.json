@@ -1,0 +1,23 @@
+{
+  "name": "@pdftoolkit/pdf-engine",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@neslinesli93/qpdf-wasm": "^0.3.1",
+    "@pdftoolkit/config": "workspace:*",
+    "@pdftoolkit/security-engine": "workspace:*",
+    "@pdftoolkit/types": "workspace:*",
+    "@pdftoolkit/validation-engine": "workspace:*",
+    "fflate": "^0.8.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^5.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

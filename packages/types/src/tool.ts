@@ -1,0 +1,80 @@
+export type ToolCategory = "pdf" | "image" | "application";
+
+export type ToolBadgeCategory =
+  | "pdf"
+  | "image"
+  | "compression"
+  | "conversion"
+  | "security"
+  | "application";
+
+export type ToolImplementationStatus =
+  | "planned"
+  | "development"
+  | "beta"
+  | "available";
+
+export type ProcessingStrategy =
+  | "browser-only"
+  | "browser-preferred"
+  | "hybrid"
+  | "server-required";
+
+export type SupportedFormat =
+  | "pdf"
+  | "jpg"
+  | "jpeg"
+  | "png"
+  | "webp"
+  | "heic"
+  | "zip";
+
+export interface ToolFileLimits {
+  /** Maximum individual file size in decimal bytes (1 MB = 1,000,000 bytes). */
+  maxFileSizeBytes: number;
+  /** Maximum batch size in decimal bytes. */
+  maxBatchSizeBytes: number;
+  /** Maximum files allowed in a single batch. */
+  maxFiles: number;
+  /** Maximum PDF pages per file, when applicable. */
+  maxPagesPerFile?: number;
+  /** Maximum image megapixels, when applicable. */
+  maxMegapixels?: number;
+}
+
+export interface ToolDefinition {
+  id: string;
+  name: string;
+  slug: string;
+  category: ToolCategory;
+  accentCategory: ToolBadgeCategory;
+  description: string;
+  icon: string;
+  keywords: readonly string[];
+  inputFormats: readonly SupportedFormat[];
+  outputFormats: readonly SupportedFormat[];
+  limits: ToolFileLimits;
+  processingStrategy: ProcessingStrategy;
+  adEligible: boolean;
+  popular?: boolean;
+  seoTitle: string;
+  seoDescription: string;
+  relatedTools: readonly string[];
+  status: ToolImplementationStatus;
+}
+
+export type CompressionPresetTargetType = "pdf" | "image";
+
+export interface CompressionPresetDefinition {
+  id: string;
+  slug: string;
+  targetType: CompressionPresetTargetType;
+  targetSizeBytes: number;
+  label: string;
+  title: string;
+  description: string;
+  seoTitle: string;
+  seoDescription: string;
+  relatedToolId: string;
+  status: ToolImplementationStatus;
+}
