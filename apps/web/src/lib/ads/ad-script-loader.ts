@@ -9,11 +9,13 @@ export interface LoadAdScriptOptions {
   fetchPriority?: "high" | "low" | "auto";
   dataCfAsync?: "false";
   targetElement?: HTMLElement | null;
+  reexecuteIfTargetEmpty?: boolean;
 }
 
 /**
- * Loads an allowlisted external advertisement script at most once per URL,
- * preventing duplicate injection across React Strict Mode remounts and route changes.
+ * Loads an allowlisted external advertisement script at most once per URL
+ * (or re-executes when a container-bound native slot remounts empty after navigation),
+ * preventing duplicate injection across React Strict Mode remounts.
  */
 export function loadAdScriptOnce(options: LoadAdScriptOptions): Promise<void> {
   if (typeof document === "undefined") {
@@ -24,21 +26,31 @@ export function loadAdScriptOnce(options: LoadAdScriptOptions): Promise<void> {
     return Promise.reject(new Error("Blocked non-allowlisted ad script URL."));
   }
 
-  if (loadedScripts.has(options.src)) {
-    return Promise.resolve();
-  }
-
   const existingPromise = pendingLoads.get(options.src);
   if (existingPromise) {
     return existingPromise;
   }
 
+  const shouldReexecuteForEmptyTarget = Boolean(
+    options.reexecuteIfTargetEmpty &&
+      options.targetElement &&
+      options.targetElement.childElementCount === 0
+  );
+
+  if (loadedScripts.has(options.src) && !shouldReexecuteForEmptyTarget) {
+    return Promise.resolve();
+  }
+
   const existingTag = document.querySelector<HTMLScriptElement>(
     `script[data-adsterra-src="${CSS.escape(options.src)}"]`
   );
-  if (existingTag) {
+  if (existingTag && !shouldReexecuteForEmptyTarget) {
     loadedScripts.add(options.src);
     return Promise.resolve();
+  }
+
+  if (existingTag && shouldReexecuteForEmptyTarget) {
+    existingTag.remove();
   }
 
   const promise = new Promise<void>((resolve, reject) => {

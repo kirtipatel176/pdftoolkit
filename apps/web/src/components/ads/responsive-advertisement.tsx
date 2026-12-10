@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { AD_PLACEMENTS, AD_SIZE_DIMENSIONS } from "@pdftoolkit/config";
-import type { AdPlacementId } from "@pdftoolkit/types";
+import type { AdPlacementId, AdSize } from "@pdftoolkit/types";
 import { useAdvertisement } from "@/hooks/use-advertisement";
 import { useResponsiveAd } from "@/hooks/use-responsive-ad";
+import { recordAdDebugEvent } from "@/lib/ads/ad-debugger";
 import { isAdsterraBannerUnitId } from "@/lib/ads/ad-lifecycle-manager";
 import {
   canRenderAdsterraBannerSize,
@@ -18,13 +19,22 @@ export interface ResponsiveAdvertisementProps {
   className?: string;
 }
 
+function isLiveAdSizeAvailable(size: AdSize): boolean {
+  if (size === "native-4x1") {
+    return canRenderAdsterraNativeBanner();
+  }
+  if (isAdsterraBannerUnitId(size)) {
+    return canRenderAdsterraBannerSize(size);
+  }
+  return false;
+}
+
 export function ResponsiveAdvertisement({
   placement,
   className = "",
 }: ResponsiveAdvertisementProps) {
   const config = AD_PLACEMENTS[placement];
   const asideRef = React.useRef<HTMLElement | null>(null);
-  const { selectedSize } = useResponsiveAd(placement, asideRef);
   const {
     lifecycleState,
     setLifecycleState,
@@ -35,13 +45,37 @@ export function ResponsiveAdvertisement({
     consentGranted,
   } = useAdvertisement(placement);
 
+  const shouldMeasure =
+    config.enabled && !isWorkspace && (isPreviewMode || (liveActive && hasConsent));
+
+  const sizeAvailabilityCheck = React.useCallback(
+    (size: AdSize) => (liveActive ? isLiveAdSizeAvailable(size) : true),
+    [liveActive]
+  );
+
+  const { selectedSize } = useResponsiveAd(placement, asideRef, {
+    enabled: shouldMeasure,
+    isSizeAvailable: sizeAvailabilityCheck,
+  });
+
   const [inView, setInView] = React.useState(!config.lazyLoad);
   const [renderState, setRenderState] = React.useState<
     "IDLE" | "DISPLAYED" | "UNAVAILABLE" | "FAILED"
   >("IDLE");
 
   React.useEffect(() => {
-    if (!config.lazyLoad || inView) return;
+    if (!shouldMeasure) return;
+    recordAdDebugEvent(placement, "containerMounted", {
+      enabled: config.enabled && liveActive,
+      detail: `size=${selectedSize ?? "measuring"}`,
+    });
+    return () => {
+      recordAdDebugEvent(placement, "cleanup");
+    };
+  }, [config.enabled, liveActive, placement, selectedSize, shouldMeasure]);
+
+  React.useEffect(() => {
+    if (!config.lazyLoad || inView || !shouldMeasure) return;
     const el = asideRef.current;
     if (!el || typeof IntersectionObserver === "undefined") {
       setInView(true);
@@ -58,7 +92,7 @@ export function ResponsiveAdvertisement({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [config.lazyLoad, inView]);
+  }, [config.lazyLoad, inView, shouldMeasure, selectedSize]);
 
   if (!config.enabled || isWorkspace) {
     return null;
@@ -69,11 +103,12 @@ export function ResponsiveAdvertisement({
     return null;
   }
 
-  const activeSize = selectedSize ?? config.mobileSize;
-  const dims = AD_SIZE_DIMENSIONS[activeSize];
+  const activeSize =
+    selectedSize ?? (liveActive ? null : config.mobileSize);
 
   // Dev / Preview Mode: reserve dimensions and display slot + resolved size without firing real impressions.
-  if (!liveActive && isPreviewMode) {
+  if (!liveActive && isPreviewMode && activeSize) {
+    const dims = AD_SIZE_DIMENSIONS[activeSize];
     return (
       <aside
         ref={asideRef}
@@ -103,10 +138,11 @@ export function ResponsiveAdvertisement({
     );
   }
 
-  if (!hasConsent || lifecycleState === "BLOCKED") {
+  if (!hasConsent || lifecycleState === "BLOCKED" || !activeSize) {
     return null;
   }
 
+  const dims = AD_SIZE_DIMENSIONS[activeSize];
   const canRenderNative =
     activeSize === "native-4x1" && canRenderAdsterraNativeBanner();
   const canRenderBanner =

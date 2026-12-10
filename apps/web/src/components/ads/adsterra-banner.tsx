@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { AdPlacementId, AdsterraBannerUnitId } from "@pdftoolkit/types";
 import { buildIsolatedBannerSrcDoc } from "@/lib/ads/ad-security";
+import { recordAdDebugEvent } from "@/lib/ads/ad-debugger";
 import { getAdsterraBanner } from "@/lib/ads/adsterra-provider";
 import { trackAdEvent } from "@/lib/ads/ad-analytics";
 
@@ -28,6 +29,9 @@ export function AdsterraBanner({
   React.useEffect(() => {
     if (!srcDoc) {
       onStatusChange?.("UNAVAILABLE");
+      recordAdDebugEvent(placement, "unavailable", {
+        detail: "INCOMPLETE_BANNER_SCRIPT",
+      });
       trackAdEvent({
         event: "ad_unavailable",
         placement,
@@ -59,6 +63,8 @@ export function AdsterraBanner({
       }}
       onLoad={() => {
         onStatusChange?.("DISPLAYED");
+        recordAdDebugEvent(placement, "iframeCreated", { detail: unitId });
+        recordAdDebugEvent(placement, "scriptLoaded", { detail: unitId });
         trackAdEvent({
           event: "ad_script_loaded",
           placement,
@@ -67,6 +73,9 @@ export function AdsterraBanner({
       }}
       onError={() => {
         onStatusChange?.("FAILED");
+        recordAdDebugEvent(placement, "scriptFailed", {
+          detail: "IFRAME_LOAD_FAILED",
+        });
         trackAdEvent({
           event: "ad_error",
           placement,

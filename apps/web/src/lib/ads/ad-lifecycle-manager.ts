@@ -11,7 +11,8 @@ import type {
 
 export function selectResponsiveAdSizeForContainer(
   placement: AdPlacementId,
-  containerWidth: number
+  containerWidth: number,
+  isSizeAvailable?: (size: AdSize) => boolean
 ): AdSize | null {
   const config = AD_PLACEMENTS[placement];
   if (!config.enabled || containerWidth <= 0) return null;
@@ -26,11 +27,17 @@ export function selectResponsiveAdSizeForContainer(
     candidates.push(config.mobileSize);
   } else {
     candidates.push(config.mobileSize);
+    if (config.preferNativeOnDesktop) {
+      candidates.push(config.desktopSize);
+    }
   }
 
   for (const size of candidates) {
+    if (isSizeAvailable && !isSizeAvailable(size)) {
+      continue;
+    }
     if (size === "native-4x1") {
-      if (containerWidth >= 320) return size;
+      if (containerWidth >= 300) return size;
       continue;
     }
     const dims = AD_SIZE_DIMENSIONS[size];

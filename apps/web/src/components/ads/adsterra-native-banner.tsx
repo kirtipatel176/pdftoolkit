@@ -4,8 +4,9 @@ import * as React from "react";
 import { ADSTERRA_NATIVE_BANNER } from "@pdftoolkit/config";
 import type { AdPlacementId } from "@pdftoolkit/types";
 import { useAdvertisementContext } from "./advertisement-provider";
-import { loadAdScriptOnce } from "@/lib/ads/ad-script-loader";
 import { trackAdEvent } from "@/lib/ads/ad-analytics";
+import { recordAdDebugEvent } from "@/lib/ads/ad-debugger";
+import { loadAdScriptOnce } from "@/lib/ads/ad-script-loader";
 
 interface AdsterraNativeBannerProps {
   placement: AdPlacementId;
@@ -19,24 +20,35 @@ export function AdsterraNativeBanner({
   onStatusChange,
 }: AdsterraNativeBannerProps) {
   const { claimContainerId, releaseContainerId } = useAdvertisementContext();
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
     const id = ADSTERRA_NATIVE_BANNER.containerId;
     if (!claimContainerId(id)) {
       onStatusChange?.("UNAVAILABLE");
+      recordAdDebugEvent(placement, "unavailable", {
+        detail: `duplicate container ${id}`,
+      });
       return;
     }
 
     let cancelled = false;
+    recordAdDebugEvent(placement, "scriptRequested", {
+      detail: ADSTERRA_NATIVE_BANNER.scriptUrl,
+    });
+
     loadAdScriptOnce({
       src: ADSTERRA_NATIVE_BANNER.scriptUrl,
       async: ADSTERRA_NATIVE_BANNER.async,
       fetchPriority: ADSTERRA_NATIVE_BANNER.fetchPriority,
       dataCfAsync: ADSTERRA_NATIVE_BANNER.dataCfAsync,
+      targetElement: containerRef.current,
+      reexecuteIfTargetEmpty: true,
     })
       .then(() => {
         if (cancelled) return;
         onStatusChange?.("DISPLAYED");
+        recordAdDebugEvent(placement, "scriptLoaded");
         trackAdEvent({
           event: "ad_script_loaded",
           placement,
@@ -46,6 +58,9 @@ export function AdsterraNativeBanner({
       .catch(() => {
         if (cancelled) return;
         onStatusChange?.("FAILED");
+        recordAdDebugEvent(placement, "scriptFailed", {
+          detail: "NATIVE_SCRIPT_FAILED",
+        });
         trackAdEvent({
           event: "ad_error",
           placement,
@@ -68,6 +83,7 @@ export function AdsterraNativeBanner({
 
   return (
     <div
+      ref={containerRef}
       id={ADSTERRA_NATIVE_BANNER.containerId}
       className="w-full max-w-full overflow-hidden"
     />
