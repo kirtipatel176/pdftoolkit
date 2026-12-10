@@ -25,6 +25,9 @@ export function selectResponsiveAdSizeForContainer(
   } else if (containerWidth >= 768) {
     if (config.tabletSize) candidates.push(config.tabletSize);
     candidates.push(config.mobileSize);
+    if (config.preferNativeOnDesktop) {
+      candidates.push(config.desktopSize);
+    }
   } else {
     candidates.push(config.mobileSize);
     if (config.preferNativeOnDesktop) {

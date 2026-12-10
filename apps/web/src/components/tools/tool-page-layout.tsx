@@ -213,6 +213,11 @@ export function ToolPageLayout({
         </div>
       </section>
 
+      {/* Content Ad Slot (2 of max 2 on tablet/mobile; capped on desktop when TOOL_SIDEBAR is active) */}
+      <div className="container-pdftoolkit py-4">
+        <AdvertisementSlot placement="TOOL_CONTENT" />
+      </div>
+
       {/* Tool-Specific Settings & Common Use Cases */}
       {(settingsInfo.length > 0 || useCases.length > 0) && (
         <section className="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-10">

@@ -23,12 +23,19 @@ export function useResponsiveAd(
 
     const el = containerRef.current;
     const updateWidth = () => {
-      const measured = el
-        ? Math.floor(el.getBoundingClientRect().width)
-        : Math.floor(window.innerWidth);
-      const width = measured > 0 ? measured : Math.floor(window.innerWidth);
-      if (width > 0) {
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        const isHidden =
+          rect.width === 0 || window.getComputedStyle(el).display === "none";
+        const width = isHidden ? 0 : Math.floor(rect.width);
         setContainerWidth((prev) => (prev === width ? prev : width));
+        return;
+      }
+      const viewportWidth = Math.floor(window.innerWidth);
+      if (viewportWidth > 0) {
+        setContainerWidth((prev) =>
+          prev === viewportWidth ? prev : viewportWidth
+        );
       }
     };
 
