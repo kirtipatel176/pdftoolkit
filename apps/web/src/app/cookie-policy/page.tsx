@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import { DOMAIN_CONFIG } from "@pdftoolkit/config";
+import { buildBreadcrumbJsonLd } from "@pdftoolkit/seo";
+import { InfoPageLayout } from "@/components/layout/info-page-layout";
+
+export const metadata: Metadata = {
+  title: "Cookie Policy | PDFToolkit",
+  description:
+    "How PDFToolkit handles cookies, consent preferences, and privacy-isolated workspaces.",
+  alternates: { canonical: `${DOMAIN_CONFIG.canonicalOrigin}/cookie-policy/` },
+};
+
+export default function CookiePolicyPage() {
+  const jsonLd = buildBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Cookie Policy", path: "/cookie-policy" },
+  ]);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <InfoPageLayout
+        title="Cookie Policy"
+        description="Transparent information about cookies and browser storage on PDFToolkit."
+        lastUpdated="December 10, 2026"
+      >
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold text-[var(--color-heading)]">
+            1. Essential Storage
+          </h2>
+          <p>
+            PDFToolkit does not require user accounts or authentication cookies.
+            Selected PDF files and passwords are kept in short-lived memory
+            only and are not persisted in cookies, <code>localStorage</code>, or{" "}
+            <code>sessionStorage</code>.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold text-[var(--color-heading)]">
+            2. Analytics &amp; Advertising Cookies
+          </h2>
+          <p>
+            Optional analytics and public-page advertisement scripts are disabled
+            until provider approval and required user consent are granted.
+            Workspace routes (<code>/workspace/*</code>) never load third-party
+            advertising scripts.
+          </p>
+        </section>
+      </InfoPageLayout>
+    </>
+  );
+}

@@ -4,7 +4,7 @@ import {
   mbToBytes,
   validateBasicFile,
 } from "@pdftoolkit/config";
-import { CATEGORY_PAGES } from "@pdftoolkit/tool-registry";
+import { CATEGORY_PAGES, getEnabledCategories } from "@pdftoolkit/tool-registry";
 import {
   AdvertisementLifecycleManager,
   DownloadAdvertisementController,
@@ -41,16 +41,17 @@ describe("Basic file validation", () => {
 });
 
 describe("Category pages registry", () => {
-  it("defines all 7 required category pages", () => {
-    expect(CATEGORY_PAGES.map((c) => c.path)).toEqual([
+  it("enables only the 6 PDF-only category pages while preserving future category configs", () => {
+    expect(getEnabledCategories().map((c) => c.path)).toEqual([
       "/tools",
       "/pdf-tools",
-      "/image-tools",
-      "/compression-tools",
-      "/conversion-tools",
+      "/organize-pdf-tools",
+      "/compress-pdf-tools",
+      "/convert-pdf",
       "/pdf-security",
-      "/application-tools",
     ]);
+    expect(CATEGORY_PAGES.some((c) => c.path === "/image-tools" && !c.enabled)).toBe(true);
+    expect(CATEGORY_PAGES.some((c) => c.path === "/application-tools" && !c.enabled)).toBe(true);
   });
 });
 

@@ -1,4 +1,6 @@
+import { RELEASE_CONFIG } from "@pdftoolkit/config";
 import type { ToolDefinition } from "@pdftoolkit/types";
+import { isToolEnabledForRelease } from "./queries";
 
 export interface CategoryPageDefinition {
   slug: string;
@@ -8,6 +10,7 @@ export interface CategoryPageDefinition {
   description: string;
   seoTitle: string;
   seoDescription: string;
+  enabled: boolean;
   filter: (tool: ToolDefinition) => boolean;
   relatedCategories: readonly string[];
   faqs: readonly { question: string; answer: string }[];
@@ -17,25 +20,31 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
   {
     slug: "tools",
     path: "/tools",
-    title: "All Tools",
-    heading: "All PDF, Image & Application Tools",
+    title: "All PDF Tools",
+    heading: "All Online PDF Tools",
     description:
-      "Browse all 32 planned PDFToolkit utilities in one place. Free, fast, and privacy-first.",
-    seoTitle: "All 32 Online PDF & Image Tools | PDFToolkit",
+      "Browse all 14 verified browser-first PDF tools on PDFToolkit. Free, fast, and no registration required.",
+    seoTitle: "All 14 Free Online PDF Tools | PDFToolkit",
     seoDescription:
-      "Explore all 32 PDF, image, compression, conversion, security, and application tools on PDFToolkit.",
-    filter: () => true,
-    relatedCategories: ["pdf-tools", "image-tools", "compression-tools"],
+      "Explore all 14 verified PDF tools on PDFToolkit to merge, split, compress, convert, organize, and protect PDFs.",
+    enabled: RELEASE_CONFIG.ENABLE_PDF_TOOLS,
+    filter: (tool) => isToolEnabledForRelease(tool),
+    relatedCategories: [
+      "organize-pdf-tools",
+      "compress-pdf-tools",
+      "convert-pdf",
+      "pdf-security",
+    ],
     faqs: [
       {
-        question: "Are all 32 tools free to use without registration?",
+        question: "Are all PDF tools free to use without registration?",
         answer:
-          "Yes. Every tool on PDFToolkit is free with no login, no subscription, and no watermarks.",
+          "Yes. Every enabled PDF tool on PDFToolkit is free with no account, no subscription, and no watermarks.",
       },
       {
-        question: "Where do my files get processed?",
+        question: "Where are my PDF files processed?",
         answer:
-          "Browser-first tools run locally in your browser inside the isolated tools.pdftoolkit.in workspace.",
+          "All 14 PDF tools process your documents locally in your browser inside the ad-free tools.pdftoolkit.in workspace.",
       },
     ],
   },
@@ -45,77 +54,84 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
     title: "PDF Tools",
     heading: "Online PDF Tools",
     description:
-      "Merge, split, compress, convert, rotate, organize, and secure PDF documents.",
+      "Merge, split, compress, convert, rotate, organize, and secure PDF documents directly in your browser.",
     seoTitle: "Free Online PDF Tools – Merge, Split, Compress | PDFToolkit",
     seoDescription:
-      "14 essential PDF tools including Merge PDF, Split PDF, Compress PDF, PDF to JPG, and Protect PDF.",
-    filter: (tool) => tool.category === "pdf",
-    relatedCategories: ["compression-tools", "conversion-tools", "pdf-security"],
+      "14 verified PDF tools including Merge PDF, Split PDF, Compress PDF, PDF to JPG, Unlock PDF, and Protect PDF.",
+    enabled: RELEASE_CONFIG.ENABLE_PDF_TOOLS,
+    filter: (tool) => isToolEnabledForRelease(tool) && tool.category === "pdf",
+    relatedCategories: ["organize-pdf-tools", "convert-pdf", "pdf-security"],
     faqs: [
       {
         question: "What is the maximum PDF file size?",
         answer:
-          "Desktop limits support up to 20 MB per PDF and 200 pages per file (50 MB / 300 combined pages per batch).",
+          "Desktop limits support up to 20 MB per PDF and 200 pages per file (50 MB / 300 combined pages per batch), with stricter limits automatically applied on mobile and tablet devices.",
       },
     ],
   },
   {
-    slug: "image-tools",
-    path: "/image-tools",
-    title: "Image Tools",
-    heading: "Online Image Tools",
+    slug: "organize-pdf-tools",
+    path: "/organize-pdf-tools",
+    title: "Organize PDF",
+    heading: "Organize & Edit PDF Pages",
     description:
-      "Compress, resize, crop, rotate, flip, and convert JPG, PNG, WebP, and HEIC images.",
-    seoTitle: "Free Online Image Tools – Compress, Resize, Convert | PDFToolkit",
+      "Merge, split, rotate, remove pages, extract pages, reorder, and add page numbers to PDF documents.",
+    seoTitle: "Organize PDF Pages – Merge, Split, Rotate & Number | PDFToolkit",
     seoDescription:
-      "12 browser-first image tools for JPG, PNG, WebP, and HEIC optimization and conversion.",
-    filter: (tool) => tool.category === "image",
-    relatedCategories: ["compression-tools", "conversion-tools", "application-tools"],
+      "Free browser-first tools to merge, split, rotate, delete, extract, reorder, and number PDF pages.",
+    enabled: RELEASE_CONFIG.ENABLE_PDF_TOOLS,
+    filter: (tool) =>
+      isToolEnabledForRelease(tool) && tool.accentCategory === "pdf",
+    relatedCategories: ["compress-pdf-tools", "convert-pdf", "pdf-security"],
     faqs: [
       {
-        question: "Do image tools preserve PNG and WebP transparency?",
+        question: "Can I reorganize pages without uploading my PDF?",
         answer:
-          "Yes. Transparency is preserved by default for PNG and WebP outputs, with configurable background fill when converting to JPG.",
+          "Yes. All page organization tools run locally in your browser using pdf-lib and PDF.js.",
       },
     ],
   },
   {
-    slug: "compression-tools",
-    path: "/compression-tools",
-    title: "Compression Tools",
-    heading: "PDF & Image Compression Tools",
+    slug: "compress-pdf-tools",
+    path: "/compress-pdf-tools",
+    title: "Compress PDF",
+    heading: "PDF Compression & Target-Size Tools",
     description:
-      "Shrink PDFs and photos with recommended presets or exact KB/MB target sizes.",
-    seoTitle: "PDF & Image Compression Tools – Target KB/MB | PDFToolkit",
+      "Reduce PDF file sizes with Recommended, Maximum Quality, Maximum Compression, or custom KB/MB targets.",
+    seoTitle: "Compress PDF Tools – Reduce PDF Size to KB/MB | PDFToolkit",
     seoDescription:
-      "Reduce PDF and image file sizes for email, web, and application portals.",
-    filter: (tool) => tool.accentCategory === "compression" || tool.id.includes("size-reducer"),
-    relatedCategories: ["pdf-tools", "image-tools", "application-tools"],
+      "Optimize PDF size directly in your browser with structural and image compression plus custom KB/MB target presets.",
+    enabled: RELEASE_CONFIG.ENABLE_PDF_TOOLS,
+    filter: (tool) =>
+      isToolEnabledForRelease(tool) && tool.accentCategory === "compression",
+    relatedCategories: ["organize-pdf-tools", "convert-pdf", "pdf-security"],
     faqs: [
       {
         question: "Is an exact KB target size always guaranteed?",
         answer:
-          "Target sizes are best-effort goals. If reaching an exact size would cause unacceptable quality loss, PDFToolkit warns you clearly.",
+          "Target sizes are best-effort goals. If reaching an exact size is not possible within quality and structural limits, PDFToolkit shows the closest valid output.",
       },
     ],
   },
   {
-    slug: "conversion-tools",
-    path: "/conversion-tools",
-    title: "Conversion Tools",
-    heading: "Document & Image Conversion Tools",
+    slug: "convert-pdf",
+    path: "/convert-pdf",
+    title: "Convert PDF",
+    heading: "PDF Conversion Tools",
     description:
-      "Convert between PDF, JPG, PNG, WebP, and iPhone HEIC formats cleanly.",
-    seoTitle: "PDF & Image Conversion Tools Online Free | PDFToolkit",
+      "Convert PDF pages to crisp JPG or lossless PNG images, or combine JPG and PNG images into PDF.",
+    seoTitle: "Convert PDF Online Free – PDF to JPG, PNG & Image to PDF | PDFToolkit",
     seoDescription:
-      "Convert PDF to JPG/PNG, JPG/PNG to PDF, WebP, and HEIC images online.",
-    filter: (tool) => tool.accentCategory === "conversion",
-    relatedCategories: ["pdf-tools", "image-tools", "tools"],
+      "Convert PDF to JPG, PDF to PNG, JPG to PDF, and PNG to PDF cleanly in your browser.",
+    enabled: RELEASE_CONFIG.ENABLE_PDF_TOOLS,
+    filter: (tool) =>
+      isToolEnabledForRelease(tool) && tool.accentCategory === "conversion",
+    relatedCategories: ["organize-pdf-tools", "compress-pdf-tools", "pdf-security"],
     faqs: [
       {
-        question: "Which image formats are supported for conversion?",
+        question: "Can I download multiple converted PDF pages at once?",
         answer:
-          "PDFToolkit supports JPG, JPEG, PNG, WebP, and HEIC (where browser/decoder support is available).",
+          "Yes. Multi-page PDF to JPG and PDF to PNG conversions support both individual downloads and a bundled ZIP archive.",
       },
     ],
   },
@@ -125,19 +141,36 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
     title: "PDF Security",
     heading: "PDF Security & Protection Tools",
     description:
-      "Encrypt PDFs with password protection or remove authorized passwords safely.",
+      "Encrypt PDFs with AES-256 password protection or remove authorized passwords safely.",
     seoTitle: "PDF Security Tools – Protect & Unlock PDF | PDFToolkit",
     seoDescription:
-      "Protect sensitive PDF documents with passwords or unlock authorized PDFs without storing credentials.",
-    filter: (tool) => tool.accentCategory === "security",
-    relatedCategories: ["pdf-tools", "tools"],
+      "Protect sensitive PDF documents with AES-256 encryption or unlock authorized PDFs without storing passwords.",
+    enabled: RELEASE_CONFIG.ENABLE_PDF_TOOLS,
+    filter: (tool) =>
+      isToolEnabledForRelease(tool) && tool.accentCategory === "security",
+    relatedCategories: ["pdf-tools", "compress-pdf-tools", "organize-pdf-tools"],
     faqs: [
       {
         question: "Does PDFToolkit store my PDF password?",
         answer:
-          "Never. Passwords are never logged or stored, and password attempts are rate-limited (5 attempts with a 60-second cooldown).",
+          "Never. Passwords stay in short-lived browser memory only, are cleared after processing, and failed unlock attempts are limited to 5 per session with a 60-second cooldown.",
       },
     ],
+  },
+  // Postponed categories preserved for future releases
+  {
+    slug: "image-tools",
+    path: "/image-tools",
+    title: "Image Tools",
+    heading: "Online Image Tools",
+    description:
+      "Compress, resize, crop, rotate, flip, and convert JPG, PNG, WebP, and HEIC images.",
+    seoTitle: "Free Online Image Tools | PDFToolkit",
+    seoDescription: "Browser-first image tools (scheduled for a future release).",
+    enabled: RELEASE_CONFIG.ENABLE_IMAGE_TOOLS,
+    filter: (tool) => isToolEnabledForRelease(tool) && tool.category === "image",
+    relatedCategories: ["pdf-tools"],
+    faqs: [],
   },
   {
     slug: "application-tools",
@@ -145,22 +178,21 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
     title: "Application Tools",
     heading: "Application & Form Utility Tools",
     description:
-      "Hit exact portal limits for PDFs, passport photos, scanned signatures, and DPI metadata.",
-    seoTitle: "Application Form Tools – Photo, Signature & PDF Size | PDFToolkit",
-    seoDescription:
-      "Prepare photos, signatures, scanned documents, and PDFs for official portals and exams.",
-    filter: (tool) => tool.category === "application",
-    relatedCategories: ["compression-tools", "image-tools", "pdf-tools"],
-    faqs: [
-      {
-        question: "Can I resize a signature or photo to exact KB limits?",
-        answer:
-          "Yes. Application tools include presets for 10 KB, 20 KB, 50 KB, 100 KB, and 200 KB portal requirements.",
-      },
-    ],
+      "Prepare photos, signatures, and scanned documents for application portals.",
+    seoTitle: "Application Form Tools | PDFToolkit",
+    seoDescription: "Application form utilities (scheduled for a future release).",
+    enabled: RELEASE_CONFIG.ENABLE_APPLICATION_TOOLS,
+    filter: (tool) =>
+      isToolEnabledForRelease(tool) && tool.category === "application",
+    relatedCategories: ["pdf-tools"],
+    faqs: [],
   },
 ];
 
+export function getEnabledCategories(): readonly CategoryPageDefinition[] {
+  return CATEGORY_PAGES.filter((c) => c.enabled);
+}
+
 export function getCategoryBySlug(slug: string): CategoryPageDefinition | undefined {
-  return CATEGORY_PAGES.find((c) => c.slug === slug);
+  return CATEGORY_PAGES.find((c) => c.slug === slug && c.enabled);
 }

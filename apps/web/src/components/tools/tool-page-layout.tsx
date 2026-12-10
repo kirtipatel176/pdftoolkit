@@ -1,20 +1,19 @@
 import * as React from "react";
 import Link from "next/link";
 import {
-  ArrowRight,
   CheckCircle2,
   ChevronRight,
   ShieldCheck,
   UploadCloud,
 } from "lucide-react";
 import { formatDecimalBytes } from "@pdftoolkit/config";
-import { getToolById } from "@pdftoolkit/tool-registry";
+import { getEnabledToolById } from "@pdftoolkit/tool-registry";
 import type { ToolDefinition } from "@pdftoolkit/types";
 import { ToolIcon } from "@/components/tools/tool-icon";
 import { ToolCard } from "@/components/tools/tool-card";
+import { WorkspaceLaunchButton } from "@/components/tools/workspace-launch-button";
 import { AdvertisementSlot } from "@/components/ads/advertisement-slot";
 import { Badge } from "@/components/ui/badge";
-import { ToolStatusDialog } from "@/components/tools/tool-status-dialog";
 
 interface ToolPageLayoutProps {
   tool: ToolDefinition;
@@ -30,7 +29,7 @@ export function ToolPageLayout({
   faqs,
 }: ToolPageLayoutProps) {
   const relatedTools = tool.relatedTools
-    .map((id) => getToolById(id))
+    .map((id) => getEnabledToolById(id))
     .filter((t): t is ToolDefinition => Boolean(t));
 
   return (
@@ -97,13 +96,7 @@ export function ToolPageLayout({
                 </p>
 
                 <div className="mt-5">
-                  <Link
-                    href={`/workspace/${tool.slug}`}
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-primary)] px-6 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
-                  >
-                    <span>Select Files in Workspace</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+                  <WorkspaceLaunchButton slug={tool.slug} />
                 </div>
 
                 <dl className="mt-6 grid grid-cols-1 gap-3 border-t border-[var(--color-border)] pt-4 text-xs sm:grid-cols-3">
@@ -220,8 +213,6 @@ export function ToolPageLayout({
           </div>
         </div>
       </section>
-
-      <ToolStatusDialog />
     </>
   );
 }

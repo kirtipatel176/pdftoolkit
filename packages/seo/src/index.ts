@@ -2,9 +2,9 @@ import { DOMAIN_CONFIG } from "@pdftoolkit/config";
 import type { ToolDefinition } from "@pdftoolkit/types";
 
 export const HOMEPAGE_SEO = {
-  title: "PDFToolkit – Free Online PDF & Image Tools",
+  title: "PDFToolkit – Free Online PDF Tools | Merge, Compress & Convert PDF",
   description:
-    "Every file. Made simple. Fast, free, privacy-first online PDF, image, compression, and application utility tools. No login or watermark.",
+    "Merge, compress, split, convert, rotate and protect PDF files online with PDFToolkit. Free PDF tools with no registration required.",
   canonicalUrl: `${DOMAIN_CONFIG.canonicalOrigin}/`,
   siteName: DOMAIN_CONFIG.brandName,
 } as const;
@@ -80,11 +80,12 @@ export function buildSoftwareAppJsonLd(
 ): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
+    "@type": "WebApplication",
     name: `${tool.name} — ${DOMAIN_CONFIG.brandName}`,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
-    url: `${DOMAIN_CONFIG.canonicalOrigin}/${tool.slug}`,
+    browserRequirements: "Requires JavaScript and WebAssembly",
+    url: `${DOMAIN_CONFIG.canonicalOrigin}/${tool.slug}/`,
     description: tool.seoDescription,
     offers: {
       "@type": "Offer",

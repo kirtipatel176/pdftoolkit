@@ -1,4 +1,5 @@
 import * as React from "react";
+import Link from "next/link";
 import { DOMAIN_CONFIG } from "@pdftoolkit/config";
 import { BrandLogo } from "@/components/brand/logo";
 
@@ -10,79 +11,108 @@ export function Footer() {
           <div className="md:col-span-2">
             <BrandLogo />
             <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--color-body)]">
-              {DOMAIN_CONFIG.tagline} A fast, privacy-first utility platform for
-              PDF, image, compression, and application documents. Completely free
-              with no registration or permanent document storage.
+              Every PDF tool. One simple place. Free, browser-first online PDF
+              utilities to merge, split, compress, convert, organize, and
+              protect documents with zero registration or permanent file storage.
             </p>
           </div>
 
           <div>
             <h3 className="text-sm font-semibold text-[var(--color-heading)]">
-              Tool Categories
+              PDF Categories
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-[var(--color-body)]">
               <li>
-                <a
-                  href="#pdf-tools"
-                  className="hover:text-[var(--color-primary)]"
-                >
-                  PDF Tools (14)
-                </a>
+                <Link href="/tools/" className="hover:text-[var(--color-primary)]">
+                  All PDF Tools (14)
+                </Link>
               </li>
               <li>
-                <a
-                  href="#image-tools"
+                <Link
+                  href="/organize-pdf-tools/"
                   className="hover:text-[var(--color-primary)]"
                 >
-                  Image Tools (12)
-                </a>
+                  Organize PDF
+                </Link>
               </li>
               <li>
-                <a
-                  href="#application-tools"
+                <Link
+                  href="/compress-pdf-tools/"
                   className="hover:text-[var(--color-primary)]"
                 >
-                  Application Tools (6)
-                </a>
+                  Compress PDF
+                </Link>
               </li>
               <li>
-                <a
-                  href="#compression-presets"
+                <Link
+                  href="/convert-pdf/"
                   className="hover:text-[var(--color-primary)]"
                 >
-                  Compression Presets (16)
-                </a>
+                  Convert PDF
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/pdf-security/"
+                  className="hover:text-[var(--color-primary)]"
+                >
+                  PDF Security
+                </Link>
               </li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-sm font-semibold text-[var(--color-heading)]">
-              Architecture & Trust
+              Company &amp; Trust
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-[var(--color-body)]">
               <li>
-                <a
-                  href="#security"
+                <Link href="/about/" className="hover:text-[var(--color-primary)]">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/security/"
                   className="hover:text-[var(--color-primary)]"
                 >
-                  Security & Privacy
-                </a>
+                  Security Policy
+                </Link>
               </li>
               <li>
-                <a href="#faq" className="hover:text-[var(--color-primary)]">
-                  Frequently Asked Questions
-                </a>
+                <Link
+                  href="/privacy-policy/"
+                  className="hover:text-[var(--color-primary)]"
+                >
+                  Privacy Policy
+                </Link>
               </li>
               <li>
-                <span className="text-[var(--color-muted)]">
-                  Workspace: tools.pdftoolkit.in
-                </span>
+                <Link href="/terms/" className="hover:text-[var(--color-primary)]">
+                  Terms of Use
+                </Link>
               </li>
               <li>
-                <span className="text-[var(--color-muted)]">
-                  Contact: {DOMAIN_CONFIG.supportEmail}
-                </span>
+                <Link
+                  href="/cookie-policy/"
+                  className="hover:text-[var(--color-primary)]"
+                >
+                  Cookie Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq/" className="hover:text-[var(--color-primary)]">
+                  FAQ
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/contact/"
+                  className="hover:text-[var(--color-primary)]"
+                >
+                  Contact Us
+                </Link>
               </li>
             </ul>
           </div>
@@ -94,7 +124,8 @@ export function Footer() {
             All rights reserved.
           </p>
           <p>
-            Browser-first processing · No accounts · No permanent file storage
+            Browser-first PDF processing · No accounts · No permanent file
+            storage
           </p>
         </div>
       </div>

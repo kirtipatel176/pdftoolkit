@@ -34,6 +34,11 @@ const STATUS_DETAILS: Record<
     description:
       "This tool is on the PDFToolkit roadmap. Core PDF tools are already live, and additional image, conversion, and application utilities are rolling out next.",
   },
+  disabled: {
+    label: "Disabled",
+    description:
+      "This tool is temporarily disabled for the current release scope.",
+  },
 };
 
 const PREVIEW_TOOL_SLUGS = new Set([

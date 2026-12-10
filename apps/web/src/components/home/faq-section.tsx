@@ -5,27 +5,27 @@ export const FAQ_ITEMS: readonly { question: string; answer: string }[] = [
   {
     question: "Is PDFToolkit completely free to use?",
     answer:
-      "Yes. All 32 planned tools and 16 compression presets are free with no login, no registration, no subscriptions, and no watermarks. The platform is supported by non-intrusive advertisements on public pages.",
+      "Yes. All 14 PDF tools on PDFToolkit are free with no registration, no subscriptions, and no watermarks. Public pages may carry approved advertisements in the future to keep the tools free.",
   },
   {
-    question: "Are my files stored on your servers?",
+    question: "Are my PDF files uploaded or stored on your servers?",
     answer:
-      "No permanent document storage exists. Browser-only tools process files locally on your device. For future server-assisted operations (such as PDF encryption/decryption), temporary encrypted objects are automatically purged.",
+      "No permanent document storage exists. All 14 PDF tools process your files locally inside your browser using JavaScript, Web Workers, PDF.js, pdf-lib, and QPDF WebAssembly.",
   },
   {
     question: "What are the file size and page limits?",
     answer:
-      "On desktop devices, initial limits support up to 20 MB per PDF, 15 MB per image, 50 MB per batch (up to 10 files), and 200 pages per PDF. Conservative capability-based limits apply on mobile and tablet devices.",
+      "On desktop devices, limits support up to 20 MB per PDF (15 MB per image for JPG/PNG to PDF), 50 MB per batch, up to 10 files (5 files for Compress PDF), and 200 pages per PDF. Conservative limits apply automatically on mobile and tablet devices.",
   },
   {
     question: "Do advertisements ever access my documents or passwords?",
     answer:
-      "Never. Advertising code is strictly isolated from document contents, filenames, passwords, and private download tokens, and third-party ad scripts are not loaded inside the tools.pdftoolkit.in processing workspace.",
+      "Never. Third-party advertisement scripts are excluded from the isolated processing workspace, and file contents, filenames, and passwords are never shared with analytics or advertising code.",
   },
   {
-    question: "Why do some tools show a 'Planned' status?",
+    question: "How does PDF encryption and password unlocking work?",
     answer:
-      "Core PDF tools are already live and ready to use. Additional image, conversion, security, and application utilities are actively rolling out in upcoming releases.",
+      "Protect PDF applies AES-256 Revision 6 encryption in your browser. Unlock PDF decrypts standard password-protected PDFs only when you supply the authorized password (up to 5 failed attempts before a 60-second cooldown).",
   },
 ];
 
@@ -38,7 +38,7 @@ export function FaqSection() {
             Frequently Asked Questions
           </h2>
           <p className="mt-1 text-sm text-[var(--color-body)]">
-            Answers about privacy, limits, and how PDFToolkit works.
+            Answers about privacy, browser-first limits, and how PDFToolkit works.
           </p>
 
           <div className="mt-6 space-y-3">

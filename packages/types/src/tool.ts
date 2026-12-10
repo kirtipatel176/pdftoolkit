@@ -12,7 +12,10 @@ export type ToolImplementationStatus =
   | "planned"
   | "development"
   | "beta"
-  | "available";
+  | "available"
+  | "disabled";
+
+export type ToolVerificationStatus = "verified" | "pending" | "failed";
 
 export type ProcessingStrategy =
   | "browser-only"
@@ -61,6 +64,10 @@ export interface ToolDefinition {
   seoDescription: string;
   relatedTools: readonly string[];
   status: ToolImplementationStatus;
+  verificationStatus?: ToolVerificationStatus;
+  releaseEnabled?: boolean;
+  publicRoute?: string;
+  workspaceRoute?: string;
 }
 
 export type CompressionPresetTargetType = "pdf" | "image";

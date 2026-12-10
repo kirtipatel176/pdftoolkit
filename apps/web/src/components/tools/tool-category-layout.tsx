@@ -4,13 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { ChevronRight, Search, X } from "lucide-react";
 import {
-  CATEGORY_PAGES,
-  TOOL_REGISTRY,
   getCategoryBySlug,
+  getEnabledCategories,
+  getEnabledTools,
 } from "@pdftoolkit/tool-registry";
 import { ToolCard } from "@/components/tools/tool-card";
 import { AdvertisementSlot } from "@/components/ads/advertisement-slot";
-import { ToolStatusDialog } from "@/components/tools/tool-status-dialog";
 
 interface ToolCategoryLayoutProps {
   categorySlug: string;
@@ -21,7 +20,7 @@ export function ToolCategoryLayout({ categorySlug }: ToolCategoryLayoutProps) {
   const [query, setQuery] = React.useState("");
 
   const categoryTools = React.useMemo(
-    () => (category ? TOOL_REGISTRY.filter(category.filter) : []),
+    () => (category ? getEnabledTools().filter(category.filter) : []),
     [category]
   );
 
@@ -42,7 +41,8 @@ export function ToolCategoryLayout({ categorySlug }: ToolCategoryLayoutProps) {
     );
   }, [categoryTools, query]);
 
-  const related = CATEGORY_PAGES.filter((c) =>
+  const enabledCategories = getEnabledCategories();
+  const related = enabledCategories.filter((c) =>
     category?.relatedCategories.includes(c.slug)
   );
 
@@ -107,7 +107,7 @@ export function ToolCategoryLayout({ categorySlug }: ToolCategoryLayoutProps) {
 
           {/* Category Quick Links */}
           <div className="mt-5 flex flex-wrap gap-2">
-            {CATEGORY_PAGES.map((cat) => {
+            {enabledCategories.map((cat) => {
               const active = cat.slug === category.slug;
               return (
                 <Link
@@ -193,8 +193,6 @@ export function ToolCategoryLayout({ categorySlug }: ToolCategoryLayoutProps) {
       <div className="container-pdftoolkit py-4">
         <AdvertisementSlot placement="HOME_BOTTOM" />
       </div>
-
-      <ToolStatusDialog />
     </>
   );
 }

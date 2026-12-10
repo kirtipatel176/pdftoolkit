@@ -1,0 +1,110 @@
+import { test, expect } from "@playwright/test";
+
+const DISABLED_ROUTES = [
+  "/compress-image/",
+  "/workspace/compress-image/",
+  "/image-tools/",
+  "/application-tools/",
+  "/compression-tools/",
+  "/conversion-tools/",
+  "/resize-image/",
+  "/passport-photo-maker/",
+];
+
+const ENABLED_CATEGORY_ROUTES = [
+  "/tools/",
+  "/pdf-tools/",
+  "/organize-pdf-tools/",
+  "/compress-pdf-tools/",
+  "/convert-pdf/",
+  "/pdf-security/",
+];
+
+const LEGAL_AND_INFO_ROUTES = [
+  "/about/",
+  "/contact/",
+  "/privacy-policy/",
+  "/terms/",
+  "/cookie-policy/",
+  "/security/",
+  "/faq/",
+];
+
+test.describe("Phase 5: PDF-Only Release Route Regression, Search & SEO", () => {
+  test("disabled image and application routes return HTTP 404", async ({
+    request,
+  }) => {
+    for (const route of DISABLED_ROUTES) {
+      const res = await request.get(route);
+      expect(res.status(), `Expected 404 for ${route}`).toBe(404);
+    }
+  });
+
+  test("enabled category and legal/informational routes return HTTP 200 with canonical URLs", async ({
+    page,
+  }) => {
+    for (const route of [...ENABLED_CATEGORY_ROUTES, ...LEGAL_AND_INFO_ROUTES]) {
+      const res = await page.goto(route);
+      expect(res?.status(), `Expected 200 for ${route}`).toBe(200);
+      await expect(page.locator("h1")).toBeVisible();
+      const canonical = await page
+        .locator("link[rel='canonical']")
+        .getAttribute("href");
+      expect(canonical).toContain("https://pdftoolkit.in");
+    }
+  });
+
+  test("homepage, navigation, universal search, and footer expose only PDF tools", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("h1")).toContainText(
+      "Every PDF tool. One simple place."
+    );
+
+    const headerText = await page.locator("header").innerText();
+    expect(headerText).not.toContain("Image Tools");
+    expect(headerText).not.toContain("Application");
+
+    const footerText = await page.locator("footer").innerText();
+    expect(footerText).not.toContain("Image Tools (12)");
+    expect(footerText).not.toContain("Application Tools (6)");
+
+    const searchInput = page.locator("#universal-tool-search");
+    await searchInput.fill("heic");
+    await expect(page.getByText("Matching PDF Tools (0)")).toBeVisible();
+
+    await searchInput.fill("compress pdf to 200 kb");
+    await expect(
+      page.getByRole("link", { name: /Open Compress PDF with 200 KB target/i })
+    ).toBeVisible();
+  });
+
+  test("sitemap.xml contains only enabled PDF, category, and legal routes", async ({
+    request,
+  }) => {
+    const res = await request.get("/sitemap.xml");
+    expect(res.status()).toBe(200);
+    const xml = await res.text();
+    expect(xml).toContain("https://pdftoolkit.in/merge-pdf/");
+    expect(xml).toContain("https://pdftoolkit.in/protect-pdf/");
+    expect(xml).toContain("https://pdftoolkit.in/privacy-policy/");
+    expect(xml).not.toContain("/compress-image");
+    expect(xml).not.toContain("/image-tools");
+    expect(xml).not.toContain("/application-tools");
+    expect(xml).not.toContain("/workspace/");
+  });
+
+  test("Compress PDF honors validated ?target=200&unit=kb query parameters", async ({
+    page,
+  }) => {
+    await page.goto("/compress-pdf/?target=200&unit=kb");
+    const launchHref = await page
+      .getByRole("link", { name: /Select Files in Workspace/i })
+      .getAttribute("href");
+    expect(launchHref).toBe("/workspace/compress-pdf/?target=200&unit=kb");
+
+    await page.goto("/workspace/compress-pdf/?target=200&unit=kb");
+    await expect(page.getByLabel(/Custom Target Size/i)).toBeChecked();
+  });
+});

@@ -64,13 +64,12 @@ const STATUS_LABEL: Record<ToolDefinition["status"], string> = {
   development: "In Dev",
   beta: "Beta",
   available: "Ready",
+  disabled: "Disabled",
 };
 
 interface ToolCardProps {
   tool: ToolDefinition;
 }
-
-const REFERENCE_TOOL_SLUGS = new Set(["compress-image"]);
 
 export function ToolCard({ tool }: ToolCardProps) {
   const setInspectedTool = useHomeStore((s) => s.setInspectedTool);
@@ -78,8 +77,7 @@ export function ToolCard({ tool }: ToolCardProps) {
   const strategy = STRATEGY_BADGE[tool.processingStrategy];
   const StrategyIcon = strategy.Icon;
   const maxSizeLabel = formatDecimalBytes(tool.limits.maxFileSizeBytes);
-  const isLiveOrReference =
-    tool.status === "available" || REFERENCE_TOOL_SLUGS.has(tool.slug);
+  const isLive = tool.status === "available";
 
   const cardBody = (
     <>
@@ -94,12 +92,8 @@ export function ToolCard({ tool }: ToolCardProps) {
 
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             <Badge variant={tool.accentCategory}>{accent.label}</Badge>
-            <Badge variant={tool.status === "available" ? "success" : "neutral"}>
-              {tool.status === "available"
-                ? "Ready"
-                : isLiveOrReference
-                ? "Preview UI"
-                : STATUS_LABEL[tool.status]}
+            <Badge variant={isLive ? "success" : "neutral"}>
+              {STATUS_LABEL[tool.status]}
             </Badge>
           </div>
         </div>
@@ -139,10 +133,10 @@ export function ToolCard({ tool }: ToolCardProps) {
   const cardClass =
     "group flex h-full w-full flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-left transition-colors hover:border-[var(--color-primary)]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer";
 
-  if (isLiveOrReference) {
+  if (isLive) {
     return (
       <Link
-        href={`/${tool.slug}`}
+        href={`/${tool.slug}/`}
         className={cardClass}
         aria-label={`${tool.name} — ${tool.description}`}
       >

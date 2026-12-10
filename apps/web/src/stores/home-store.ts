@@ -1,16 +1,21 @@
 "use client";
 
 import { create } from "zustand";
-import type { ToolCategory, ToolDefinition } from "@pdftoolkit/types";
+import type { ToolDefinition } from "@pdftoolkit/types";
+
+export type PdfNavFilter =
+  | "all"
+  | "organize"
+  | "compress"
+  | "convert"
+  | "security";
 
 interface HomeStoreState {
   searchQuery: string;
-  selectedCategory: ToolCategory | "all";
-  activePresetTab: "pdf" | "image";
+  selectedCategory: PdfNavFilter;
   inspectedTool: ToolDefinition | null;
   setSearchQuery: (query: string) => void;
-  setSelectedCategory: (category: ToolCategory | "all") => void;
-  setActivePresetTab: (tab: "pdf" | "image") => void;
+  setSelectedCategory: (category: PdfNavFilter) => void;
   setInspectedTool: (tool: ToolDefinition | null) => void;
   resetFilters: () => void;
 }
@@ -18,11 +23,9 @@ interface HomeStoreState {
 export const useHomeStore = create<HomeStoreState>((set) => ({
   searchQuery: "",
   selectedCategory: "all",
-  activePresetTab: "pdf",
   inspectedTool: null,
   setSearchQuery: (searchQuery) => set({ searchQuery }),
   setSelectedCategory: (selectedCategory) => set({ selectedCategory }),
-  setActivePresetTab: (activePresetTab) => set({ activePresetTab }),
   setInspectedTool: (inspectedTool) => set({ inspectedTool }),
   resetFilters: () => set({ searchQuery: "", selectedCategory: "all" }),
 }));

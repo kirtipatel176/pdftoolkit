@@ -67,6 +67,7 @@ import {
   PDFPageRangeInput,
 } from "@/components/previews/pdf-preview-grid";
 import { OutputFilenameInput } from "@/components/settings/output-format";
+import { parseCompressTargetQuery } from "@/components/tools/workspace-launch-button";
 import {
   CompressPdfPanel,
   DEFAULT_COMPRESS_PDF_STATE,
@@ -232,11 +233,33 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
   const [pngTransparent, setPngTransparent] = React.useState(false);
 
   // Compress PDF
-  const [compressState, setCompressState] =
-    React.useState<CompressPdfFormState>(DEFAULT_COMPRESS_PDF_STATE);
+  const [compressOverride, setCompressState] =
+    React.useState<CompressPdfFormState | null>(null);
   const [compressPerFile, setCompressPerFile] = React.useState<
     Record<string, Partial<CompressPdfFormState>>
   >({});
+
+  const locationSearch = React.useSyncExternalStore(
+    React.useCallback(() => () => {}, []),
+    () => window.location.search,
+    () => ""
+  );
+
+  const compressState = React.useMemo<CompressPdfFormState>(() => {
+    if (compressOverride) return compressOverride;
+    if (toolId === "compress-pdf") {
+      const parsed = parseCompressTargetQuery(locationSearch);
+      if (parsed) {
+        return {
+          ...DEFAULT_COMPRESS_PDF_STATE,
+          mode: "custom-target-size",
+          targetValue: parsed.target,
+          targetUnit: parsed.unit === "mb" ? "MB" : "KB",
+        };
+      }
+    }
+    return DEFAULT_COMPRESS_PDF_STATE;
+  }, [compressOverride, toolId, locationSearch]);
 
   // Protect & Unlock PDF + Re-protect encrypted outputs
   const [protectState, setProtectState] = React.useState<ProtectPdfFormState>(
