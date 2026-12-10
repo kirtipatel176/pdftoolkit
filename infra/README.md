@@ -5,16 +5,22 @@
 `apps/web` compiles to a zero-server static export (`output: "export"`, `trailingSlash: true`) in `apps/web/out`.
 Security headers (CSP, HSTS, COOP, WASM MIME types, and `/workspace/*` `no-store` / `noindex`) are defined in `apps/web/public/_headers` and copied directly into `apps/web/out/_headers`.
 
-## Option 1: Cloudflare Pages (Recommended)
+## Option 1: Cloudflare Workers & Pages (Recommended)
 
-### Git Integration (Automatic)
+### Cloudflare Workers Builds (with `npx wrangler deploy`)
 - **Repository**: `kirtipatel176/pdftoolkit` (`main` branch)
 - **Root directory**: `/`
-- **Build command**: `pnpm install --frozen-lockfile && pnpm --filter @pdftoolkit/web build`
-- **Build output directory**: `apps/web/out`
+- **Build command**: `pnpm run build`
+- **Deploy command**: `cd apps/web && npx wrangler deploy`
+- **Config**: `apps/web/wrangler.toml` (serves `apps/web/out` as Static Assets with `404-page` handling and `_headers`)
 - **Environment variables**:
   - `NODE_VERSION=20.19.0`
   - Public `NEXT_PUBLIC_*` variables from `.env.example`
+
+### Cloudflare Pages (Alternative)
+- **Root directory**: `/`
+- **Build command**: `pnpm install --frozen-lockfile && pnpm --filter @pdftoolkit/web build`
+- **Build output directory**: `apps/web/out`
 
 ### Manual CLI Deploy
 ```bash
