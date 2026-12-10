@@ -1,13 +1,63 @@
 import { DOMAIN_CONFIG } from "@pdftoolkit/config";
 import type { ToolDefinition } from "@pdftoolkit/types";
+import {
+  LAST_MEANINGFUL_SEO_UPDATE,
+  TOOL_SEO_REGISTRY,
+  VERIFIED_TOOL_SEO_CONTENT,
+  getIndexableToolSeoEntries,
+  getToolSeoEntry,
+  getVerifiedToolSeoContent,
+  type VerifiedToolSeoContent,
+} from "./registry";
+import {
+  SEO_GUIDE_STRUCTURE,
+  getPublishedGuides,
+  type SeoGuideOutline,
+} from "./guides";
+
+export {
+  LAST_MEANINGFUL_SEO_UPDATE,
+  TOOL_SEO_REGISTRY,
+  VERIFIED_TOOL_SEO_CONTENT,
+  getIndexableToolSeoEntries,
+  getToolSeoEntry,
+  getVerifiedToolSeoContent,
+  SEO_GUIDE_STRUCTURE,
+  getPublishedGuides,
+};
+export type { VerifiedToolSeoContent, SeoGuideOutline };
 
 export const HOMEPAGE_SEO = {
-  title: "PDFToolkit – Free Online PDF Tools | Merge, Compress & Convert PDF",
+  title: "Free Online PDF Tools & PDF Converter | PDFToolkit",
+  h1: "Free Online PDF Tools & Converters",
   description:
-    "Merge, compress, split, convert, rotate and protect PDF files online with PDFToolkit. Free PDF tools with no registration required.",
+    "Merge, split, compress, convert and organize PDF files online for free with PDFToolkit. Easy-to-use PDF tools with no registration required.",
   canonicalUrl: `${DOMAIN_CONFIG.canonicalOrigin}/`,
   siteName: DOMAIN_CONFIG.brandName,
+  ogImage: "/og-image.png",
+  primaryKeywords: [
+    "Free PDF tools",
+    "Free PDF converter",
+    "Online PDF tools",
+    "PDF toolkit",
+    "PDF file converter",
+    "Free PDF compressor",
+  ],
+  secondaryKeywords: [
+    "PDF tools without registration",
+    "PDF tools without watermark",
+    "Browser-based PDF tools",
+    "Convert PDF online free",
+    "Merge and split PDF",
+    "Reduce PDF file size",
+    "PDF document tools",
+  ],
 } as const;
+
+function normalizeCanonicalPath(path: string): string {
+  if (!path || path === "/") return "/";
+  return path.endsWith("/") ? path : `${path}/`;
+}
 
 export function buildWebsiteJsonLd(): Record<string, unknown> {
   return {
@@ -70,7 +120,7 @@ export function buildBreadcrumbJsonLd(
       "@type": "ListItem",
       position: idx + 1,
       name: item.name,
-      item: `${DOMAIN_CONFIG.canonicalOrigin}${item.path}`,
+      item: `${DOMAIN_CONFIG.canonicalOrigin}${normalizeCanonicalPath(item.path)}`,
     })),
   };
 }

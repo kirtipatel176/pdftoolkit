@@ -1,12 +1,12 @@
 export const PUBLIC_SECURITY_HEADERS: Record<string, string> = {
   "Content-Security-Policy": [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://www.googletagmanager.com",
+    "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://bauval.org https://abscloud.org",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https:",
     "font-src 'self'",
-    "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
-    "frame-src 'self' https://www.googletagmanager.com",
+    "connect-src 'self' https://www.google-analytics.com https://bauval.org https://abscloud.org",
+    "frame-src 'self' https://bauval.org https://araplhn.org",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

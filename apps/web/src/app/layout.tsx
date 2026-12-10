@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { HOMEPAGE_SEO } from "@pdftoolkit/seo";
 import { DOMAIN_CONFIG } from "@pdftoolkit/config";
 import { AppChrome } from "@/components/layout/app-chrome";
+import { AdvertisementProvider } from "@/components/ads/advertisement-provider";
 import {
   GoogleAnalytics,
   GoogleTagManagerNoScript,
@@ -18,7 +19,7 @@ const inter = Inter({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#D92D20",
+  themeColor: "#e5322d",
 };
 
 export const metadata: Metadata = {
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
     url: HOMEPAGE_SEO.canonicalUrl,
     siteName: HOMEPAGE_SEO.siteName,
     type: "website",
-    locale: "en_IN",
+    locale: "en_US",
     images: [
       {
         url: "/og-image.png",
@@ -90,7 +91,9 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <AppChrome>{children}</AppChrome>
+        <AdvertisementProvider>
+          <AppChrome>{children}</AppChrome>
+        </AdvertisementProvider>
       </body>
     </html>
   );

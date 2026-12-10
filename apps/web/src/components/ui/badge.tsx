@@ -9,7 +9,7 @@ const badgeVariants = cva(
       variant: {
         neutral:
           "bg-[var(--color-background)] text-[var(--color-muted)] border-[var(--color-border)]",
-        pdf: "bg-[#FEF3F2] text-[#D92D20] border-[#D92D20]/20",
+        pdf: "bg-[#fef2f2] text-[#e5322d] border-[#e5322d]/20",
         image: "bg-[#EFF6FF] text-[#2563EB] border-[#2563EB]/20",
         compression: "bg-[#F5F3FF] text-[#7C3AED] border-[#7C3AED]/20",
         conversion: "bg-[#F0F9FF] text-[#0369A1] border-[#0369A1]/20",

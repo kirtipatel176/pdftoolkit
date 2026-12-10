@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Lock, Monitor, Search, ShieldCheck, Sparkles, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { getEnabledTools, searchTools } from "@pdftoolkit/tool-registry";
 import type { ToolDefinition } from "@pdftoolkit/types";
 import { useHomeStore, type PdfNavFilter } from "@/stores/home-store";
@@ -85,30 +85,35 @@ export function HeroSearch() {
   }, [searchQuery]);
 
   return (
-    <section className="border-b border-[var(--color-border)] bg-[var(--color-surface)] py-10 sm:py-14">
+    <section className="bg-[var(--color-background)] pt-10 pb-6 sm:pt-12 sm:pb-8">
       <div className="container-pdftoolkit">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="inline-flex items-center rounded-full border border-[var(--color-primary)]/20 bg-[var(--color-primary-light)] px-3 py-1 text-xs font-semibold text-[var(--color-primary)]">
-            14 Verified Browser-First PDF Tools · 100% Free
-          </p>
-
-          <h1 className="mt-4 text-[30px] leading-tight font-bold tracking-tight text-[var(--color-heading)] sm:text-[48px]">
-            Every PDF tool. One simple place.
+          <h1 className="text-[32px] leading-[40px] font-semibold tracking-normal text-[var(--color-heading)] sm:text-[42px] sm:leading-[52px]">
+            Free Online{" "}
+            <span className="text-[var(--color-primary)]">
+              PDF Tools &amp; Converters
+            </span>
           </h1>
 
-          <p className="mt-4 text-sm leading-relaxed text-[var(--color-body)] sm:text-base">
+          <p className="mt-3 text-base leading-6 text-[var(--color-body)] sm:text-lg sm:leading-7">
             Free online PDF tools to merge, compress, split, convert and
             organize your documents. No registration required.
           </p>
 
-          {/* Universal PDF Tool Search */}
-          <div className="mt-7">
+          {/* Clean Search Bar with Red Action Button */}
+          <form
+            className="mx-auto mt-6 max-w-2xl"
+            onSubmit={(e) => {
+              e.preventDefault();
+              inputRef.current?.focus();
+            }}
+          >
             <label htmlFor="universal-tool-search" className="sr-only">
               Search free online PDF tools
             </label>
-            <div className="relative flex items-center">
+            <div className="relative flex items-center rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] p-1 focus-within:border-[var(--color-primary)]">
               <Search
-                className="pointer-events-none absolute left-4 h-5 w-5 text-[var(--color-muted)]"
+                className="pointer-events-none ml-3 h-4 w-4 shrink-0 text-[var(--color-muted)]"
                 aria-hidden="true"
               />
               <input
@@ -117,54 +122,34 @@ export function HeroSearch() {
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search PDF tools (e.g. merge pdf, compress to 200 kb, unlock pdf, pdf to jpg)..."
-                className="h-12 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] pl-11 pr-20 text-sm text-[var(--color-heading)] placeholder:text-[var(--color-muted)] focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20"
+                placeholder="Search for a PDF tool (e.g. merge PDF, compress, PDF to JPG)"
+                className="h-10 w-full bg-transparent px-3 text-sm text-[var(--color-heading)] placeholder:text-[var(--color-muted)] focus:outline-none"
               />
-              {searchQuery ? (
+              {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
-                  className="absolute right-3 inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--color-muted)] hover:bg-[var(--color-background)] hover:text-[var(--color-heading)] cursor-pointer"
+                  className="mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[var(--color-muted)] hover:bg-[var(--color-background)] hover:text-[var(--color-heading)] cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
-              ) : (
-                <kbd
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-3 hidden rounded border border-[var(--color-border)] bg-[var(--color-background)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-muted)] sm:inline-block"
-                >
-                  /
-                </kbd>
               )}
+              <button
+                type="submit"
+                aria-label="Search PDF tools"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary)] text-white transition-colors hover:bg-[var(--color-primary-hover)] cursor-pointer"
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
-          </div>
+          </form>
 
-          {/* Trust Indicators */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-[var(--color-body)]">
-            <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
-              <span>100% Free &amp; No Watermarks</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Monitor className="h-3.5 w-3.5 text-[var(--color-primary)]" aria-hidden="true" />
-              <span>Browser-First Processing</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Lock className="h-3.5 w-3.5 text-[var(--color-success)]" aria-hidden="true" />
-              <span>AES-256 Encryption Support</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[var(--color-success)]" aria-hidden="true" />
-              <span>No Registration · No File Storage</span>
-            </span>
-          </div>
-
-          {/* PDF Category Filter Pills */}
+          {/* Pill Category Filter Chips */}
           <div
             role="group"
             aria-label="Filter PDF tools by category"
-            className="mt-6 flex flex-wrap items-center justify-center gap-2"
+            className="mt-5 flex flex-wrap items-center justify-center gap-2"
           >
             {categoryTabs.map((tab) => {
               const active = selectedCategory === tab.id;
@@ -174,15 +159,15 @@ export function HeroSearch() {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedCategory(tab.id)}
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-button)] border px-3.5 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer ${
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer sm:text-sm ${
                     active
-                      ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground)]"
-                      : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-body)] hover:bg-[var(--color-background)] hover:text-[var(--color-heading)]"
+                      ? "border-[var(--color-secondary)] bg-[var(--color-secondary)] text-[var(--color-surface)]"
+                      : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-body)] hover:bg-[var(--color-tertiary)]/50 hover:text-[var(--color-heading)]"
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] ${
+                    className={`rounded-full px-1.5 py-0.5 text-[11px] ${
                       active
                         ? "bg-white/20 text-white"
                         : "bg-[var(--color-background)] text-[var(--color-muted)]"
@@ -198,22 +183,22 @@ export function HeroSearch() {
 
         {/* Live Filtered Results */}
         {isFiltering && (
-          <div className="mt-10 border-t border-[var(--color-border)] pt-8">
+          <div className="mt-8 border-t border-[var(--color-border)] pt-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-[var(--color-heading)]">
+              <h2 className="text-lg font-semibold text-[var(--color-heading)]">
                 Matching PDF Tools ({filteredTools.length})
               </h2>
               <button
                 type="button"
                 onClick={resetFilters}
-                className="min-h-[44px] px-2 text-xs font-medium text-[var(--color-primary)] hover:underline cursor-pointer"
+                className="min-h-[40px] px-2 text-xs font-semibold text-[var(--color-primary)] hover:underline cursor-pointer"
               >
                 Reset filters
               </button>
             </div>
 
             {targetPresetHint && (
-              <div className="mt-3 rounded-[var(--radius-button)] border border-[var(--color-border)] bg-[var(--color-background)] p-3 text-xs text-[var(--color-body)]">
+              <div className="mt-3 rounded-[var(--radius-button)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-xs text-[var(--color-body)]">
                 Looking to hit{" "}
                 <strong className="text-[var(--color-heading)]">
                   {targetPresetHint.val} {targetPresetHint.unit.toUpperCase()}
@@ -236,7 +221,7 @@ export function HeroSearch() {
                 ))}
               </div>
             ) : (
-              <div className="mt-4 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-background)] p-8 text-center">
+              <div className="mt-4 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center">
                 <p className="text-sm font-medium text-[var(--color-heading)]">
                   No PDF tools matched &ldquo;{searchQuery}&rdquo;.
                 </p>

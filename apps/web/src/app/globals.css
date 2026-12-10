@@ -1,47 +1,52 @@
 @import "tailwindcss";
 
 :root {
-  /* Approved Document Red Design System */
-  --color-primary: #D92D20;
-  --color-primary-hover: #B42318;
-  --color-primary-light: #FEF3F2;
-  --color-progress-track: #FEE4E2;
-  --color-primary-foreground: #FFFFFF;
+  /* Utility-First PDF Design System */
+  --color-primary: #e5322d;
+  --color-primary-hover: #c92622;
+  --color-primary-light: #fef2f2;
+  --color-progress-track: #fee2e2;
+  --color-primary-foreground: #ffffff;
 
-  --color-background: #FAFAFA;
-  --color-surface: #FFFFFF;
+  --color-secondary: #47474f;
+  --color-tertiary: #e5e7eb;
 
-  --color-heading: #18181B;
-  --color-body: #52525B;
-  --color-muted: #71717A;
+  --color-background: #f5f5fa;
+  --color-surface: #ffffff;
 
-  --color-border: #E4E4E7;
-  --color-input-border: #D4D4D8;
+  --color-heading: #1f1f27;
+  --color-body: #47474f;
+  --color-muted: #6b6b76;
 
-  --color-success: #15803D;
-  --color-success-bg: #F0FDF4;
-  --color-warning: #B45309;
-  --color-warning-bg: #FFFBEB;
-  --color-error: #B91C1C;
-  --color-error-bg: #FEF2F2;
-  --color-pending: #A1A1AA;
+  --color-border: #d8dbe3;
+  --color-input-border: #d8dbe3;
+
+  --color-success: #15803d;
+  --color-success-bg: #f0fdf4;
+  --color-warning: #b45309;
+  --color-warning-bg: #fffbeb;
+  --color-error: #d92d20;
+  --color-error-bg: #fef2f2;
+  --color-pending: #a1a1aa;
 
   /* Category Colors */
-  --color-cat-pdf: #D92D20;
-  --color-cat-image: #2563EB;
-  --color-cat-compression: #7C3AED;
-  --color-cat-conversion: #0369A1;
-  --color-cat-security: #3F3F46;
-  --color-cat-application: #C2410C;
+  --color-cat-pdf: #e5322d;
+  --color-cat-image: #2563eb;
+  --color-cat-compression: #7c3aed;
+  --color-cat-conversion: #0369a1;
+  --color-cat-security: #47474f;
+  --color-cat-application: #c2410c;
 
   /* Layout & Geometry */
   --container-max-width: 1280px;
   --processing-card-max-width: 720px;
   --header-height: 68px;
-  --radius-card: 12px;
+  --radius-sm: 4px;
+  --radius-card: 8px;
   --radius-button: 8px;
+  --radius-full: 9999px;
   --grid-gap: 16px;
-  --btn-primary-height: 48px;
+  --btn-primary-height: 40px;
 }
 
 @layer base {
@@ -54,8 +59,9 @@
   body {
     background-color: var(--color-background);
     color: var(--color-body);
-    font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
-      BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Graphik", var(--font-inter), ui-sans-serif, system-ui,
+      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: 0.015em;
   }
 
   h1,
@@ -65,6 +71,7 @@
   h5,
   h6 {
     color: var(--color-heading);
+    letter-spacing: 0;
   }
 }
 
