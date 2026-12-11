@@ -23,6 +23,8 @@ export function AdsterraNativeBanner({
   const containerRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
+    const target = containerRef.current;
+    if (!target) return;
     const id = ADSTERRA_NATIVE_BANNER.containerId;
     if (!claimContainerId(id)) {
       onStatusChange?.("UNAVAILABLE");
@@ -42,8 +44,7 @@ export function AdsterraNativeBanner({
       async: ADSTERRA_NATIVE_BANNER.async,
       fetchPriority: ADSTERRA_NATIVE_BANNER.fetchPriority,
       dataCfAsync: ADSTERRA_NATIVE_BANNER.dataCfAsync,
-      targetElement: containerRef.current,
-      reexecuteIfTargetEmpty: true,
+      targetElement: target,
     })
       .then(() => {
         if (cancelled) return;

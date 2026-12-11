@@ -83,7 +83,7 @@ export function buildIsolatedBannerSrcDoc(
 </head>
 <body>
 <script>window.atOptions = ${configJson};</script>
-<script async data-cfasync="false" src="${escapedSrc}"></script>
+<script data-cfasync="false" src="${escapedSrc}"></script>
 </body>
 </html>`;
 }

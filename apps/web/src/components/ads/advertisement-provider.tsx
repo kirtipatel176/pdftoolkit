@@ -61,12 +61,6 @@ export function AdvertisementProvider({
   const consent = useAdConsent();
   const [coordinator] = React.useState(() => new AdPageSlotCoordinator());
 
-  React.useEffect(() => {
-    return () => {
-      coordinator.reset();
-    };
-  }, [coordinator, pathname]);
-
   const claimDisplaySlot = React.useCallback(
     (placement: AdPlacementId) => coordinator.claimSlot(placement),
     [coordinator]

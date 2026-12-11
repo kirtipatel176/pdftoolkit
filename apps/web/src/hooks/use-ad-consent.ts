@@ -42,8 +42,12 @@ function parsePreferences(raw: string | null): StoredConsentPreferences {
         parsed.status === "custom"
           ? parsed.status
           : "pending",
-      advertising: Boolean(parsed.advertising),
-      analytics: Boolean(parsed.analytics),
+      advertising:
+        (parsed.status === "accepted_all" || parsed.status === "custom") &&
+        parsed.advertising === true,
+      analytics:
+        (parsed.status === "accepted_all" || parsed.status === "custom") &&
+        parsed.analytics === true,
     };
   } catch {
     return DEFAULT_PENDING;
@@ -82,9 +86,7 @@ function getConsentSnapshot(): string {
       analytics: true,
     });
   }
-  if (memoryFallback) {
-    return serializePreferences(memoryFallback);
-  }
+  if (memoryFallback) return serializePreferences(memoryFallback);
   try {
     const raw = window.localStorage.getItem(CONSENT_STORAGE_KEY);
     return serializePreferences(parsePreferences(raw));
@@ -105,7 +107,6 @@ function getConsentServerSnapshot(): string {
 }
 
 function persistPreferences(prefs: StoredConsentPreferences): void {
-  memoryFallback = prefs;
   try {
     if (prefs.status === "pending") {
       window.localStorage.removeItem(CONSENT_STORAGE_KEY);
@@ -115,8 +116,10 @@ function persistPreferences(prefs: StoredConsentPreferences): void {
         serializePreferences(prefs)
       );
     }
+    memoryFallback = null;
   } catch {
     // Private browsing or disabled storage: keep in-memory state
+    memoryFallback = prefs;
   }
   if (typeof window !== "undefined") {
     window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT));

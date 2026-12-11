@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AD_PLACEMENTS, AD_SIZE_DIMENSIONS } from "@pdftoolkit/config";
+import { AD_PLACEMENTS, AD_SIZE_DIMENSIONS, ADS_FEATURE_FLAGS } from "@pdftoolkit/config";
 import type { AdPlacementId, AdSize } from "@pdftoolkit/types";
 import { useAdvertisement } from "@/hooks/use-advertisement";
 import { useResponsiveAd } from "@/hooks/use-responsive-ad";
@@ -13,6 +13,7 @@ import {
 } from "@/lib/ads/adsterra-provider";
 import { AdsterraBanner } from "./adsterra-banner";
 import { AdsterraNativeBanner } from "./adsterra-native-banner";
+import { DirectSponsor } from "./direct-sponsor";
 
 export interface ResponsiveAdvertisementProps {
   placement: AdPlacementId;
@@ -43,6 +44,7 @@ export function ResponsiveAdvertisement({
     hasConsent,
     isWorkspace,
     consentGranted,
+    isPublicAllowed,
   } = useAdvertisement(placement);
 
   const shouldMeasure =
@@ -59,9 +61,14 @@ export function ResponsiveAdvertisement({
   });
 
   const [inView, setInView] = React.useState(!config.lazyLoad);
-  const [renderState, setRenderState] = React.useState<
-    "IDLE" | "DISPLAYED" | "UNAVAILABLE" | "FAILED"
-  >("IDLE");
+  const [failedSize, setFailedSize] = React.useState<AdSize | null>(null);
+  const handleStatusChange = React.useCallback(
+    (status: "DISPLAYED" | "UNAVAILABLE" | "FAILED") => {
+      setFailedSize(status === "DISPLAYED" ? null : selectedSize);
+      setLifecycleState(status);
+    },
+    [selectedSize, setLifecycleState]
+  );
 
   React.useEffect(() => {
     if (!shouldMeasure) return;
@@ -77,9 +84,10 @@ export function ResponsiveAdvertisement({
   React.useEffect(() => {
     if (!config.lazyLoad || inView || !shouldMeasure) return;
     const el = asideRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setInView(true);
-      return;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const timer = window.setTimeout(() => setInView(true), 0);
+      return () => window.clearTimeout(timer);
     }
     const observer = new IntersectionObserver(
       (entries) => {
@@ -92,10 +100,20 @@ export function ResponsiveAdvertisement({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [config.lazyLoad, inView, shouldMeasure, selectedSize]);
+  }, [config.lazyLoad, inView, shouldMeasure]);
 
   if (!config.enabled || isWorkspace) {
     return null;
+  }
+
+  if (
+    !hasConsent &&
+    isPublicAllowed &&
+    ADS_FEATURE_FLAGS.enabled &&
+    !ADS_FEATURE_FLAGS.emergencyKillSwitch &&
+    (placement === "HOME_CONTENT" || placement === "TOOL_CONTENT")
+  ) {
+    return <DirectSponsor placement={placement} />;
   }
 
   // In production when live ads are disabled or unavailable, hide cleanly.
@@ -138,8 +156,14 @@ export function ResponsiveAdvertisement({
     );
   }
 
-  if (!hasConsent || lifecycleState === "BLOCKED" || !activeSize) {
+  if (!hasConsent || lifecycleState === "BLOCKED") {
     return null;
+  }
+
+  // Keep a real measurement target mounted when no configured unit fits.
+  // ResizeObserver can then select an ad when the container grows.
+  if (!activeSize || activeSize === failedSize) {
+    return <aside ref={asideRef} className="w-full" />;
   }
 
   const dims = AD_SIZE_DIMENSIONS[activeSize];
@@ -150,10 +174,6 @@ export function ResponsiveAdvertisement({
     canRenderAdsterraBannerSize(activeSize);
 
   if (!canRenderNative && !canRenderBanner) {
-    return null;
-  }
-
-  if (renderState === "UNAVAILABLE" || renderState === "FAILED") {
     return null;
   }
 
@@ -180,10 +200,7 @@ export function ResponsiveAdvertisement({
           <AdsterraNativeBanner
             placement={placement}
             consentGranted={consentGranted}
-            onStatusChange={(s) => {
-              setRenderState(s);
-              setLifecycleState(s);
-            }}
+            onStatusChange={handleStatusChange}
           />
         )}
         {inView && canRenderBanner && isAdsterraBannerUnitId(activeSize) && (
@@ -191,10 +208,7 @@ export function ResponsiveAdvertisement({
             unitId={activeSize}
             placement={placement}
             consentGranted={consentGranted}
-            onStatusChange={(s) => {
-              setRenderState(s);
-              setLifecycleState(s);
-            }}
+            onStatusChange={handleStatusChange}
           />
         )}
       </div>

@@ -2,6 +2,7 @@ import { isSafeAdsterraScriptUrl } from "./ad-security";
 
 const loadedScripts = new Set<string>();
 const pendingLoads = new Map<string, Promise<void>>();
+const targetLoads = new WeakMap<HTMLElement, Map<string, Promise<void>>>();
 
 export interface LoadAdScriptOptions {
   src: string;
@@ -9,13 +10,10 @@ export interface LoadAdScriptOptions {
   fetchPriority?: "high" | "low" | "auto";
   dataCfAsync?: "false";
   targetElement?: HTMLElement | null;
-  reexecuteIfTargetEmpty?: boolean;
 }
 
 /**
- * Loads an allowlisted external advertisement script at most once per URL
- * (or re-executes when a container-bound native slot remounts empty after navigation),
- * preventing duplicate injection across React Strict Mode remounts.
+ * Loads an allowlisted script once per target, or once per page for global units.
  */
 export function loadAdScriptOnce(options: LoadAdScriptOptions): Promise<void> {
   if (typeof document === "undefined") {
@@ -26,32 +24,16 @@ export function loadAdScriptOnce(options: LoadAdScriptOptions): Promise<void> {
     return Promise.reject(new Error("Blocked non-allowlisted ad script URL."));
   }
 
-  const existingPromise = pendingLoads.get(options.src);
-  if (existingPromise) {
-    return existingPromise;
-  }
-
-  const shouldReexecuteForEmptyTarget = Boolean(
-    options.reexecuteIfTargetEmpty &&
-      options.targetElement &&
-      options.targetElement.childElementCount === 0
-  );
-
-  if (loadedScripts.has(options.src) && !shouldReexecuteForEmptyTarget) {
+  const target = options.targetElement;
+  let loads = pendingLoads;
+  if (target) {
+    loads = targetLoads.get(target) ?? new Map();
+    targetLoads.set(target, loads);
+  } else if (loadedScripts.has(options.src)) {
     return Promise.resolve();
   }
-
-  const existingTag = document.querySelector<HTMLScriptElement>(
-    `script[data-adsterra-src="${CSS.escape(options.src)}"]`
-  );
-  if (existingTag && !shouldReexecuteForEmptyTarget) {
-    loadedScripts.add(options.src);
-    return Promise.resolve();
-  }
-
-  if (existingTag && shouldReexecuteForEmptyTarget) {
-    existingTag.remove();
-  }
+  const existing = loads.get(options.src);
+  if (existing) return existing;
 
   const promise = new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
@@ -66,13 +48,15 @@ export function loadAdScriptOnce(options: LoadAdScriptOptions): Promise<void> {
     }
 
     script.onload = () => {
-      loadedScripts.add(options.src);
-      pendingLoads.delete(options.src);
+      if (!target) {
+        loadedScripts.add(options.src);
+        loads.delete(options.src);
+      }
       resolve();
     };
 
     script.onerror = () => {
-      pendingLoads.delete(options.src);
+      loads.delete(options.src);
       script.remove();
       reject(new Error("Failed to load advertisement script."));
     };
@@ -81,7 +65,7 @@ export function loadAdScriptOnce(options: LoadAdScriptOptions): Promise<void> {
     host.appendChild(script);
   });
 
-  pendingLoads.set(options.src, promise);
+  loads.set(options.src, promise);
   return promise;
 }
 

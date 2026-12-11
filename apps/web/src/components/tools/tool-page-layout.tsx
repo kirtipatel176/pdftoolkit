@@ -100,76 +100,69 @@ export function ToolPageLayout({
             </ol>
           </nav>
 
-          <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-            <div className="lg:col-span-8">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary-light)] text-[var(--color-primary)]">
-                  <ToolIcon name={tool.icon} className="h-6 w-6" />
-                </span>
-                <div>
-                  <Badge variant="neutral">
-                    Free Online PDF Tool · No Registration
-                  </Badge>
-                  <h1 className="mt-1 text-3xl font-bold tracking-tight text-[var(--color-heading)] sm:text-4xl">
-                    {resolvedH1}
-                  </h1>
-                </div>
-              </div>
-
-              <p className="mt-3 max-w-2xl text-base text-[var(--color-body)]">
-                {resolvedDescription}
-              </p>
-
-              {/* Visual Dropzone CTA linking to isolated workspace */}
-              <div className="mt-6 rounded-[var(--radius-card)] border-2 border-dashed border-[var(--color-border)] bg-[var(--color-background)] p-8 text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)]">
-                  <UploadCloud className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <h2 className="mt-3 text-base font-semibold text-[var(--color-heading)]">
-                  Open Isolated {tool.name} Workspace
-                </h2>
-                <p className="mt-1 text-xs text-[var(--color-muted)]">
-                  Files are processed locally inside the ad-free{" "}
-                  <code>tools.pdftoolkit.in</code> workspace. Public pages never
-                  expose selected file contents to third-party scripts.
-                </p>
-
-                <div className="mt-5">
-                  <WorkspaceLaunchButton slug={tool.slug} />
-                </div>
-
-                <dl className="mt-6 grid grid-cols-1 gap-3 border-t border-[var(--color-border)] pt-4 text-xs sm:grid-cols-3">
-                  <div>
-                    <dt className="text-[var(--color-muted)]">
-                      Supported Formats
-                    </dt>
-                    <dd className="mt-0.5 font-semibold uppercase text-[var(--color-heading)]">
-                      {tool.inputFormats.join(", ")} →{" "}
-                      {tool.outputFormats.join(", ")}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[var(--color-muted)]">
-                      Desktop Limits
-                    </dt>
-                    <dd className="mt-0.5 font-semibold text-[var(--color-heading)]">
-                      {limitParts.join(" · ")}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[var(--color-muted)]">Privacy</dt>
-                    <dd className="mt-0.5 inline-flex items-center gap-1 font-semibold text-[var(--color-success)]">
-                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Browser-First · No Watermark</span>
-                    </dd>
-                  </div>
-                </dl>
+          <div className="mt-6 lg:max-w-3xl">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary-light)] text-[var(--color-primary)]">
+                <ToolIcon name={tool.icon} className="h-6 w-6" />
+              </span>
+              <div>
+                <Badge variant="neutral">
+                  Free Online PDF Tool · No Registration
+                </Badge>
+                <h1 className="mt-1 text-3xl font-bold tracking-tight text-[var(--color-heading)] sm:text-4xl">
+                  {resolvedH1}
+                </h1>
               </div>
             </div>
 
-            {/* Desktop-only Sidebar Ad Slot (2 of max 2 per public page) */}
-            <div className="hidden lg:block lg:col-span-4">
-              <AdvertisementSlot placement="TOOL_SIDEBAR" />
+            <p className="mt-3 max-w-2xl text-base text-[var(--color-body)]">
+              {resolvedDescription}
+            </p>
+
+            {/* Visual Dropzone CTA linking to isolated workspace */}
+            <div className="mt-6 rounded-[var(--radius-card)] border-2 border-dashed border-[var(--color-border)] bg-[var(--color-background)] p-8 text-center">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary)]">
+                <UploadCloud className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <h2 className="mt-3 text-base font-semibold text-[var(--color-heading)]">
+                Open Isolated {tool.name} Workspace
+              </h2>
+              <p className="mt-1 text-xs text-[var(--color-muted)]">
+                Files are processed locally inside the private{" "}
+                <code>tools.pdftoolkit.in</code> workspace. Public pages never
+                expose selected file contents to third-party scripts.
+              </p>
+
+              <div className="mt-5">
+                <WorkspaceLaunchButton slug={tool.slug} />
+              </div>
+
+              <dl className="mt-6 grid grid-cols-1 gap-3 border-t border-[var(--color-border)] pt-4 text-xs sm:grid-cols-3">
+                <div>
+                  <dt className="text-[var(--color-muted)]">
+                    Supported Formats
+                  </dt>
+                  <dd className="mt-0.5 font-semibold uppercase text-[var(--color-heading)]">
+                    {tool.inputFormats.join(", ")} →{" "}
+                    {tool.outputFormats.join(", ")}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[var(--color-muted)]">
+                    Desktop Limits
+                  </dt>
+                  <dd className="mt-0.5 font-semibold text-[var(--color-heading)]">
+                    {limitParts.join(" · ")}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[var(--color-muted)]">Privacy</dt>
+                  <dd className="mt-0.5 inline-flex items-center gap-1 font-semibold text-[var(--color-success)]">
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Browser-First · No Watermark</span>
+                  </dd>
+                </div>
+              </dl>
             </div>
           </div>
         </div>
@@ -213,7 +206,7 @@ export function ToolPageLayout({
         </div>
       </section>
 
-      {/* Content Ad Slot (2 of max 2 on tablet/mobile; capped on desktop when TOOL_SIDEBAR is active) */}
+      {/* Second public ad placement */}
       <div className="container-pdftoolkit py-4">
         <AdvertisementSlot placement="TOOL_CONTENT" />
       </div>

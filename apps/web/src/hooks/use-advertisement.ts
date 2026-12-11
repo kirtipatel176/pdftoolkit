@@ -85,6 +85,7 @@ export function useAdvertisement(placement: AdPlacementId) {
     hasConsent,
     privacyMode,
     isWorkspace,
+    isPublicAllowed,
     consentGranted: ctx.consentGranted,
   };
 }

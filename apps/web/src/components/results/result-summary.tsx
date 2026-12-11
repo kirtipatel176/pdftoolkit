@@ -142,7 +142,9 @@ export function ProcessingSuccessCard({
             disabled={isBusy}
             onClick={onPrimaryDownloadClick}
           />
-          <p className="text-xs text-[var(--color-muted)]">{adDisclosure}</p>
+          {DOWNLOAD_AD_CONFIG.enabled && (
+            <p className="text-xs text-[var(--color-muted)]">{adDisclosure}</p>
+          )}
         </div>
       )}
 

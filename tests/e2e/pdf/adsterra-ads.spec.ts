@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { makeTextHeavyPdf } from "../../fixtures/pdf-fixtures";
 
 const ADSTERRA_HOSTS = ["bauval.org", "abscloud.org", "araplhn.org"];
 
@@ -6,6 +7,7 @@ test.describe("Adsterra Integration, Workspace Isolation & Responsive Guards", (
   test("never loads Adsterra scripts on homepage, tool pages, or secure workspaces while ads are disabled", async ({
     page,
   }) => {
+    test.skip(process.env.E2E_LIVE_ADS === "true", "Requires the ads-disabled build");
     const requestedUrls: string[] = [];
     page.on("request", (req) => requestedUrls.push(req.url()));
 
@@ -35,5 +37,89 @@ test.describe("Adsterra Integration, Workspace Isolation & Responsive Guards", (
         expect(overflow, `Overflow at ${route} width ${w}px`).toBe(false);
       }
     }
+  });
+});
+
+test.describe("Configured advertising", () => {
+  test.skip(process.env.E2E_LIVE_ADS !== "true", "Requires the ads-enabled build");
+
+  test.beforeEach(async ({ context }) => {
+    await context.route("https://bauval.org/22/**", (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: 'document.write("<div>Test display banner</div>");',
+      })
+    );
+    await context.route("https://bauval.org/21/**", (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: 'document.currentScript.parentElement.append("Test native banner");',
+      })
+    );
+    await context.route("https://araplhn.org/**", (route) =>
+      route.fulfill({ contentType: "text/html", body: "<h1>Test advertiser</h1>" })
+    );
+  });
+
+  test("shows the direct sponsor before consent and real-format placements after consent", async ({ page }) => {
+    const thirdPartyRequests: string[] = [];
+    page.on("request", (request) => {
+      if (ADSTERRA_HOSTS.includes(new URL(request.url()).hostname)) {
+        thirdPartyRequests.push(request.url());
+      }
+    });
+    await page.setViewportSize({ width: 700, height: 900 });
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: /Test sponsor/ })).toBeAttached();
+    await page.getByRole("button", { name: "Reject Optional" }).click();
+    await expect(page.getByRole("link", { name: /Test sponsor/ })).toBeAttached();
+    expect(thirdPartyRequests).toEqual([]);
+
+    await page.evaluate(() => localStorage.removeItem("pdftoolkit_ad_consent_v1"));
+    await page.reload();
+    await page.getByRole("button", { name: "Accept All" }).click();
+    const top = page.locator('[data-ad-placement="HOME_TOP"]');
+    await expect(top).toHaveCount(0);
+    await page.setViewportSize({ width: 800, height: 900 });
+    await expect(top.frameLocator("iframe").getByText("Test display banner")).toBeVisible();
+    const homeContent = page.locator('[data-ad-placement="HOME_CONTENT"]');
+    await homeContent.scrollIntoViewIfNeeded();
+    await expect(homeContent.getByText("Test native banner")).toBeVisible();
+
+    await page.locator('a[href="/merge-pdf/"]:visible').first().click();
+    await expect(page).toHaveURL(/\/merge-pdf\/$/);
+    await expect(page.locator('[data-ad-placement="TOOL_TOP"]').frameLocator("iframe").getByText("Test display banner")).toBeVisible();
+    const toolContent = page.locator('[data-ad-placement="TOOL_CONTENT"]');
+    await toolContent.scrollIntoViewIfNeeded();
+    await expect(toolContent.getByText("Test native banner")).toBeVisible();
+    await expect(page.locator("[data-ad-placement]")).toHaveCount(2);
+  });
+
+  test("keeps the download ready while the visitor opens and closes the sponsor tab", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Accept All" }).click();
+    await page.goto("/workspace/merge-pdf/");
+    await expect(page.locator("[data-ad-placement]")).toHaveCount(0);
+
+    const pdf = await makeTextHeavyPdf(1);
+    await page.locator('input[type="file"]').setInputFiles(
+      ["one.pdf", "two.pdf"].map((name) => ({
+        name,
+        mimeType: "application/pdf",
+        buffer: Buffer.from(pdf),
+      }))
+    );
+    await page.getByRole("button", { name: "Merge PDF Now" }).click();
+    const result = page.getByRole("region", { name: "Processing result" });
+    await result.getByRole("button", { name: /Download PDF/i }).click();
+    const sponsorTab = page.waitForEvent("popup");
+    await result.getByRole("link", { name: /Visit sponsor/ }).click();
+    const sponsor = await sponsorTab;
+    await expect(sponsor.getByRole("heading", { name: "Test advertiser" })).toBeVisible();
+    await sponsor.close();
+
+    const download = page.waitForEvent("download");
+    await result.getByRole("button", { name: "Download PDF Now" }).click();
+    expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
   });
 });

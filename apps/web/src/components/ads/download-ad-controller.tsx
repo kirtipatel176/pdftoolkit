@@ -8,6 +8,7 @@ import { useDownloadStore } from "@/stores/download-store";
 import { ProcessingSuccessCard } from "@/components/results/result-summary";
 import { DownloadReadyCard } from "@/components/results/download-ready-card";
 import { AdvertisementTransitionPage } from "@/components/ads/advertisement-transition";
+import { AdsterraSmartlink } from "@/components/ads/adsterra-smartlink";
 import { DownloadErrorDialog } from "@/components/processing/download-panel";
 
 interface DownloadAdControllerViewProps {
@@ -119,6 +120,7 @@ export function DownloadAdControllerView({
     >
       {isDownloadUnlocked ? (
         <div className="space-y-3">
+          <AdsterraSmartlink active={adEligible && !result.isMockPreview && !hasDownloadedOnce} />
           <DownloadReadyCard
             result={result}
             fallbackMessage={fallbackMessage}

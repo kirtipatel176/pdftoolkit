@@ -141,6 +141,15 @@ describe("Adsterra Security, Isolation & Responsive Selection", () => {
     ).toBe(false);
   });
 
+  it("falls back to a configured banner only when it fits the placement", () => {
+    const onlyLeaderboard = (size: string) => size === "728x90";
+    const onlyNative = (size: string) => size === "native-4x1";
+
+    expect(selectResponsiveAdSizeForContainer("TOOL_TOP", 752, onlyLeaderboard)).toBe("728x90");
+    expect(selectResponsiveAdSizeForContainer("TOOL_TOP", 700, onlyLeaderboard)).toBeNull();
+    expect(selectResponsiveAdSizeForContainer("TOOL_CONTENT", 320, onlyNative)).toBe("native-4x1");
+  });
+
   it("enforces privacy-protective ad modes and regional detection without assuming Adsterra is cookieless", () => {
     expect(AD_PROVIDER_CAPABILITIES.adsterra.supportsCookielessContextual).toBe(false);
     expect(AD_PROVIDER_CAPABILITIES.adsterra.supportsLimitedNoConsent).toBe(false);

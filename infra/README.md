@@ -38,6 +38,24 @@ npx wrangler pages deploy apps/web/out --project-name=pdftoolkit
 - **Output directory**: `apps/web/out`
 - Configure response headers matching `apps/web/public/_headers` in Vercel project settings or `vercel.json`.
 
+## Advertising build settings
+
+Set `NEXT_PUBLIC_ADS_ENABLED=true` in the hosting build environment to enable
+the public ad placements. Set `NEXT_PUBLIC_ADSTERRA_SMARTLINK_ENABLED=true`
+and `NEXT_PUBLIC_ADSTERRA_SMARTLINK_URL` to the approved Adsterra link to show
+an optional sponsor visit on eligible download results after advertising consent.
+
+Set `NEXT_PUBLIC_DIRECT_SPONSOR_NAME` and `NEXT_PUBLIC_DIRECT_SPONSOR_URL` to a
+direct sponsor's name and HTTPS landing page to show a sponsor placement before
+consent or after visitors reject optional cookies. This placement loads no ad
+network scripts. The sponsor's website opens only when the visitor selects the link.
+
+For additional fixed banner sizes, copy the matching public key and script URL
+from the Adsterra dashboard into the banner size's variables in `.env.example`.
+A key alone cannot load a banner. If a provider-issued host changes, verify it
+and update the script origin allowlist and public-page CSP together. Rebuild the
+static export after changing any public variable.
+
 ## Rollback Procedure
 
 - **Cloudflare Pages**: Dashboard → **Workers & Pages → pdftoolkit → Deployments** → **Rollback to this deployment** on the previous healthy build.

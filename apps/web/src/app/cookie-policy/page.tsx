@@ -49,6 +49,11 @@ export default function CookiePolicyPage() {
             Workspace routes (<code>/workspace/*</code>) never load third-party
             advertising scripts.
           </p>
+          <p>
+            Direct sponsor placements can appear without optional cookies. A
+            sponsored link opens the advertiser’s website in a separate tab
+            when you select it.
+          </p>
         </section>
       </InfoPageLayout>
     </>

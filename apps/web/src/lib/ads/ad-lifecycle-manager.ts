@@ -25,17 +25,17 @@ export function selectResponsiveAdSizeForContainer(
   } else if (containerWidth >= 768) {
     if (config.tabletSize) candidates.push(config.tabletSize);
     candidates.push(config.mobileSize);
-    if (config.preferNativeOnDesktop) {
-      candidates.push(config.desktopSize);
-    }
   } else {
     candidates.push(config.mobileSize);
-    if (config.preferNativeOnDesktop) {
-      candidates.push(config.desktopSize);
-    }
   }
 
-  for (const size of candidates) {
+  // A wider unit may still fit between the responsive breakpoints when the
+  // preferred smaller unit has not been configured.
+  if (config.desktopSize !== "native-4x1" || config.preferNativeOnDesktop) {
+    candidates.push(config.desktopSize);
+  }
+  if (config.tabletSize) candidates.push(config.tabletSize);
+  for (const size of new Set(candidates)) {
     if (isSizeAvailable && !isSizeAvailable(size)) {
       continue;
     }

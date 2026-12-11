@@ -20,6 +20,8 @@ declare const process: {
     readonly NEXT_PUBLIC_VIDEO_ADS_ENABLED?: string;
     readonly NEXT_PUBLIC_AUTO_DOWNLOAD?: string;
     readonly NEXT_PUBLIC_ADS_EMERGENCY_KILL_SWITCH?: string;
+    readonly NEXT_PUBLIC_DIRECT_SPONSOR_NAME?: string;
+    readonly NEXT_PUBLIC_DIRECT_SPONSOR_URL?: string;
   };
 };
 
@@ -50,6 +52,11 @@ export const ADS_FEATURE_FLAGS = {
   lazyLoading: true,
   consentRequiredWhereApplicable: true,
   emergencyKillSwitch: parseFlag(process.env.NEXT_PUBLIC_ADS_EMERGENCY_KILL_SWITCH, false),
+} as const;
+
+export const DIRECT_SPONSOR = {
+  name: process.env.NEXT_PUBLIC_DIRECT_SPONSOR_NAME?.trim() ?? "",
+  url: process.env.NEXT_PUBLIC_DIRECT_SPONSOR_URL?.trim() ?? "",
 } as const;
 
 export const AD_PROVIDER_CAPABILITIES: Record<

@@ -9,7 +9,7 @@ import {
 } from "@pdftoolkit/config";
 import type { AdSize, AdsterraBannerUnitId } from "@pdftoolkit/types";
 import { isAdsterraBannerUnitId } from "./ad-lifecycle-manager";
-import { isAllowedPublicAdRoute, isSafeAdsterraScriptUrl } from "./ad-security";
+import { isAllowedPublicAdRoute, isSafeAdsterraLinkUrl, isSafeAdsterraScriptUrl } from "./ad-security";
 
 export function isLiveAdsterraActive(params: {
   pathname: string | null | undefined;
@@ -62,5 +62,13 @@ export function canActivatePopunder(): boolean {
 }
 
 export function canRenderSmartlink(): boolean {
-  return ADS_FEATURE_FLAGS.smartlinkEnabled && ADSTERRA_SMARTLINK.enabled;
+  return (
+    ADS_FEATURE_FLAGS.enabled &&
+    !ADS_FEATURE_FLAGS.emergencyKillSwitch &&
+    ADS_FEATURE_FLAGS.provider === "adsterra" &&
+    ADS_FEATURE_FLAGS.personalizedAdsEnabled &&
+    ADS_FEATURE_FLAGS.smartlinkEnabled &&
+    ADSTERRA_SMARTLINK.enabled &&
+    isSafeAdsterraLinkUrl(ADSTERRA_SMARTLINK.url)
+  );
 }
