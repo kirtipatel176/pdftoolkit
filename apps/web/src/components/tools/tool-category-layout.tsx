@@ -127,6 +127,12 @@ export function ToolCategoryLayout({ categorySlug }: ToolCategoryLayoutProps) {
         </div>
       </section>
 
+      {category.slug === "tools" && (
+        <div className="container-pdftoolkit">
+          <AdvertisementSlot placement="TOOL_TOP" className="pt-4" />
+        </div>
+      )}
+
       <section className="py-10">
         <div className="container-pdftoolkit">
           <div className="grid grid-cols-1 gap-[var(--grid-gap)] sm:grid-cols-2 lg:grid-cols-4">

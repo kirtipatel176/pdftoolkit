@@ -82,6 +82,7 @@ test.describe("Configured advertising", () => {
     await expect(top).toHaveCount(0);
     await page.setViewportSize({ width: 800, height: 900 });
     await expect(top.frameLocator("iframe").getByText("Test display banner")).toBeVisible();
+    await expect(top).toHaveAttribute("data-ad-lifecycle", "DISPLAYED");
     const homeContent = page.locator('[data-ad-placement="HOME_CONTENT"]');
     await homeContent.scrollIntoViewIfNeeded();
     await expect(homeContent.getByText("Test native banner")).toBeVisible();
@@ -93,6 +94,25 @@ test.describe("Configured advertising", () => {
     await toolContent.scrollIntoViewIfNeeded();
     await expect(toolContent.getByText("Test native banner")).toBeVisible();
     await expect(page.locator("[data-ad-placement]")).toHaveCount(2);
+
+    await page.goto("/tools/");
+    await expect(page.locator('[data-ad-placement="TOOL_TOP"]').frameLocator("iframe").getByText("Test display banner")).toBeVisible();
+  });
+
+  test("collapses an empty leaderboard response and keeps the lower ad available", async ({ page }) => {
+    await page.route("https://bauval.org/22/**", (route) =>
+      route.fulfill({ contentType: "application/javascript", body: "" })
+    );
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/merge-pdf/");
+    await page.getByRole("button", { name: "Accept All" }).click();
+    const leaderboard = page.locator('[data-ad-placement="TOOL_TOP"]');
+    await expect(leaderboard.locator("iframe")).toBeVisible();
+    await expect(leaderboard).toHaveCount(0, { timeout: 8000 });
+
+    const toolContent = page.locator('[data-ad-placement="TOOL_CONTENT"]');
+    await toolContent.scrollIntoViewIfNeeded();
+    await expect(toolContent.getByText("Test native banner")).toBeVisible();
   });
 
   test("keeps the download ready while the visitor opens and closes the sponsor tab", async ({ page }) => {

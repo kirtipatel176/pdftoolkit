@@ -82,7 +82,20 @@ export function buildIsolatedBannerSrcDoc(
 <style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;display:flex;align-items:center;justify-content:center;width:100%;height:100%;}</style>
 </head>
 <body>
-<script>window.atOptions = ${configJson};</script>
+<script>
+window.atOptions = ${configJson};
+const reportCreative = setInterval(() => {
+  const hasVisibleMedia = Array.from(document.body.querySelectorAll('iframe, img, video, canvas')).some((element) => {
+    const { width, height } = element.getBoundingClientRect();
+    return width > 20 && height > 20 && getComputedStyle(element).visibility === 'visible' &&
+      (!(element instanceof HTMLImageElement) || element.naturalWidth > 0);
+  });
+  if (hasVisibleMedia || document.body.innerText.trim()) {
+    clearInterval(reportCreative);
+    window.parent.postMessage('pdftoolkit:banner-rendered', '*');
+  }
+}, 100);
+</script>
 <script data-cfasync="false" src="${escapedSrc}"></script>
 </body>
 </html>`;

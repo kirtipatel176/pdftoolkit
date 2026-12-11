@@ -21,6 +21,7 @@ export function AdsterraBanner({
   onStatusChange,
 }: AdsterraBannerProps) {
   const banner = getAdsterraBanner(unitId);
+  const iframeRef = React.useRef<HTMLIFrameElement>(null);
   const srcDoc = React.useMemo(
     () => buildIsolatedBannerSrcDoc(banner),
     [banner]
@@ -41,12 +42,46 @@ export function AdsterraBanner({
     }
   }, [consentGranted, onStatusChange, placement, srcDoc]);
 
+  React.useLayoutEffect(() => {
+    const frame = iframeRef.current?.contentWindow;
+    if (!frame) return;
+
+    function handleCreative(event: MessageEvent) {
+      if (event.source !== frame || event.origin !== "null" ||
+          event.data !== "pdftoolkit:banner-rendered") return;
+      window.clearTimeout(timeout);
+      window.removeEventListener("message", handleCreative);
+      onStatusChange?.("DISPLAYED");
+      recordAdDebugEvent(placement, "scriptLoaded", { detail: unitId });
+      trackAdEvent({ event: "ad_script_loaded", placement, consentGranted });
+    }
+
+    const timeout = window.setTimeout(() => {
+      window.removeEventListener("message", handleCreative);
+      onStatusChange?.("UNAVAILABLE");
+      recordAdDebugEvent(placement, "unavailable", { detail: "NO_BANNER_CREATIVE" });
+      trackAdEvent({
+        event: "ad_unavailable",
+        placement,
+        consentGranted,
+        errorCode: "NO_BANNER_CREATIVE",
+      });
+    }, 5000);
+    window.addEventListener("message", handleCreative);
+
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener("message", handleCreative);
+    };
+  }, [consentGranted, onStatusChange, placement, srcDoc, unitId]);
+
   if (!srcDoc) {
     return null;
   }
 
   return (
     <iframe
+      ref={iframeRef}
       title={`Advertisement ${banner.width}x${banner.height}`}
       srcDoc={srcDoc}
       width={banner.width}
@@ -60,16 +95,6 @@ export function AdsterraBanner({
         border: 0,
         overflow: "hidden",
         maxWidth: "100%",
-      }}
-      onLoad={() => {
-        onStatusChange?.("DISPLAYED");
-        recordAdDebugEvent(placement, "iframeCreated", { detail: unitId });
-        recordAdDebugEvent(placement, "scriptLoaded", { detail: unitId });
-        trackAdEvent({
-          event: "ad_script_loaded",
-          placement,
-          consentGranted,
-        });
       }}
       onError={() => {
         onStatusChange?.("FAILED");

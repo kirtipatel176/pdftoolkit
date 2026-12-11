@@ -63,8 +63,8 @@ export function ToolPageLayout({
   return (
     <>
       {/* Top Leaderboard Ad Slot (1 of max 2 per public page) */}
-      <div className="container-pdftoolkit pt-4">
-        <AdvertisementSlot placement="TOOL_TOP" />
+      <div className="container-pdftoolkit">
+        <AdvertisementSlot placement="TOOL_TOP" className="pt-4" />
       </div>
 
       {/* Above-the-fold Tool Header & Isolated Workspace CTA */}

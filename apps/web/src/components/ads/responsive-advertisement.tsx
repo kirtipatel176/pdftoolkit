@@ -48,7 +48,7 @@ export function ResponsiveAdvertisement({
   } = useAdvertisement(placement);
 
   const shouldMeasure =
-    config.enabled && !isWorkspace && (isPreviewMode || (liveActive && hasConsent));
+    config.enabled && !isWorkspace && (liveActive ? hasConsent : isPreviewMode);
 
   const sizeAvailabilityCheck = React.useCallback(
     (size: AdSize) => (liveActive ? isLiveAdSizeAvailable(size) : true),
