@@ -21,7 +21,7 @@ import {
 interface ProcessingSuccessCardProps {
   result: ProcessingResult;
   downloadDisabled: boolean;
-  onDirectDownload?: () => void;
+  sponsorNotice?: string;
   statusMessage?: string;
   onPrimaryDownloadClick: () => void;
   onProcessAnother: () => void;
@@ -32,7 +32,7 @@ interface ProcessingSuccessCardProps {
 export function ProcessingSuccessCard({
   result,
   downloadDisabled,
-  onDirectDownload,
+  sponsorNotice,
   statusMessage,
   onPrimaryDownloadClick,
   onProcessAnother,
@@ -107,21 +107,10 @@ export function ProcessingSuccessCard({
           describedBy={disclosureId}
           onClick={onPrimaryDownloadClick}
         />
-        <div className="min-h-16 space-y-1">
+        <div className="min-h-6">
           <p id={disclosureId} role="status" className="text-xs text-[#71717A]">
-            {onDirectDownload
-              ? "The first click opens a sponsor in a new tab. Click again to save your file."
-              : statusMessage}
+            {statusMessage ?? sponsorNotice}
           </p>
-          {onDirectDownload && (
-            <button
-              type="button"
-              onClick={onDirectDownload}
-              className="min-h-8 cursor-pointer text-xs font-semibold underline underline-offset-2"
-            >
-              Download directly
-            </button>
-          )}
         </div>
       </div>
 

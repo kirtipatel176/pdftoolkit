@@ -115,7 +115,7 @@ test.describe("Configured advertising", () => {
     await expect(toolContent.getByText("Test native banner")).toBeVisible();
   });
 
-  for (const mode of ["sponsor", "direct", "blocked"] as const) {
+  for (const mode of ["sponsor", "blocked"] as const) {
     test(`keeps the PDF ready in ${mode} mode`, async ({ page }) => {
       if (mode === "blocked") {
         await page.addInitScript(() => { window.open = () => null; });
@@ -136,8 +136,7 @@ test.describe("Configured advertising", () => {
       await page.getByRole("button", { name: /^Merge PDF(?: Now)?$/ }).click();
       const result = page.getByRole("region", { name: "Processing result" });
       const primary = result.getByRole("button", { name: "Download PDF", exact: true });
-      const direct = result.getByRole("button", { name: "Download directly" });
-      await expect(direct).toBeVisible();
+      await expect(result.getByRole("button", { name: "Download directly" })).toHaveCount(0);
       const popups: string[] = [];
       page.on("popup", (popup) => popups.push(popup.url()));
 
@@ -149,13 +148,11 @@ test.describe("Configured advertising", () => {
         await sponsor.close();
         await expect(page).toHaveURL(/\/workspace\/merge-pdf\/$/);
         await expect(result.getByText("Click the button again to save your file.")).toBeVisible();
-        await expect(direct).toHaveCount(0);
       } else if (mode === "blocked") {
         await primary.click();
-        await expect(direct).toHaveCount(0);
       }
 
-      for (const button of [mode === "direct" ? direct : primary, primary]) {
+      for (const button of [primary, primary]) {
         const download = page.waitForEvent("download", { timeout: 10_000 });
         await button.click();
         expect((await download).suggestedFilename()).toBe("merged-document.pdf");

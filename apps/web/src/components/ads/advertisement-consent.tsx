@@ -12,6 +12,8 @@ export function AdvertisementConsentBanner() {
     consentAnswered,
     consentGranted,
     analyticsConsentGranted,
+    consentPromptOpen,
+    closeConsentPrompt,
     acceptAll,
     rejectOptional,
     savePreferences,
@@ -24,13 +26,14 @@ export function AdvertisementConsentBanner() {
     analyticsConsentGranted
   );
 
-  if (
-    isWorkspaceRoute(pathname) ||
-    ADS_FEATURE_FLAGS.emergencyKillSwitch ||
-    !ADS_FEATURE_FLAGS.enabled ||
-    !ADS_FEATURE_FLAGS.consentRequiredWhereApplicable ||
-    consentAnswered
-  ) {
+  const shouldShowForPublicPage =
+    !isWorkspaceRoute(pathname) &&
+    !ADS_FEATURE_FLAGS.emergencyKillSwitch &&
+    ADS_FEATURE_FLAGS.enabled &&
+    ADS_FEATURE_FLAGS.consentRequiredWhereApplicable &&
+    !consentAnswered;
+
+  if (!consentPromptOpen && !shouldShowForPublicPage) {
     return null;
   }
 
@@ -80,7 +83,10 @@ export function AdvertisementConsentBanner() {
         </button>
         <button
           type="button"
-          onClick={rejectOptional}
+          onClick={() => {
+            rejectOptional();
+            closeConsentPrompt();
+          }}
           className="inline-flex h-9 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-body)] hover:bg-[var(--color-tertiary)]/50 cursor-pointer"
         >
           Reject Optional
@@ -88,12 +94,13 @@ export function AdvertisementConsentBanner() {
         {showPreferences ? (
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
               savePreferences({
                 advertising: advertisingEnabled,
                 analytics: analyticsEnabled,
-              })
-            }
+              });
+              closeConsentPrompt();
+            }}
             className="inline-flex h-9 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary)] px-3 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] cursor-pointer"
           >
             Save Preferences
@@ -101,7 +108,10 @@ export function AdvertisementConsentBanner() {
         ) : (
           <button
             type="button"
-            onClick={acceptAll}
+            onClick={() => {
+              acceptAll();
+              closeConsentPrompt();
+            }}
             className="inline-flex h-9 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary)] px-3 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] cursor-pointer"
           >
             Accept All

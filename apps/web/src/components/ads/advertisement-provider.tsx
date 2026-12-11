@@ -16,6 +16,9 @@ interface AdvertisementContextValue {
   consentAnswered: boolean;
   decisionStatus: ConsentDecisionStatus;
   region: AdRegionCode;
+  consentPromptOpen: boolean;
+  openConsentPrompt: () => void;
+  closeConsentPrompt: () => void;
   acceptAll: () => void;
   rejectOptional: () => void;
   savePreferences: (prefs: { advertising: boolean; analytics: boolean }) => void;
@@ -36,6 +39,9 @@ const AdvertisementContext = React.createContext<AdvertisementContextValue>({
   consentAnswered: false,
   decisionStatus: "pending",
   region: "GLOBAL",
+  consentPromptOpen: false,
+  openConsentPrompt: () => {},
+  closeConsentPrompt: () => {},
   acceptAll: () => {},
   rejectOptional: () => {},
   savePreferences: () => {},
@@ -60,6 +66,15 @@ export function AdvertisementProvider({
   const pathname = usePathname();
   const consent = useAdConsent();
   const [coordinator] = React.useState(() => new AdPageSlotCoordinator());
+  const [consentPromptOpen, setConsentPromptOpen] = React.useState(false);
+
+  const openConsentPrompt = React.useCallback(() => {
+    setConsentPromptOpen(true);
+  }, []);
+
+  const closeConsentPrompt = React.useCallback(() => {
+    setConsentPromptOpen(false);
+  }, []);
 
   const claimDisplaySlot = React.useCallback(
     (placement: AdPlacementId) => coordinator.claimSlot(placement),
@@ -88,6 +103,9 @@ export function AdvertisementProvider({
   const value = React.useMemo<AdvertisementContextValue>(
     () => ({
       ...consent,
+      consentPromptOpen,
+      openConsentPrompt,
+      closeConsentPrompt,
       claimDisplaySlot,
       releaseDisplaySlot,
       claimContainerId,
@@ -95,6 +113,9 @@ export function AdvertisementProvider({
     }),
     [
       consent,
+      consentPromptOpen,
+      openConsentPrompt,
+      closeConsentPrompt,
       claimDisplaySlot,
       releaseDisplaySlot,
       claimContainerId,

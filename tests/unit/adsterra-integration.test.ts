@@ -9,6 +9,7 @@ import {
   ADSTERRA_SOCIAL_BAR,
   detectVisitorRegion,
   getIncompleteAdsterraBanners,
+  requiresAdvertisingConsentForDownload,
   resolveEffectiveAdPrivacyMode,
 } from "@pdftoolkit/config";
 import {
@@ -176,5 +177,10 @@ describe("Adsterra Security, Isolation & Responsive Selection", () => {
         region: "EEA",
       })
     ).toBe("DISABLED");
+
+    // When ads are disabled in config, download consent gating is inactive
+    expect(requiresAdvertisingConsentForDownload("IN")).toBe(false);
+    expect(requiresAdvertisingConsentForDownload("EEA")).toBe(false);
+    expect(requiresAdvertisingConsentForDownload("UK")).toBe(false);
   });
 });
