@@ -5,13 +5,12 @@ import Link from "next/link";
 import {
   AlertTriangle,
   CheckCircle2,
+  FileText,
   RefreshCw,
   Trash2,
 } from "lucide-react";
 import { formatDecimalBytes } from "@pdftoolkit/config";
-import { DOWNLOAD_AD_CONFIG } from "@pdftoolkit/config";
 import type { ProcessingResult } from "@pdftoolkit/types";
-import { TOOL_SUCCESS_HEADINGS } from "@/lib/processing/processing-state-machine";
 import { Button } from "@/components/ui/button";
 import { CompressionComparisonCard } from "./compression-comparison";
 import {
@@ -21,58 +20,49 @@ import {
 
 interface ProcessingSuccessCardProps {
   result: ProcessingResult;
-  isBusy?: boolean;
+  downloadDisabled: boolean;
+  onDirectDownload?: () => void;
+  statusMessage?: string;
   onPrimaryDownloadClick: () => void;
   onProcessAnother: () => void;
   onDeleteFile: () => void;
   relatedTools?: readonly { id: string; name: string; slug: string }[];
-  children?: React.ReactNode;
 }
 
 export function ProcessingSuccessCard({
   result,
-  isBusy = false,
+  downloadDisabled,
+  onDirectDownload,
+  statusMessage,
   onPrimaryDownloadClick,
   onProcessAnother,
   onDeleteFile,
   relatedTools = [],
-  children,
 }: ProcessingSuccessCardProps) {
   const isCompressionTool =
     result.toolId === "compress-pdf" ||
     result.toolId === "compress-image" ||
     result.toolId.includes("size-reducer");
 
-  const heading = result.isMockPreview
-    ? "Preview Ready"
-    : TOOL_SUCCESS_HEADINGS[result.toolId] ?? "Your document is ready!";
-
-  const primaryButtonLabel = getDownloadButtonLabel({
-    outputFormat: result.outputFormat,
-    isZipBundle: result.isZipBundle,
-    isUnlockedNow: false,
-    fileCount: result.fileCount,
-  });
-
-  const adDisclosure = DOWNLOAD_AD_CONFIG.providerApprovedForGating
-    ? "Watch a short video advertisement to unlock your download."
-    : "An eligible video advertisement may play before downloading.";
+  const disclosureId = React.useId();
+  const format = result.isZipBundle ? "ZIP" : result.outputFormat.toUpperCase();
+  const primaryButtonLabel = getDownloadButtonLabel(format);
 
   return (
     <section
       aria-label="Processing result"
-      className="mx-auto w-full max-w-[720px] rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6 lg:p-8 shadow-xs space-y-5"
+      className="mx-auto w-full max-w-[640px] rounded-[10px] border border-[#E4E4E7] bg-white text-[#18181B] p-4 sm:p-6 lg:p-8 shadow-xs space-y-5"
     >
-      <div className="flex items-start gap-3">
-        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-success-bg)] text-[var(--color-success)]">
+      <div className="flex flex-col items-center gap-3 text-center">
+        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F0FDF4] text-[#16A34A]">
           <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0 space-y-0.5">
           <h2 className="text-lg sm:text-xl font-bold text-[var(--color-heading)]">
-            {heading}
+            {result.isMockPreview ? "Preview ready" : `Your ${format} is ready!`}
           </h2>
-          <p className="text-sm text-[var(--color-body)]">
-            Your document has been successfully processed.
+          <p className="text-sm text-[#71717A]">
+            Your file is ready to save.
           </p>
         </div>
       </div>
@@ -90,63 +80,50 @@ export function ProcessingSuccessCard({
         </div>
       )}
 
-      {isCompressionTool ? (
+      <div className="flex items-center gap-3 rounded-[10px] border border-[#E4E4E7] bg-[#F8F9FA] p-3.5">
+        <FileText className="h-6 w-6 shrink-0 text-[#E52520]" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="break-all text-sm font-semibold">{result.outputFilename}</p>
+          <p className="text-xs text-[#71717A]">
+            {format} · {formatDecimalBytes(result.generatedTotalBytes)}
+            {result.pageCount ? ` · ${result.pageCount} ${result.pageCount === 1 ? "page" : "pages"}` : ""}
+          </p>
+        </div>
+      </div>
+
+      {isCompressionTool && (
         <CompressionComparisonCard
           originalBytes={result.originalTotalBytes}
           generatedBytes={result.generatedTotalBytes}
           targetSizeBytes={result.targetSizeBytes}
           targetAchieved={result.targetAchieved}
         />
-      ) : (
-        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 rounded-[var(--radius-button)] border border-[var(--color-border)] bg-[var(--color-background)] p-3.5 text-xs">
-          <div className="min-w-0">
-            <dt className="text-[var(--color-muted)]">Generated file</dt>
-            <dd
-              className="mt-0.5 font-semibold text-[var(--color-heading)] truncate"
-              title={result.outputFilename}
-            >
-              {result.outputFilename}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[var(--color-muted)]">Output size</dt>
-            <dd className="mt-0.5 font-semibold text-[var(--color-heading)]">
-              {formatDecimalBytes(result.generatedTotalBytes)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-[var(--color-muted)]">
-              {typeof result.pageCount === "number" && result.pageCount > 0
-                ? "Pages"
-                : "Format"}
-            </dt>
-            <dd className="mt-0.5 font-semibold text-[var(--color-heading)]">
-              {typeof result.pageCount === "number" && result.pageCount > 0
-                ? `${result.pageCount} ${result.pageCount === 1 ? "page" : "pages"}`
-                : result.isZipBundle
-                ? "ZIP Archive"
-                : result.outputFormat.toUpperCase()}
-            </dd>
-          </div>
-        </dl>
       )}
 
-      {/* Slot for DownloadReadyCard or initial primary Download button */}
-      {children ? (
-        children
-      ) : (
-        <div className="space-y-2">
-          <ManualDownloadButton
-            label={isBusy ? "Checking availability..." : primaryButtonLabel}
-            isZipBundle={result.isZipBundle}
-            disabled={isBusy}
-            onClick={onPrimaryDownloadClick}
-          />
-          {DOWNLOAD_AD_CONFIG.enabled && (
-            <p className="text-xs text-[var(--color-muted)]">{adDisclosure}</p>
+      <div className="space-y-2 text-center">
+        <ManualDownloadButton
+          label={primaryButtonLabel}
+          disabled={downloadDisabled}
+          describedBy={disclosureId}
+          onClick={onPrimaryDownloadClick}
+        />
+        <div className="min-h-16 space-y-1">
+          <p id={disclosureId} role="status" className="text-xs text-[#71717A]">
+            {onDirectDownload
+              ? "The first click opens a sponsor in a new tab. Click again to save your file."
+              : statusMessage}
+          </p>
+          {onDirectDownload && (
+            <button
+              type="button"
+              onClick={onDirectDownload}
+              className="min-h-8 cursor-pointer text-xs font-semibold underline underline-offset-2"
+            >
+              Download directly
+            </button>
           )}
         </div>
-      )}
+      </div>
 
       <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[var(--color-border)]">
         <Button
@@ -155,7 +132,7 @@ export function ProcessingSuccessCard({
           onClick={onProcessAnother}
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          <span>Process Another File</span>
+          <span>Start Again</span>
         </Button>
 
         <Button
@@ -168,6 +145,8 @@ export function ProcessingSuccessCard({
         </Button>
       </div>
 
+      <p className="text-xs text-[#71717A]">Your file is processed and kept temporarily in this browser.</p>
+
       {relatedTools.length > 0 && (
         <div className="pt-2 border-t border-[var(--color-border)] space-y-2">
           <p className="text-xs font-semibold text-[var(--color-muted)] uppercase tracking-wider">
@@ -177,7 +156,7 @@ export function ProcessingSuccessCard({
             {relatedTools.slice(0, 4).map((t) => (
               <Link
                 key={t.id}
-                href={`/workspace/${t.slug}`}
+                href={`/workspace/${t.slug}/`}
                 className="inline-flex min-h-[36px] items-center rounded-[var(--radius-button)] border border-[var(--color-border)] bg-[var(--color-background)] px-3 py-1 text-xs font-medium text-[var(--color-heading)] hover:bg-[var(--color-primary-light)]"
               >
                 {t.name}

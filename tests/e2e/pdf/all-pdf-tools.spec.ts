@@ -15,19 +15,10 @@ import {
 } from "../../fixtures/pdf-fixtures";
 
 async function downloadResultBytes(page: Page): Promise<Uint8Array> {
-  // Step 1: Click primary Download button on ProcessingSuccessCard
-  const primaryBtn = page
-    .locator("section[aria-label='Processing result'] button")
-    .filter({ hasText: /Download/i })
-    .first();
-  await primaryBtn.click();
-
-  // Step 2: Click Download Now button in DownloadReadyCard
   const downloadPromise = page.waitForEvent("download", { timeout: 15_000 });
-  const readyCardBtn = page
-    .locator("div[aria-label='Download ready'] button")
-    .first();
-  await readyCardBtn.click();
+  await page.getByRole("region", { name: "Processing result" })
+    .getByRole("button", { name: /^Download (PDF|JPG|PNG|ZIP)$/ })
+    .click();
 
   const download = await downloadPromise;
   const dlPath = await download.path();
@@ -141,8 +132,8 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
     const mergedDoc = await PDFDocument.load(mergedBytes);
     expect(mergedDoc.getPageCount()).toBe(5);
 
-    // Process Another File resets workspace cleanly
-    await page.getByRole("button", { name: /Process Another File/i }).click();
+    // Starting again resets the workspace.
+    await page.getByRole("button", { name: /Start Again/i }).click();
     await expect(page.getByText("Selected Files")).toHaveCount(0);
 
     // 2. Split PDF (every page -> ZIP)

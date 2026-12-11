@@ -51,9 +51,11 @@ interface DownloadStoreState {
   ) => void;
   executeManualDownload: (
     transactionId: string,
-    triggerBrowserDownload: () => boolean
+    triggerBrowserDownload: () => boolean,
+    direct?: boolean
   ) => boolean;
   resetDownload: (objectUrl?: string) => void;
+  detachOutput: (transactionId: string, objectUrl?: string) => void;
 }
 
 export const useDownloadStore = create<DownloadStoreState>((set, get) => ({
@@ -143,11 +145,12 @@ export const useDownloadStore = create<DownloadStoreState>((set, get) => ({
     });
   },
 
-  executeManualDownload: (transactionId, triggerBrowserDownload) => {
+  executeManualDownload: (transactionId, triggerBrowserDownload, direct) => {
     trackEvent({ event: "manual_download_clicked" }, false);
     const res = downloadManager.executeManualDownload(
       transactionId,
-      triggerBrowserDownload
+      triggerBrowserDownload,
+      direct
     );
 
     if (res.initiated) {
@@ -166,7 +169,7 @@ export const useDownloadStore = create<DownloadStoreState>((set, get) => ({
       errorMessage:
         res.state === "EXPIRED"
           ? "This temporary output has expired. Please process your file again."
-          : "Download could not be initiated. Please click Download Now again.",
+          : "The download could not start. Click the download button to try again.",
     });
     return false;
   },
@@ -184,5 +187,9 @@ export const useDownloadStore = create<DownloadStoreState>((set, get) => ({
       fallbackMessage: null,
       errorMessage: null,
     });
+  },
+
+  detachOutput: (transactionId, objectUrl) => {
+    downloadManager.cleanup(transactionId, objectUrl, false);
   },
 }));

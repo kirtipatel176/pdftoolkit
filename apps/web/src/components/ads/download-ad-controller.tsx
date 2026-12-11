@@ -2,14 +2,12 @@
 
 import * as React from "react";
 import type { ProcessingResult } from "@pdftoolkit/types";
-import { DOWNLOAD_AD_CONFIG } from "@pdftoolkit/config";
+import { ADSTERRA_SMARTLINK } from "@pdftoolkit/config";
 import { triggerObjectUrlDownload } from "@pdftoolkit/download-manager";
 import { useDownloadStore } from "@/stores/download-store";
 import { ProcessingSuccessCard } from "@/components/results/result-summary";
-import { DownloadReadyCard } from "@/components/results/download-ready-card";
-import { AdvertisementTransitionPage } from "@/components/ads/advertisement-transition";
-import { AdsterraSmartlink } from "@/components/ads/adsterra-smartlink";
-import { DownloadErrorDialog } from "@/components/processing/download-panel";
+import { useAdvertisementContext } from "@/components/ads/advertisement-provider";
+import { canRenderSmartlink } from "@/lib/ads/adsterra-provider";
 
 interface DownloadAdControllerViewProps {
   result: ProcessingResult;
@@ -20,14 +18,6 @@ interface DownloadAdControllerViewProps {
   relatedTools?: readonly { id: string; name: string; slug: string }[];
 }
 
-/**
- * Orchestrates the manual post-advertisement download workflow:
- * 1. Result displayed (OUTPUT_READY) with Download button + disclosure.
- * 2. First Download click checks ad eligibility (DOWNLOAD_REQUESTED -> AD_ELIGIBILITY_CHECK).
- * 3. If eligible & provider available, renders AdvertisementTransitionPage (AD_IN_PROGRESS).
- * 4. Ad completion or fallback unlocks DownloadReadyCard (AWAITING_USER_CLICK).
- * 5. ONLY manual user click on Download Now initiates the browser download.
- */
 export function DownloadAdControllerView({
   result,
   adEligible,
@@ -36,15 +26,29 @@ export function DownloadAdControllerView({
   onCleanup,
   relatedTools = [],
 }: DownloadAdControllerViewProps) {
-  const downloadState = useDownloadStore((s) => s.state);
+  const transactionId = useDownloadStore((s) => s.transactionId);
   const hasDownloadedOnce = useDownloadStore((s) => s.hasDownloadedOnce);
-  const fallbackMessage = useDownloadStore((s) => s.fallbackMessage);
   const errorMessage = useDownloadStore((s) => s.errorMessage);
   const markFileReady = useDownloadStore((s) => s.markFileReady);
-  const requestDownload = useDownloadStore((s) => s.requestDownload);
-  const completeAdTransition = useDownloadStore((s) => s.completeAdTransition);
   const executeManualDownload = useDownloadStore((s) => s.executeManualDownload);
   const resetDownload = useDownloadStore((s) => s.resetDownload);
+  const detachOutput = useDownloadStore((s) => s.detachOutput);
+  const { consentGranted } = useAdvertisementContext();
+  const sponsorAttempt = React.useRef<string | null>(null);
+  const [sponsorAttemptJobId, setSponsorAttemptJobId] = React.useState<string | null>(null);
+  const [expiredJobId, setExpiredJobId] = React.useState<string | null>(null);
+  const registered = transactionId === result.jobId;
+  const ready = registered && Boolean(result.objectUrl);
+  const expired = expiredJobId === result.jobId;
+  const offerSponsor =
+    ready &&
+    !expired &&
+    adEligible &&
+    !result.isMockPreview &&
+    consentGranted &&
+    canRenderSmartlink() &&
+    sponsorAttemptJobId !== result.jobId &&
+    !hasDownloadedOnce;
 
   React.useEffect(() => {
     markFileReady({
@@ -54,60 +58,72 @@ export function DownloadAdControllerView({
       expiresAt: result.expiresAt,
       objectUrl: result.objectUrl,
     });
-  }, [markFileReady, result.jobId, result.expiresAt, result.objectUrl, adEligible]);
-
-  const triggerBrowserDownload = React.useCallback((): boolean => {
-    if (!result.objectUrl) {
-      return false;
-    }
-    const ok = triggerObjectUrlDownload(result.objectUrl, result.outputFilename);
-    if (ok) {
-      onDownloaded();
-    }
-    return ok;
-  }, [onDownloaded, result.objectUrl, result.outputFilename]);
-
-  const handleFirstDownloadClick = React.useCallback(() => {
-    void requestDownload({
-      transactionId: result.jobId,
-      adEligible,
-      adsEnabled: DOWNLOAD_AD_CONFIG.enabled,
-      isReplay: false,
-      providerAvailable: false,
-    });
-  }, [adEligible, requestDownload, result.jobId]);
-
-  const handleManualDownloadNow = React.useCallback(() => {
-    executeManualDownload(result.jobId, triggerBrowserDownload);
-  }, [executeManualDownload, result.jobId, triggerBrowserDownload]);
-
-  const isChecking =
-    downloadState === "DOWNLOAD_REQUESTED" ||
-    downloadState === "AD_ELIGIBILITY_CHECK";
-
-  const isShowingAd =
-    downloadState === "AD_REQUIRED" || downloadState === "AD_IN_PROGRESS";
-
-  const isDownloadUnlocked =
-    downloadState === "DOWNLOAD_READY" ||
-    downloadState === "AWAITING_USER_CLICK" ||
-    downloadState === "DOWNLOAD_INITIATED" ||
-    downloadState === "DOWNLOAD_FAILED";
-
-  if (isShowingAd) {
-    return (
-      <AdvertisementTransitionPage
-        open={true}
-        onOutcome={(outcome) => completeAdTransition(result.jobId, outcome)}
-      />
+    const timer = window.setTimeout(
+      () => setExpiredJobId(result.jobId),
+      Math.max(0, result.expiresAt - Date.now())
     );
+    return () => {
+      window.clearTimeout(timer);
+      // The processing workspace owns the URL across result renders.
+      detachOutput(result.jobId, result.objectUrl);
+    };
+  }, [markFileReady, detachOutput, result.jobId, result.expiresAt, result.objectUrl, adEligible]);
+
+  function downloadFile() {
+    if (!ready || expired || !result.objectUrl) return;
+    if (Date.now() >= result.expiresAt) {
+      setExpiredJobId(result.jobId);
+      return;
+    }
+
+    const { objectUrl, outputFilename } = result;
+    executeManualDownload(result.jobId, () => {
+      const initiated = triggerObjectUrlDownload(objectUrl, outputFilename);
+      if (initiated) onDownloaded();
+      return initiated;
+    }, true);
+  }
+
+  function handlePrimaryClick() {
+    if (!ready || expired) return;
+    if (Date.now() >= result.expiresAt) {
+      setExpiredJobId(result.jobId);
+      return;
+    }
+    if (!offerSponsor || sponsorAttempt.current === result.jobId) {
+      downloadFile();
+      return;
+    }
+
+    // Record the attempt before opening a tab. A blocked popup still leaves
+    // the same button available for the file, and no focus tracking is needed.
+    sponsorAttempt.current = result.jobId;
+    setSponsorAttemptJobId(result.jobId);
+    try {
+      window.open(ADSTERRA_SMARTLINK.url, "_blank", "noopener,noreferrer");
+    } catch {
+      downloadFile();
+    }
+  }
+
+  let statusMessage = errorMessage ?? undefined;
+  if (expired) {
+    statusMessage = "This file has expired. Start again to generate a new copy.";
+  } else if (registered && !result.objectUrl) {
+    statusMessage = "This file is unavailable. Start again to generate a new copy.";
+  } else if (!statusMessage && hasDownloadedOnce) {
+    statusMessage = "Download started. Check your downloads.";
+  } else if (!statusMessage && sponsorAttemptJobId === result.jobId) {
+    statusMessage = "Click the button again to save your file.";
   }
 
   return (
     <ProcessingSuccessCard
       result={result}
-      isBusy={isChecking}
-      onPrimaryDownloadClick={handleFirstDownloadClick}
+      downloadDisabled={!ready || expired}
+      onPrimaryDownloadClick={handlePrimaryClick}
+      onDirectDownload={offerSponsor ? downloadFile : undefined}
+      statusMessage={statusMessage}
       onProcessAnother={() => {
         resetDownload(result.objectUrl);
         onProcessAnother();
@@ -117,24 +133,6 @@ export function DownloadAdControllerView({
         onCleanup();
       }}
       relatedTools={relatedTools}
-    >
-      {isDownloadUnlocked ? (
-        <div className="space-y-3">
-          <AdsterraSmartlink active={adEligible && !result.isMockPreview && !hasDownloadedOnce} />
-          <DownloadReadyCard
-            result={result}
-            fallbackMessage={fallbackMessage}
-            hasDownloadedOnce={hasDownloadedOnce}
-            onManualDownloadClick={handleManualDownloadNow}
-          />
-          {errorMessage && (
-            <DownloadErrorDialog
-              message={errorMessage}
-              onRetryManual={handleManualDownloadNow}
-            />
-          )}
-        </div>
-      ) : null}
-    </ProcessingSuccessCard>
+    />
   );
 }

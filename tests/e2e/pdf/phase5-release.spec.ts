@@ -42,7 +42,7 @@ test.describe("Phase 5: PDF-Only Release Route Regression, Search & SEO", () => 
     for (const [legacy, current] of [
       ["/compression-tools", "/compress-pdf-tools/"],
       ["/conversion-tools", "/convert-pdf/"],
-    ]) {
+    ] as const) {
       for (const source of [legacy, `${legacy}/`]) {
         const response = await request.get(source, { maxRedirects: 0 });
         expect(response.status()).toBe(301);

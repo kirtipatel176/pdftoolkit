@@ -344,6 +344,10 @@ export class TemporaryResourceCleanupManager {
     }
   }
 
+  forgetObjectUrl(url: string): void {
+    this.objectUrls.delete(url);
+  }
+
   revokeAll(): void {
     for (const url of this.objectUrls) {
       if (typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
@@ -650,12 +654,13 @@ export class DownloadManager {
   }
 
   /**
-   * Executes the actual browser download ONLY on manual user click
-   * when the transaction is in AWAITING_USER_CLICK / DOWNLOAD_READY / DOWNLOAD_INITIATED.
+   * Executes a manual download for an authorized transaction or an explicit
+   * direct download of a prepared file.
    */
   executeManualDownload(
     transactionId: string,
-    triggerBrowserDownload: () => boolean
+    triggerBrowserDownload: () => boolean,
+    direct = false
   ): {
     state: DownloadLifecycleState;
     initiated: boolean;
@@ -671,7 +676,10 @@ export class DownloadManager {
       return { state: "EXPIRED", initiated: false };
     }
 
+    const directDownloadReady =
+      direct && (tx.state === "OUTPUT_READY" || tx.state === "DOWNLOAD_FAILED");
     if (
+      !directDownloadReady &&
       tx.state !== "AWAITING_USER_CLICK" &&
       tx.state !== "DOWNLOAD_READY" &&
       tx.state !== "DOWNLOAD_INITIATED"
@@ -705,13 +713,14 @@ export class DownloadManager {
     }
   }
 
-  cleanup(transactionId: string, objectUrl?: string): void {
+  cleanup(transactionId: string, objectUrl?: string, revokeObjectUrl = true): void {
     this.pendingRequests.delete(transactionId);
     this.initiatingDownloads.delete(transactionId);
     this.transactionManager.delete(transactionId);
     this.lifecycleManager.clearTransaction(transactionId);
     if (objectUrl) {
-      this.cleanupManager.revokeObjectUrl(objectUrl);
+      if (revokeObjectUrl) this.cleanupManager.revokeObjectUrl(objectUrl);
+      else this.cleanupManager.forgetObjectUrl(objectUrl);
     }
   }
 }

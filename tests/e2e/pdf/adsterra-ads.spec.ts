@@ -115,31 +115,66 @@ test.describe("Configured advertising", () => {
     await expect(toolContent.getByText("Test native banner")).toBeVisible();
   });
 
-  test("keeps the download ready while the visitor opens and closes the sponsor tab", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Accept All" }).click();
-    await page.goto("/workspace/merge-pdf/");
-    await expect(page.locator("[data-ad-placement]")).toHaveCount(0);
+  for (const mode of ["sponsor", "direct", "blocked"] as const) {
+    test(`keeps the PDF ready in ${mode} mode`, async ({ page }) => {
+      if (mode === "blocked") {
+        await page.addInitScript(() => { window.open = () => null; });
+      }
+      await page.goto("/");
+      await page.getByRole("button", { name: "Accept All" }).click();
+      await page.goto("/workspace/merge-pdf/");
+      await expect(page.locator("[data-ad-placement]")).toHaveCount(0);
 
-    const pdf = await makeTextHeavyPdf(1);
-    await page.locator('input[type="file"]').setInputFiles(
-      ["one.pdf", "two.pdf"].map((name) => ({
-        name,
-        mimeType: "application/pdf",
-        buffer: Buffer.from(pdf),
-      }))
-    );
-    await page.getByRole("button", { name: "Merge PDF Now" }).click();
-    const result = page.getByRole("region", { name: "Processing result" });
-    await result.getByRole("button", { name: /Download PDF/i }).click();
-    const sponsorTab = page.waitForEvent("popup");
-    await result.getByRole("link", { name: /Visit sponsor/ }).click();
-    const sponsor = await sponsorTab;
-    await expect(sponsor.getByRole("heading", { name: "Test advertiser" })).toBeVisible();
-    await sponsor.close();
+      const pdf = await makeTextHeavyPdf(1);
+      await page.locator('input[type="file"]').setInputFiles(
+        ["one.pdf", "two.pdf"].map((name) => ({
+          name,
+          mimeType: "application/pdf",
+          buffer: Buffer.from(pdf),
+        }))
+      );
+      await page.getByRole("button", { name: /^Merge PDF(?: Now)?$/ }).click();
+      const result = page.getByRole("region", { name: "Processing result" });
+      const primary = result.getByRole("button", { name: "Download PDF", exact: true });
+      const direct = result.getByRole("button", { name: "Download directly" });
+      await expect(direct).toBeVisible();
+      const popups: string[] = [];
+      page.on("popup", (popup) => popups.push(popup.url()));
 
-    const download = page.waitForEvent("download");
-    await result.getByRole("button", { name: "Download PDF Now" }).click();
-    expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
-  });
+      if (mode === "sponsor") {
+        const sponsorTab = page.waitForEvent("popup");
+        await primary.click();
+        const sponsor = await sponsorTab;
+        await expect(sponsor.getByRole("heading", { name: "Test advertiser" })).toBeVisible();
+        await sponsor.close();
+        await expect(page).toHaveURL(/\/workspace\/merge-pdf\/$/);
+        await expect(result.getByText("Click the button again to save your file.")).toBeVisible();
+        await expect(direct).toHaveCount(0);
+      } else if (mode === "blocked") {
+        await primary.click();
+        await expect(direct).toHaveCount(0);
+      }
+
+      for (const button of [mode === "direct" ? direct : primary, primary]) {
+        const download = page.waitForEvent("download", { timeout: 10_000 });
+        await button.click();
+        expect((await download).suggestedFilename()).toBe("merged-document.pdf");
+      }
+      expect(popups).toHaveLength(mode === "sponsor" ? 1 : 0);
+
+      await result.getByRole("button", { name: "Start Again" }).click();
+      await expect(result).toHaveCount(0);
+      if (mode === "sponsor") {
+        await page.locator('input[type="file"]').setInputFiles(
+          ["three.pdf", "four.pdf"].map((name) => ({
+            name,
+            mimeType: "application/pdf",
+            buffer: Buffer.from(pdf),
+          }))
+        );
+        await page.getByRole("button", { name: /^Merge PDF(?: Now)?$/ }).click();
+        await expect(direct).toBeVisible();
+      }
+    });
+  }
 });

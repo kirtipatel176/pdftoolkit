@@ -41,7 +41,7 @@ export function isSafeAdsterraLinkUrl(rawUrl: string): boolean {
   if (!rawUrl) return false;
   try {
     const parsed = new URL(rawUrl);
-    if (parsed.protocol !== "https:") return false;
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) return false;
     return ADSTERRA_ALLOWED_LINK_ORIGINS.some(
       (origin) => parsed.origin === origin
     );

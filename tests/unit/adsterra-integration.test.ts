@@ -76,9 +76,7 @@ describe("Adsterra Centralized Configuration & Feature Flags", () => {
     expect(ADSTERRA_POPUNDER.scriptUrl).toBe(
       "https://abscloud.org/1/eaf72c967f47b1333b24cf8ea3bfa975"
     );
-    expect(ADSTERRA_SMARTLINK.url).toBe(
-      "https://araplhn.org/4/38b96d9a2df1273a4e9455c70fdc8c92"
-    );
+    expect(ADSTERRA_SMARTLINK.url).toBe("");
   });
 });
 

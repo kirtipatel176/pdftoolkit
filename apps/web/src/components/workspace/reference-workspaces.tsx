@@ -512,7 +512,7 @@ export function ReferenceToolWorkspace({
         }}
         onRetry={() => clearFiles()}
       />
-    ) : lifecycle === "COMPLETED" && result ? (
+    ) : (lifecycle === "COMPLETED" || lifecycle === "DOWNLOADED") && result ? (
       <DownloadAdControllerView
         result={result}
         adEligible={tool.adEligible}

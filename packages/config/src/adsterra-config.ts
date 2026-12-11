@@ -189,9 +189,7 @@ export const ADSTERRA_POPUNDER: AdsterraScriptUnitConfig = {
 };
 
 export const ADSTERRA_SMARTLINK: AdsterraSmartlinkConfig = {
-  url:
-    cleanEnvUrl(process.env.NEXT_PUBLIC_ADSTERRA_SMARTLINK_URL) ||
-    "https://araplhn.org/4/38b96d9a2df1273a4e9455c70fdc8c92",
+  url: cleanEnvUrl(process.env.NEXT_PUBLIC_ADSTERRA_SMARTLINK_URL),
   label: "Visit sponsor (opens in a new tab)",
   rel: "noopener noreferrer nofollow sponsored",
   enabled: true,
