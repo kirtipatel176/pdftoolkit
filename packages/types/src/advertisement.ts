@@ -118,6 +118,23 @@ export interface AdvertisementConsentState {
   consentUpdatedAt: string | null;
 }
 
+export type AdPrivacyMode = "DISABLED" | "CONTEXTUAL" | "LIMITED" | "STANDARD";
+
+export type AdRegionCode = "IN" | "EEA" | "UK" | "US" | "GLOBAL";
+
+export type ConsentDecisionStatus =
+  | "pending"
+  | "accepted_all"
+  | "rejected_optional"
+  | "custom";
+
+export interface AdProviderPrivacyCapabilities {
+  readonly provider: AdProviderId;
+  readonly supportsCookielessContextual: boolean;
+  readonly supportsLimitedNoConsent: boolean;
+  readonly requiresConsentForTrackingScripts: boolean;
+}
+
 export type AdLoadStatus =
   | "idle"
   | "loading"

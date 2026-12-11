@@ -8,8 +8,21 @@ import { isWorkspaceRoute } from "@/lib/ads/ad-security";
 
 export function AdvertisementConsentBanner() {
   const pathname = usePathname();
-  const { consentAnswered, grantConsent, declineConsent } =
-    useAdvertisementContext();
+  const {
+    consentAnswered,
+    consentGranted,
+    analyticsConsentGranted,
+    acceptAll,
+    rejectOptional,
+    savePreferences,
+  } = useAdvertisementContext();
+
+  const [showPreferences, setShowPreferences] = React.useState(false);
+  const [advertisingEnabled, setAdvertisingEnabled] =
+    React.useState(consentGranted);
+  const [analyticsEnabled, setAnalyticsEnabled] = React.useState(
+    analyticsConsentGranted
+  );
 
   if (
     isWorkspaceRoute(pathname) ||
@@ -24,31 +37,76 @@ export function AdvertisementConsentBanner() {
   return (
     <aside
       aria-label="Advertisement privacy consent"
-      className="fixed bottom-4 right-4 z-50 w-[min(380px,calc(100vw-2rem))] rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-md"
+      className="fixed bottom-4 right-4 z-50 w-[min(400px,calc(100vw-2rem))] rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-md"
     >
       <p className="text-sm font-semibold text-[var(--color-heading)]">
-        Support free PDF tools
+        Privacy &amp; Cookie Preferences
       </p>
       <p className="mt-1 text-xs leading-5 text-[var(--color-muted)]">
-        PDFToolkit displays non-intrusive ads on public pages to stay free.
-        Your PDF files, filenames, and passwords are never shared with ad
-        networks.
+        All PDF tools work without accepting optional cookies. Your PDF files,
+        filenames, and passwords never leave your device.
       </p>
+
+      {showPreferences && (
+        <div className="mt-3 space-y-2 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-background)] p-2.5 text-xs">
+          <label className="flex items-center justify-between gap-2 text-[var(--color-body)]">
+            <span>Optional Analytics (GA4)</span>
+            <input
+              type="checkbox"
+              checked={analyticsEnabled}
+              onChange={(e) => setAnalyticsEnabled(e.target.checked)}
+              className="h-4 w-4 accent-[var(--color-primary)]"
+            />
+          </label>
+          <label className="flex items-center justify-between gap-2 text-[var(--color-body)]">
+            <span>Advertising (Adsterra)</span>
+            <input
+              type="checkbox"
+              checked={advertisingEnabled}
+              onChange={(e) => setAdvertisingEnabled(e.target.checked)}
+              className="h-4 w-4 accent-[var(--color-primary)]"
+            />
+          </label>
+        </div>
+      )}
+
       <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
-          onClick={declineConsent}
-          className="inline-flex h-9 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-body)] hover:bg-[var(--color-tertiary)]/50 cursor-pointer"
+          onClick={() => setShowPreferences((prev) => !prev)}
+          className="inline-flex h-9 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-heading)] cursor-pointer"
         >
-          Decline Ads
+          Manage Preferences
         </button>
         <button
           type="button"
-          onClick={grantConsent}
-          className="inline-flex h-9 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary)] px-3 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] cursor-pointer"
+          onClick={rejectOptional}
+          className="inline-flex h-9 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] px-3 text-xs font-semibold text-[var(--color-body)] hover:bg-[var(--color-tertiary)]/50 cursor-pointer"
         >
-          Allow Ads
+          Reject Optional
         </button>
+        {showPreferences ? (
+          <button
+            type="button"
+            onClick={() =>
+              savePreferences({
+                advertising: advertisingEnabled,
+                analytics: analyticsEnabled,
+              })
+            }
+            className="inline-flex h-9 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary)] px-3 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] cursor-pointer"
+          >
+            Save Preferences
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={acceptAll}
+            className="inline-flex h-9 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary)] px-3 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] cursor-pointer"
+          >
+            Accept All
+          </button>
+        )}
       </div>
     </aside>
   );

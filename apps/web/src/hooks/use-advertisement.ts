@@ -2,7 +2,10 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { ADS_FEATURE_FLAGS } from "@pdftoolkit/config";
+import {
+  ADS_FEATURE_FLAGS,
+  resolveEffectiveAdPrivacyMode,
+} from "@pdftoolkit/config";
 import type { AdLifecycleState, AdPlacementId } from "@pdftoolkit/types";
 import { useAdvertisementContext } from "@/components/ads/advertisement-provider";
 import {
@@ -24,6 +27,15 @@ export function useAdvertisement(placement: AdPlacementId) {
 
   const isWorkspace = isWorkspaceRoute(pathname);
   const isPublicAllowed = isAllowedPublicAdRoute(pathname);
+
+  const privacyMode = resolveEffectiveAdPrivacyMode({
+    isWorkspace,
+    isPublicRouteAllowed: isPublicAllowed,
+    advertisingConsentGranted: ctx.consentGranted,
+    region: ctx.region,
+    provider: ADS_FEATURE_FLAGS.provider,
+  });
+
   const liveActive =
     !isWorkspace &&
     isPublicAllowed &&
@@ -31,8 +43,7 @@ export function useAdvertisement(placement: AdPlacementId) {
     ADS_FEATURE_FLAGS.enabled &&
     ADS_FEATURE_FLAGS.provider === "adsterra";
 
-  const hasConsent =
-    !ADS_FEATURE_FLAGS.consentRequiredWhereApplicable || ctx.consentGranted;
+  const hasConsent = privacyMode !== "DISABLED";
 
   const baseState: AdLifecycleState = React.useMemo(() => {
     if (isWorkspace || !isPublicAllowed) return "BLOCKED";
@@ -40,9 +51,9 @@ export function useAdvertisement(placement: AdPlacementId) {
     if (!ADS_FEATURE_FLAGS.enabled) {
       return isPreviewMode ? "INITIALIZING" : "UNAVAILABLE";
     }
-    if (!hasConsent) return "CONSENT_REQUIRED";
+    if (privacyMode === "DISABLED") return "CONSENT_REQUIRED";
     return "LOADING";
-  }, [hasConsent, isPreviewMode, isPublicAllowed, isWorkspace]);
+  }, [isPreviewMode, isPublicAllowed, isWorkspace, privacyMode]);
 
   React.useEffect(() => {
     if (baseState !== "LOADING") return;
@@ -72,6 +83,7 @@ export function useAdvertisement(placement: AdPlacementId) {
     isPreviewMode,
     liveActive,
     hasConsent,
+    privacyMode,
     isWorkspace,
     consentGranted: ctx.consentGranted,
   };

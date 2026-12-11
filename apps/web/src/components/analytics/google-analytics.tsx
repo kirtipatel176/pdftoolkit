@@ -3,6 +3,7 @@
 import * as React from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
+import { useAdConsent } from "@/hooks/use-ad-consent";
 
 const GTM_ID_PATTERN = /^GTM-[A-Z0-9]+$/i;
 const GA_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]+$/i;
@@ -24,10 +25,15 @@ function getValidatedGaMeasurementId(): string | null {
  */
 export function GoogleAnalytics() {
   const pathname = usePathname();
+  const { analyticsConsentGranted } = useAdConsent();
   const gtmId = getValidatedGtmId();
   const gaMeasurementId = getValidatedGaMeasurementId();
 
-  if (pathname?.startsWith("/workspace") || (!gtmId && !gaMeasurementId)) {
+  if (
+    !analyticsConsentGranted ||
+    pathname?.startsWith("/workspace") ||
+    (!gtmId && !gaMeasurementId)
+  ) {
     return null;
   }
 

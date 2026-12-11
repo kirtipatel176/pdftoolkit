@@ -1,12 +1,15 @@
 import { describe, it, expect } from "vitest";
 import {
+  AD_PROVIDER_CAPABILITIES,
   ADS_FEATURE_FLAGS,
   ADSTERRA_BANNERS,
   ADSTERRA_NATIVE_BANNER,
   ADSTERRA_POPUNDER,
   ADSTERRA_SMARTLINK,
   ADSTERRA_SOCIAL_BAR,
+  detectVisitorRegion,
   getIncompleteAdsterraBanners,
+  resolveEffectiveAdPrivacyMode,
 } from "@pdftoolkit/config";
 import {
   buildIsolatedBannerSrcDoc,
@@ -136,5 +139,35 @@ describe("Adsterra Security, Isolation & Responsive Selection", () => {
     expect(
       coordinator.claimContainerId("container-4450e4289b4eae9cabcf57f2d7ede996")
     ).toBe(false);
+  });
+
+  it("enforces privacy-protective ad modes and regional detection without assuming Adsterra is cookieless", () => {
+    expect(AD_PROVIDER_CAPABILITIES.adsterra.supportsCookielessContextual).toBe(false);
+    expect(AD_PROVIDER_CAPABILITIES.adsterra.supportsLimitedNoConsent).toBe(false);
+    expect(AD_PROVIDER_CAPABILITIES.adsterra.requiresConsentForTrackingScripts).toBe(true);
+
+    expect(detectVisitorRegion("Asia/Kolkata")).toBe("IN");
+    expect(detectVisitorRegion("Europe/London")).toBe("UK");
+    expect(detectVisitorRegion("Europe/Berlin")).toBe("EEA");
+    expect(detectVisitorRegion("America/New_York")).toBe("US");
+    expect(detectVisitorRegion("Asia/Tokyo")).toBe("GLOBAL");
+
+    expect(
+      resolveEffectiveAdPrivacyMode({
+        isWorkspace: true,
+        isPublicRouteAllowed: false,
+        advertisingConsentGranted: true,
+        region: "US",
+      })
+    ).toBe("DISABLED");
+
+    expect(
+      resolveEffectiveAdPrivacyMode({
+        isWorkspace: false,
+        isPublicRouteAllowed: true,
+        advertisingConsentGranted: false,
+        region: "EEA",
+      })
+    ).toBe("DISABLED");
   });
 });

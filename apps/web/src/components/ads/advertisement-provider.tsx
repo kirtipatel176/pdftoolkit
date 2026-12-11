@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import type { AdPlacementId } from "@pdftoolkit/types";
+import type { AdPlacementId, AdRegionCode, ConsentDecisionStatus } from "@pdftoolkit/types";
 import { useAdConsent } from "@/hooks/use-ad-consent";
 import { AdPageSlotCoordinator } from "@/lib/ads/ad-lifecycle-manager";
 import { isLiveAdsterraActive } from "@/lib/ads/adsterra-provider";
@@ -12,7 +12,14 @@ import { AdvertisementConsentBanner } from "./advertisement-consent";
 
 interface AdvertisementContextValue {
   consentGranted: boolean;
+  analyticsConsentGranted: boolean;
   consentAnswered: boolean;
+  decisionStatus: ConsentDecisionStatus;
+  region: AdRegionCode;
+  acceptAll: () => void;
+  rejectOptional: () => void;
+  savePreferences: (prefs: { advertising: boolean; analytics: boolean }) => void;
+  withdrawConsent: () => void;
   grantConsent: () => void;
   declineConsent: () => void;
   claimDisplaySlot: (placement: AdPlacementId) => boolean;
@@ -25,7 +32,14 @@ const defaultCoordinator = new AdPageSlotCoordinator();
 
 const AdvertisementContext = React.createContext<AdvertisementContextValue>({
   consentGranted: false,
+  analyticsConsentGranted: false,
   consentAnswered: false,
+  decisionStatus: "pending",
+  region: "GLOBAL",
+  acceptAll: () => {},
+  rejectOptional: () => {},
+  savePreferences: () => {},
+  withdrawConsent: () => {},
   grantConsent: () => {},
   declineConsent: () => {},
   claimDisplaySlot: (p) => defaultCoordinator.claimSlot(p),
