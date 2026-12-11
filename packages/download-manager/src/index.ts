@@ -2,9 +2,52 @@ export { DownloadManager } from "@pdftoolkit/advertisement-manager";
 export type { DownloadLifecycleState } from "@pdftoolkit/types";
 import { sanitizeOutputFilename } from "@pdftoolkit/utils";
 
+function isIosNonSafariBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  const isIos =
+    /iPad|iPhone|iPod/i.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!isIos) return false;
+  // iOS Chrome, Firefox, Edge, and in-app WebViews ignore <a download> on blob: URLs
+  return /CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|Line/i.test(ua);
+}
+
+/**
+ * Triggers a browser download from an existing object URL, keeping the anchor
+ * mounted briefly so iOS Safari's native "Do you want to download?" popup
+ * does not get cancelled by synchronous DOM removal.
+ */
+export function triggerObjectUrlDownload(
+  objectUrl: string,
+  filename: string
+): boolean {
+  if (typeof document === "undefined" || !objectUrl) return false;
+  try {
+    const ext = filename.includes(".") ? filename.split(".").pop() ?? "pdf" : "pdf";
+    const safeName = sanitizeOutputFilename(filename, ext);
+    const anchor = document.createElement("a");
+    anchor.href = objectUrl;
+    anchor.download = safeName;
+    anchor.rel = "noopener noreferrer";
+    anchor.style.display = "none";
+    if (isIosNonSafariBrowser()) {
+      anchor.target = "_blank";
+    }
+    document.body.appendChild(anchor);
+    anchor.click();
+    setTimeout(() => {
+      anchor.remove();
+    }, 2000);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Triggers a client-side browser file download for a processed Blob or Uint8Array
- * and immediately schedules object URL revocation to prevent memory leaks.
+ * and schedules object URL revocation after a safe delay for mobile browsers.
  */
 export function triggerBrowserDownload(
   data: Blob | Uint8Array,
@@ -15,18 +58,11 @@ export function triggerBrowserDownload(
   const blob =
     data instanceof Blob
       ? data
-      : new Blob([data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer], {
-          type: mimeType,
-        });
-  const ext = filename.includes(".") ? filename.split(".").pop() ?? "pdf" : "pdf";
-  const safeName = sanitizeOutputFilename(filename, ext);
+      : new Blob(
+          [data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer],
+          { type: mimeType }
+        );
   const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = safeName;
-  anchor.rel = "noopener noreferrer";
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  triggerObjectUrlDownload(url, filename);
+  setTimeout(() => URL.revokeObjectURL(url), 15_000);
 }

@@ -22,6 +22,7 @@ import {
   DOWNLOAD_AD_CONFIG,
   formatDecimalBytes,
 } from "@pdftoolkit/config";
+import { triggerBrowserDownload } from "@pdftoolkit/download-manager";
 import { getToolById } from "@pdftoolkit/tool-registry";
 import type { ProcessingResult } from "@pdftoolkit/types";
 import type {
@@ -115,17 +116,7 @@ function createResultObjectUrl(res: PDFProcessResult): string | undefined {
 }
 
 function triggerIndividualDownload(file: PDFGeneratedFile): void {
-  if (typeof document === "undefined" || typeof URL === "undefined") return;
-  const blob = new Blob([new Uint8Array(file.bytes)], { type: file.mimeType });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = file.filename;
-  a.rel = "noopener noreferrer";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  triggerBrowserDownload(new Uint8Array(file.bytes), file.filename, file.mimeType);
 }
 
 export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {

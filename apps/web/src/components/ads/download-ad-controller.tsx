@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { ProcessingResult } from "@pdftoolkit/types";
 import { DOWNLOAD_AD_CONFIG } from "@pdftoolkit/config";
+import { triggerObjectUrlDownload } from "@pdftoolkit/download-manager";
 import { useDownloadStore } from "@/stores/download-store";
 import { ProcessingSuccessCard } from "@/components/results/result-summary";
 import { DownloadReadyCard } from "@/components/results/download-ready-card";
@@ -55,22 +56,14 @@ export function DownloadAdControllerView({
   }, [markFileReady, result.jobId, result.expiresAt, result.objectUrl, adEligible]);
 
   const triggerBrowserDownload = React.useCallback((): boolean => {
-    if (!result.objectUrl || typeof document === "undefined") {
+    if (!result.objectUrl) {
       return false;
     }
-    try {
-      const anchor = document.createElement("a");
-      anchor.href = result.objectUrl;
-      anchor.download = result.outputFilename;
-      anchor.rel = "noopener noreferrer";
-      document.body.appendChild(anchor);
-      anchor.click();
-      document.body.removeChild(anchor);
+    const ok = triggerObjectUrlDownload(result.objectUrl, result.outputFilename);
+    if (ok) {
       onDownloaded();
-      return true;
-    } catch {
-      return false;
     }
+    return ok;
   }, [onDownloaded, result.objectUrl, result.outputFilename]);
 
   const handleFirstDownloadClick = React.useCallback(() => {
