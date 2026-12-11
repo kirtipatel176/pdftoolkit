@@ -128,9 +128,7 @@ export function ToolPageLayout({
                 Open Isolated {tool.name} Workspace
               </h2>
               <p className="mt-1 text-xs text-[var(--color-muted)]">
-                Files are processed locally inside the private{" "}
-                <code>tools.pdftoolkit.in</code> workspace. Public pages never
-                expose selected file contents to third-party scripts.
+                Files are processed locally in your browser inside the ad-free workspace.
               </p>
 
               <div className="mt-5">

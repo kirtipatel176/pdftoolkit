@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 const noopSubscribe = () => () => {};
@@ -39,12 +38,13 @@ export function WorkspaceLaunchButton({ slug }: WorkspaceLaunchButtonProps) {
     : `/workspace/${slug}/`;
 
   return (
-    <Link
+    // Load a new document so the workspace response's CSP takes effect.
+    <a
       href={href}
       className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-primary)] px-6 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
     >
       <span>Select Files in Workspace</span>
       <ArrowRight className="h-4 w-4" aria-hidden="true" />
-    </Link>
+    </a>
   );
 }

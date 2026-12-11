@@ -68,11 +68,6 @@ export function buildWebsiteJsonLd(): Record<string, unknown> {
     url: HOMEPAGE_SEO.canonicalUrl,
     description: HOMEPAGE_SEO.description,
     inLanguage: "en",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${DOMAIN_CONFIG.canonicalOrigin}/?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
   };
 }
 

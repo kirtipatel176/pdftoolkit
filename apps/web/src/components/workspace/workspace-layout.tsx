@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { ArrowLeft, ChevronRight, ShieldCheck } from "lucide-react";
 import { BrandLogo } from "@/components/brand/logo";
 
@@ -18,7 +17,7 @@ interface WorkspaceLayoutProps {
 }
 
 /**
- * Isolated processing workspace layout (tools.pdftoolkit.in architecture).
+ * Isolated processing workspace layout.
  * Never loads third-party advertising scripts or unnecessary analytics.
  */
 export function WorkspaceLayout({
@@ -38,7 +37,7 @@ export function WorkspaceLayout({
       <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur-sm">
         <div className="container-pdftoolkit flex h-14 sm:h-16 items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <BrandLogo className="shrink-0" />
+            <BrandLogo className="shrink-0" fullNavigation />
             <span
               aria-hidden="true"
               className="hidden sm:inline-block text-[var(--color-border)]"
@@ -59,14 +58,14 @@ export function WorkspaceLayout({
               <span>100% Free · No Login</span>
             </span>
 
-            <Link
-              href={`/${toolSlug}`}
+            <a
+              href={`/${toolSlug}/`}
               className="inline-flex items-center gap-1.5 rounded-[var(--radius-button)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 sm:px-3 py-1.5 text-xs font-medium text-[var(--color-heading)] hover:bg-[var(--color-background)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Tool Info</span>
               <span className="sm:hidden">Info</span>
-            </Link>
+            </a>
           </div>
         </div>
       </header>
@@ -77,17 +76,18 @@ export function WorkspaceLayout({
           <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-muted)]">
             <ol className="flex flex-wrap items-center gap-1.5">
               <li>
-                <Link href="/" className="hover:text-[var(--color-heading)]">
+                {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Public pages need their own document policy. */}
+                <a href="/" className="hover:text-[var(--color-heading)]">
                   Home
-                </Link>
+                </a>
               </li>
               <li aria-hidden="true">
                 <ChevronRight className="h-3.5 w-3.5" />
               </li>
               <li>
-                <Link href="/tools" className="hover:text-[var(--color-heading)]">
+                <a href="/tools/" className="hover:text-[var(--color-heading)]">
                   Tools
-                </Link>
+                </a>
               </li>
               <li aria-hidden="true">
                 <ChevronRight className="h-3.5 w-3.5" />

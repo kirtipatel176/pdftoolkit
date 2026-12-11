@@ -4,6 +4,20 @@ import path from "node:path";
 
 const OUT_DIR = path.resolve(process.cwd(), "apps/web/out");
 const PORT = Number(process.env.E2E_PORT || 4173);
+const headerRules = fs.readFileSync(path.join(OUT_DIR, "_headers"), "utf8");
+const cspFor = (rule) =>
+  headerRules
+    .split(/\r?\n\r?\n/)
+    .find((block) => block.split(/\r?\n/, 1)[0] === rule)
+    ?.match(/^\s+Content-Security-Policy: (.+)$/m)?.[1];
+const publicCsp = cspFor("/*");
+const workspaceCsp = cspFor("/workspace/*");
+const redirects = new Map(
+  fs.readFileSync(path.join(OUT_DIR, "_redirects"), "utf8").trim().split(/\r?\n/).map((line) => {
+    const [source, location, status] = line.split(/\s+/);
+    return [source, { location, status: Number(status) }];
+  })
+);
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -22,6 +36,12 @@ const MIME_TYPES = {
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || "/").split("?")[0];
+  const redirect = redirects.get(urlPath);
+  if (redirect) {
+    res.writeHead(redirect.status, { Location: redirect.location });
+    res.end();
+    return;
+  }
   let filePath = path.join(OUT_DIR, decodeURIComponent(urlPath));
 
   if (fs.existsSync(filePath) && fs.statSync(filePath).isDirectory()) {
@@ -38,9 +58,13 @@ const server = http.createServer((req, res) => {
   }
 
   const ext = path.extname(filePath).toLowerCase();
+  const documentCsp = urlPath.startsWith("/workspace/")
+    ? [publicCsp, workspaceCsp].filter(Boolean).join(", ")
+    : publicCsp;
   res.writeHead(200, {
     "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
     "Cross-Origin-Opener-Policy": "same-origin",
+    ...(ext === ".html" && documentCsp && { "Content-Security-Policy": documentCsp }),
   });
   fs.createReadStream(filePath).pipe(res);
 });

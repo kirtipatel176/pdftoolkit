@@ -4,11 +4,13 @@ import Link from "next/link";
 
 interface BrandLogoProps {
   className?: string;
+  fullNavigation?: boolean;
 }
 
-export function BrandLogo({ className = "" }: BrandLogoProps) {
+export function BrandLogo({ className = "", fullNavigation = false }: BrandLogoProps) {
+  const LogoLink = fullNavigation ? "a" : Link;
   return (
-    <Link
+    <LogoLink
       href="/"
       className={`inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] rounded-md ${className}`}
       aria-label="PDFToolkit — Every file. Made simple."
@@ -24,6 +26,6 @@ export function BrandLogo({ className = "" }: BrandLogoProps) {
           Every file. Made simple.
         </span>
       </span>
-    </Link>
+    </LogoLink>
   );
 }

@@ -13,7 +13,6 @@ Security headers (CSP, HSTS, COOP, WASM MIME types, and `/workspace/*` `no-store
 - **Build command**: `pnpm run build`
 - **Deploy command**: `cd apps/web && npx wrangler deploy`
 - **Config**: `wrangler.toml` (root) or `apps/web/wrangler.toml` (serves `apps/web/out` as Static Assets with `404-page` handling and `_headers`)
-- **Domain Redirect (`www` → apex)**: Configure `www.pdftoolkit.in/*` → `https://pdftoolkit.in/$1` (301) via **Cloudflare Dashboard → Rules → Redirect Rules** (Cloudflare Workers `_redirects` only supports relative source paths).
 - **Environment variables**:
   - `NODE_VERSION=20.19.0`
   - Public `NEXT_PUBLIC_*` variables from `.env.example`
@@ -29,6 +28,12 @@ pnpm install --frozen-lockfile
 pnpm --filter @pdftoolkit/web build
 npx wrangler pages deploy apps/web/out --project-name=pdftoolkit
 ```
+
+### Cloudflare `www` redirect
+
+In the `pdftoolkit.in` zone, keep `www` proxied and create a **Single Redirect** under **Rules → Redirect Rules**. Match `http.host eq "www.pdftoolkit.in"` and set the dynamic target to `concat("https://pdftoolkit.in", http.request.uri.path)`. Select status `301` and enable **Preserve query string**. The edge rule serves the redirect without contacting an origin for `www`.
+
+Verify that an HTTPS request to `www.pdftoolkit.in/compress-pdf/?target=200&unit=kb` returns `301` with the apex host and the same path and query, followed by `200` on the apex.
 
 ## Option 2: Vercel
 

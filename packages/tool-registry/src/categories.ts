@@ -44,7 +44,7 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
       {
         question: "Where are my PDF files processed?",
         answer:
-          "All 14 PDF tools process your documents locally in your browser inside the ad-free tools.pdftoolkit.in workspace.",
+          "All 14 PDF tools process your documents locally in your browser inside the ad-free workspace.",
       },
     ],
   },

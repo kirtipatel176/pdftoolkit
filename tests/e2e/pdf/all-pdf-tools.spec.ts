@@ -71,12 +71,38 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
     ];
 
     for (const slug of slugs) {
-      await page.goto(`/${slug}/`);
+      expect((await page.goto(`/${slug}/`))?.status()).toBe(200);
       const bodyText = await page.locator("body").innerText();
       expect(bodyText).not.toContain("Phase 2 Reference Interface");
       expect(bodyText).not.toContain("Engine Not Connected");
       await expect(page.locator(`a[href='/workspace/${slug}/']`).first()).toBeVisible();
     }
+  });
+
+  test("opens the workspace as a new document and activates its file picker", async ({ page }) => {
+    await page.goto("/merge-pdf/");
+    const workspaceDocument = page.waitForResponse(
+      (response) => response.request().resourceType() === "document" &&
+        new URL(response.url()).pathname === "/workspace/merge-pdf/"
+    );
+    await page.getByRole("link", { name: "Select Files in Workspace" }).click();
+    const response = await workspaceDocument;
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-security-policy"]).toContain("script-src-elem");
+    await page.locator("input[type='file']").setInputFiles({
+      name: "incoming.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await makeTextHeavyPdf(1)),
+    });
+    await expect(page.getByText("Selected Files (1)")).toBeVisible();
+  });
+
+  test("a missing page returns 404 and links to the live tool directory", async ({ page }) => {
+    expect((await page.goto("/missing-pdf-tool/"))?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+    await page.getByRole("link", { name: "Browse PDF tools" }).click();
+    await expect(page).toHaveURL(/\/tools\/$/);
+    await expect(page.getByRole("heading", { name: "All Online PDF Tools" })).toBeVisible();
   });
 
   test("responsive viewports 320..1920 have zero horizontal overflow", async ({

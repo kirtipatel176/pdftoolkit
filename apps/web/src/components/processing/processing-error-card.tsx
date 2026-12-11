@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import {
   AlertCircle,
   ArrowLeft,
@@ -155,13 +154,13 @@ export function ProcessingErrorCard({
           </Button>
         )}
 
-        <Link
-          href="/tools"
+        <a
+          href="/tools/"
           className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[var(--radius-button)] px-3 py-2 text-sm font-medium text-[var(--color-muted)] hover:bg-[var(--color-background)] hover:text-[var(--color-heading)] sm:ml-auto transition-colors"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>All Tools</span>
-        </Link>
+        </a>
       </div>
     </div>
   );

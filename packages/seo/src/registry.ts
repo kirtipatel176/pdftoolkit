@@ -50,7 +50,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     outputQualityInfo:
       "Pages are copied structurally using pdf-lib without re-rasterizing vector text or embedded fonts, preserving original document clarity and page dimensions.",
     securityPrivacyInfo:
-      "Merging runs locally inside your browser in the ad-free tools.pdftoolkit.in workspace. Your PDFs are never uploaded to permanent storage or exposed to third-party scripts.",
+      "Merging runs locally inside your browser in the ad-free workspace. Your PDFs are never uploaded to permanent storage or exposed to third-party scripts.",
     benefits: [
       "Multi-file selection with instant batch size, file count, and page-limit checks.",
       "Accessible drag-and-drop and keyboard reordering.",
