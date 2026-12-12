@@ -78,10 +78,13 @@ test("mobile Merge PDF chooses files, reorders, removes, names, downloads and st
   await expect(list.getByRole("listitem").first()).toContainText("second.pdf");
 
   const addMore = page.waitForEvent("filechooser");
-  await page
+  const addMoreButton = page
     .locator("button")
-    .and(page.getByRole("button", { name: "Add more files" }))
-    .tap();
+    .and(page.getByRole("button", { name: "Add more files" }));
+  await expect(addMoreButton).toBeVisible();
+  // The preceding CDP touch sequence can suppress a subsequent synthetic tap
+  // on Chromium/Linux. A normal user-activated click reliably opens the picker.
+  await addMoreButton.click();
   await (await addMore).setFiles(await sample("extra.pdf", 450));
   await expect(
     page.getByRole("heading", { name: "Arrange files (3)" }),
