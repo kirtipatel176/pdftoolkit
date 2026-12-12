@@ -41,6 +41,31 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
     expect(requestedUrls.some((u) => u.includes("qpdf.wasm"))).toBe(false);
   });
 
+  test("shows a safe file-specific error and keeps valid files available", async ({ page }) => {
+    await page.goto("/workspace/compress-pdf/");
+    const picker = page.locator("input[type='file']");
+    await picker.setInputFiles({
+      name: "broken.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("This is not a PDF document."),
+    });
+
+    const rejected = page.getByRole("region", { name: "Files that couldn’t be added" });
+    await expect(rejected).toBeVisible();
+    await expect(rejected.getByText("This file’s contents don’t match its type")).toBeVisible();
+    await expect(rejected.getByText("This is not a PDF document.")).toHaveCount(0);
+
+    await picker.setInputFiles({
+      name: "valid.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await makeTextHeavyPdf(1)),
+    });
+    await expect(page.getByText("Selected files (1)")).toBeVisible();
+    await page.getByRole("button", { name: "Compress PDF", exact: true }).click();
+    const output = await downloadResultBytes(page);
+    expect((await PDFDocument.load(output)).getPageCount()).toBe(1);
+  });
+
   test("all 14 public PDF pages render without dev labels and navigate to isolated workspaces", async ({
     page,
   }) => {
@@ -61,13 +86,26 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       "protect-pdf",
     ];
 
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
     for (const slug of slugs) {
       expect((await page.goto(`/${slug}/`))?.status()).toBe(200);
       const bodyText = await page.locator("body").innerText();
       expect(bodyText).not.toContain("Phase 2 Reference Interface");
       expect(bodyText).not.toContain("Engine Not Connected");
       await expect(page.locator(`a[href='/workspace/${slug}/']`).first()).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://pdftoolkit.in/${slug}/`);
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `https://pdftoolkit.in/${slug}/`);
+      const structuredData = await page.locator('script[type="application/ld+json"]').allTextContents();
+      expect(structuredData.join(" ")).toContain('"@type":"FAQPage"');
+      expect(structuredData.join(" ")).toContain('"@type":"BreadcrumbList"');
+      titles.add(await page.title());
+      descriptions.add((await page.locator('meta[name="description"]').getAttribute("content")) ?? "");
     }
+    expect(titles.size).toBe(slugs.length);
+    expect(descriptions.size).toBe(slugs.length);
+    expect(descriptions.has("")).toBe(false);
   });
 
   test("opens the workspace as a new document and activates its file picker", async ({ page }) => {
@@ -76,7 +114,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       (response) => response.request().resourceType() === "document" &&
         new URL(response.url()).pathname === "/workspace/merge-pdf/"
     );
-    await page.getByRole("link", { name: "Select Files in Workspace" }).click();
+    await page.getByRole("link", { name: "Select PDF files" }).click();
     const response = await workspaceDocument;
     expect(response.status()).toBe(200);
     expect(response.headers()["content-security-policy"]).toContain("script-src-elem");
@@ -85,7 +123,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       mimeType: "application/pdf",
       buffer: Buffer.from(await makeTextHeavyPdf(1)),
     });
-    await expect(page.getByText("Selected Files (1)")).toBeVisible();
+    await expect(page.getByText("Arrange files (1)")).toBeVisible();
   });
 
   test("a missing page returns 404 and links to the live tool directory", async ({ page }) => {
@@ -99,8 +137,8 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
   test("responsive viewports 320..1920 have zero horizontal overflow", async ({
     page,
   }) => {
-    const widths = [320, 375, 390, 430, 768, 820, 1024, 1280, 1440, 1920];
-    const routes = ["/", "/compress-pdf/", "/workspace/compress-pdf/", "/workspace/protect-pdf/"];
+    const widths = [320, 360, 375, 390, 414, 430, 768, 820, 1024, 1280, 1440, 1920];
+    const routes = ["/", "/merge-pdf/", "/compress-pdf/", "/tools/", "/workspace/compress-pdf/", "/workspace/protect-pdf/"];
 
     for (const route of routes) {
       await page.goto(route);
@@ -112,6 +150,9 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
         expect(overflow, `Overflow at ${route} width ${w}px`).toBe(false);
       }
     }
+    await page.setViewportSize({ width: 820, height: 390 });
+    await page.goto("/merge-pdf/");
+    await expect(page.getByRole("link", { name: "Select PDF files" })).toBeInViewport();
   });
 
   test("Merge PDF, Split PDF, Rotate PDF, Remove Pages, Extract Pages, Organize PDF, Add Page Numbers E2E", async ({
@@ -126,15 +167,15 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       { name: "a.pdf", mimeType: "application/pdf", buffer: pdf2 },
       { name: "b.pdf", mimeType: "application/pdf", buffer: pdf3 },
     ]);
-    await expect(page.getByText("Selected Files (2)")).toBeVisible();
-    await page.getByRole("button", { name: /Merge PDF Now/i }).click();
+    await expect(page.getByText("Arrange files (2)")).toBeVisible();
+    await page.getByRole("button", { name: "Merge PDF", exact: true }).click();
     const mergedBytes = await downloadResultBytes(page);
     const mergedDoc = await PDFDocument.load(mergedBytes);
     expect(mergedDoc.getPageCount()).toBe(5);
 
     // Starting again resets the workspace.
-    await page.getByRole("button", { name: /Start Again/i }).click();
-    await expect(page.getByText("Selected Files")).toHaveCount(0);
+    await page.getByRole("button", { name: "Merge another PDF" }).click();
+    await expect(page.getByText("Arrange files")).toHaveCount(0);
 
     // 2. Split PDF (every page -> ZIP)
     await page.goto("/workspace/split-pdf/");
@@ -144,7 +185,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       buffer: pdf3,
     });
     await page.getByLabel("Split mode").selectOption("every-page");
-    await page.getByRole("button", { name: /Split PDF Now/i }).click();
+    await page.getByRole("button", { name: "Split PDF", exact: true }).click();
     const splitZip = await downloadResultBytes(page);
     expect(splitZip[0]).toBe(0x50);
     expect(splitZip[1]).toBe(0x4b);
@@ -157,7 +198,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       mimeType: "application/pdf",
       buffer: pdf2,
     });
-    await page.getByRole("button", { name: /Rotate PDF Now/i }).click();
+    await page.getByRole("button", { name: "Rotate PDF", exact: true }).click();
     const rotBytes = await downloadResultBytes(page);
     const rotDoc = await PDFDocument.load(rotBytes);
     expect(rotDoc.getPage(0).getRotation().angle).toBe(90);
@@ -170,7 +211,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       buffer: pdf3,
     });
     await page.getByRole("button", { name: /Page 2/i }).first().click();
-    await page.getByRole("button", { name: /Remove PDF Pages Now/i }).click();
+    await page.getByRole("button", { name: "Remove pages", exact: true }).click();
     const remBytes = await downloadResultBytes(page);
     expect((await PDFDocument.load(remBytes)).getPageCount()).toBe(2);
 
@@ -182,7 +223,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       buffer: pdf3,
     });
     await page.getByRole("button", { name: /Page 1/i }).first().click();
-    await page.getByRole("button", { name: /Extract PDF Pages Now/i }).click();
+    await page.getByRole("button", { name: "Extract pages", exact: true }).click();
     const extBytes = await downloadResultBytes(page);
     expect((await PDFDocument.load(extBytes)).getPageCount()).toBe(1);
 
@@ -194,7 +235,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       buffer: pdf2,
     });
     await page.getByRole("button", { name: /Duplicate page/i }).first().click();
-    await page.getByRole("button", { name: /Organize PDF Now/i }).click();
+    await page.getByRole("button", { name: "Save PDF", exact: true }).click();
     const orgBytes = await downloadResultBytes(page);
     expect((await PDFDocument.load(orgBytes)).getPageCount()).toBe(3);
 
@@ -205,7 +246,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       mimeType: "application/pdf",
       buffer: pdf2,
     });
-    await page.getByRole("button", { name: /Add Page Numbers Now/i }).click();
+    await page.getByRole("button", { name: "Add page numbers", exact: true }).click();
     const numBytes = await downloadResultBytes(page);
     expect((await PDFDocument.load(numBytes)).getPageCount()).toBe(2);
   });
@@ -222,7 +263,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       mimeType: "image/jpeg",
       buffer: jpgBuf,
     });
-    await page.getByRole("button", { name: /JPG to PDF Now/i }).click();
+    await page.getByRole("button", { name: "Convert to PDF", exact: true }).click();
     const j2p = await downloadResultBytes(page);
     expect((await PDFDocument.load(j2p)).getPageCount()).toBe(1);
 
@@ -233,7 +274,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       mimeType: "image/png",
       buffer: pngBuf,
     });
-    await page.getByRole("button", { name: /PNG to PDF Now/i }).click();
+    await page.getByRole("button", { name: "Convert to PDF", exact: true }).click();
     const p2p = await downloadResultBytes(page);
     expect((await PDFDocument.load(p2p)).getPageCount()).toBe(1);
 
@@ -244,7 +285,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       mimeType: "application/pdf",
       buffer: pdf1,
     });
-    await page.getByRole("button", { name: /PDF to JPG Now/i }).click();
+    await page.getByRole("button", { name: "Convert to JPG", exact: true }).click();
     const jpgOut = await downloadResultBytes(page);
     expect(jpgOut[0]).toBe(0xff);
     expect(jpgOut[1]).toBe(0xd8);
@@ -256,7 +297,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       mimeType: "application/pdf",
       buffer: pdf1,
     });
-    await page.getByRole("button", { name: /PDF to PNG Now/i }).click();
+    await page.getByRole("button", { name: "Convert to PNG", exact: true }).click();
     const pngOut = await downloadResultBytes(page);
     expect(pngOut[0]).toBe(0x89);
     expect(pngOut[1]).toBe(0x50);
@@ -275,8 +316,8 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
       mimeType: "application/pdf",
       buffer: imgPdfBuf,
     });
-    await expect(page.getByText("Selected Files (1)")).toBeVisible();
-    await page.getByRole("button", { name: /Compress PDF Now/i }).click();
+    await expect(page.getByText("Selected files (1)")).toBeVisible();
+    await page.getByRole("button", { name: "Compress PDF", exact: true }).click();
     await expect(page.getByText("Compression Details")).toBeVisible({
       timeout: 20_000,
     });
@@ -294,7 +335,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
     });
     await page.locator("#protect-new-password").fill(secretPw);
     await page.locator("#protect-confirm-password").fill(secretPw);
-    await page.getByRole("button", { name: /Protect PDF Now/i }).click();
+    await page.getByRole("button", { name: "Protect PDF", exact: true }).click();
     const protectedBytes = await downloadResultBytes(page);
 
     // Verify zero password storage in localStorage / sessionStorage / cookies
@@ -328,7 +369,7 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
     await page.locator("#pdf-password-input").fill(secretPw);
     await page.getByRole("button", { name: /Unlock Document/i }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await page.getByRole("button", { name: /Rotate PDF Now/i }).click();
+    await page.getByRole("button", { name: "Rotate PDF", exact: true }).click();
     const rotatedFromLocked = await downloadResultBytes(page);
     expect((await PDFDocument.load(rotatedFromLocked)).getPageCount()).toBe(2);
 
@@ -341,8 +382,10 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
     });
     await expect(page.getByText(/Detected Encryption/i)).toBeVisible();
     await page.locator("#unlock-pdf-password").fill(secretPw);
-    await page.locator("input[type='checkbox']").last().check();
-    await page.getByRole("button", { name: /Unlock PDF Now/i }).click();
+    const authorized = page.getByRole("checkbox", { name: /I confirm I am authorized/ });
+    await page.getByText(/I confirm I am authorized/).click();
+    await expect(authorized).toBeChecked();
+    await page.getByRole("button", { name: "Unlock PDF", exact: true }).click();
     const unlockedBytes = await downloadResultBytes(page);
     const checkUnlocked = await QpdfEngineAdapter.checkIntegrity(unlockedBytes);
     expect(checkUnlocked.valid).toBe(true);

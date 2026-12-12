@@ -3,7 +3,7 @@ import type {
   SecurityErrorCode,
   SecurityLimits,
 } from "@pdftoolkit/types";
-import { kbToBytes, mbToBytes } from "./limits";
+import { COMPRESSION_LIMITS, GLOBAL_PROCESSING_LIMITS, kbToBytes, mbToBytes } from "./limits";
 
 export const PHASE3_SECURITY_LIMITS: SecurityLimits = {
   maxDecodedStreamBytes: mbToBytes(32),
@@ -58,9 +58,15 @@ export const TOOL_SPECIFIC_LIMITS: Record<
   string,
   { maxFiles: number; maxCombinedPages?: number; maxPagesPerFile?: number }
 > = {
-  "merge-pdf": { maxFiles: 10, maxCombinedPages: 300 },
+  "merge-pdf": {
+    maxFiles: GLOBAL_PROCESSING_LIMITS.maxFilesPerBatch,
+    maxCombinedPages: GLOBAL_PROCESSING_LIMITS.maxCombinedPdfPages,
+  },
   "split-pdf": { maxFiles: 1, maxPagesPerFile: 200 },
-  "compress-pdf": { maxFiles: 5, maxCombinedPages: 200 },
+  "compress-pdf": {
+    maxFiles: COMPRESSION_LIMITS.maxFilesPerJob,
+    maxCombinedPages: COMPRESSION_LIMITS.maxCombinedPages,
+  },
   "pdf-to-jpg": { maxFiles: 1, maxPagesPerFile: 50 },
   "pdf-to-png": { maxFiles: 1, maxPagesPerFile: 50 },
   "jpg-to-pdf": { maxFiles: 10 },

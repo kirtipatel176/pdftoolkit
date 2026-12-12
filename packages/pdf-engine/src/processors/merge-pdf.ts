@@ -1,3 +1,4 @@
+import { GLOBAL_PROCESSING_LIMITS } from "@pdftoolkit/config";
 import { PDFDocument } from "pdf-lib";
 import { FilenameSanitizer } from "@pdftoolkit/validation-engine";
 import { PDFDocumentLoader, PDFLoadError } from "../core/pdf-loader";
@@ -37,6 +38,7 @@ export async function processMergePdf(
 
   const originalTotalBytes = ctx.files.reduce((s, f) => s + f.bytes.length, 0);
   let inputPageCount = 0;
+  const maxOutputPages = GLOBAL_PROCESSING_LIMITS.maxCombinedPdfPages;
 
   try {
     const mergedDoc = await PDFDocument.create();
@@ -77,10 +79,10 @@ export async function processMergePdf(
         pageIndices = loaded.doc.getPageIndices();
       }
 
-      if (mergedDoc.getPageCount() + pageIndices.length > 300) {
+      if (mergedDoc.getPageCount() + pageIndices.length > maxOutputPages) {
         throw new PDFLoadError(
           "PAGE_LIMIT_EXCEEDED",
-          "Combined merged PDF exceeds 300 pages."
+          `The merged PDF can contain up to ${maxOutputPages} pages.`
         );
       }
 

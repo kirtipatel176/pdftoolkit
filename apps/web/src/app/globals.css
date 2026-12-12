@@ -2,9 +2,10 @@
 
 :root {
   /* Utility-First PDF Design System */
-  --color-primary: #e5322d;
-  --color-primary-hover: #c92622;
-  --color-primary-light: #fef2f2;
+  --color-primary: #e9292d;
+  --color-primary-hover: #cc2025;
+  --color-primary-light: #fff1f1;
+  --color-action: #d0262a;
   --color-progress-track: #fee2e2;
   --color-primary-foreground: #ffffff;
 
@@ -47,6 +48,45 @@
   --radius-full: 9999px;
   --grid-gap: 16px;
   --btn-primary-height: 40px;
+}
+
+.pdf-tool-page,
+.pdf-tool-workspace {
+  --color-background: #f8f9fa;
+  --color-heading: #18181b;
+  --color-muted: #65656e;
+  --color-border: #e4e4e7;
+  --color-input-border: #a1a1aa;
+}
+
+.pdf-tool-page {
+  background: var(--color-surface);
+}
+
+.pdf-tool-section {
+  width: min(100% - 32px, 780px);
+  margin-inline: auto;
+  padding-block: 20px;
+}
+
+.pdf-tool-section h2 {
+  font-size: 1.3125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.pdf-related-icon {
+  background: #fff1f1;
+  color: #b91c1c;
+}
+
+.pdf-related-compression { background: #f5f3ff; color: #6d28d9; }
+.pdf-related-conversion { background: #eff6ff; color: #1d4ed8; }
+.pdf-related-security { background: #f0fdf4; color: #15803d; }
+
+@media (min-width: 640px) {
+  .pdf-tool-section { padding-block: 24px; }
 }
 
 @layer base {
@@ -101,5 +141,30 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+.pdf-workspace-action[data-keyboard-open] {
+  position: static;
+  visibility: hidden;
+}
+
+html:has(.pdf-workspace-action) {
+  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
+.pdf-navigation-dialog {
+  max-height: 94dvh;
+}
+
+html:has(.pdf-navigation-dialog[open]) {
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .pdf-tool-workspace :is(input[type="text"], input[type="password"], input[type="number"], input[type="search"], select, textarea) {
+    min-height: 44px;
+    min-width: 0;
+    font-size: 16px;
   }
 }

@@ -1,174 +1,159 @@
+import { COMPRESSION_LIMITS, formatDecimalBytes, kbToBytes, mbToBytes, SECURITY_LIMITS } from "@pdftoolkit/config";
 import type { ProcessingErrorCode, ProcessingErrorInfo } from "@pdftoolkit/types";
 
-export type ErrorPlacement = "inline-settings" | "workspace-banner";
+type Placement = "inline-settings" | "workspace-banner" | "file";
+type Copy = readonly [title: string, message: string, hint: string, placement?: Placement, retry?: boolean];
 
-export interface FormattedProcessingError extends ProcessingErrorInfo {
-  placement: ErrorPlacement;
-  hint?: string;
-}
+const unknownError: Copy = [
+  "We couldn’t complete this task",
+  "Something unexpected interrupted processing.",
+  "Try again. If it happens again, choose another file.",
+  "workspace-banner",
+  true,
+];
 
-interface ErrorMetadata {
-  title: string;
-  defaultMessage: string;
-  hint?: string;
-  recoverable: boolean;
-  placement: ErrorPlacement;
-}
+const damagedPdf: Copy = [
+  "We couldn’t read this PDF",
+  "The document is damaged or uses a PDF feature this tool can’t read.",
+  "Open it in your PDF viewer and export a new copy, or choose another PDF.",
+  "file",
+];
 
-const ERROR_METADATA: Partial<Record<ProcessingErrorCode, ErrorMetadata>> = {
-  INVALID_PAGE_RANGE: {
-    title: "Invalid Page Range",
-    defaultMessage: "The entered page range is outside the document's page count.",
-    hint: "Use single pages or ranges within the document (for example: 1 or 1-3, 5).",
-    recoverable: true,
-    placement: "inline-settings",
-  },
-  INVALID_PAGE_SELECTION: {
-    title: "No Pages Selected",
-    defaultMessage: "Select at least one page before running this tool.",
-    hint: "Click page thumbnails on the left to select the pages you want to include.",
-    recoverable: true,
-    placement: "inline-settings",
-  },
-  EMPTY_OUTPUT_DOCUMENT: {
-    title: "Nothing Left to Export",
-    defaultMessage: "Your current selection would remove every page from the PDF.",
-    hint: "Leave at least one page unselected so the output PDF is not empty.",
-    recoverable: true,
-    placement: "inline-settings",
-  },
-  PASSWORD_MISMATCH: {
-    title: "Passwords Do Not Match",
-    defaultMessage: "The confirmation password must match the new password.",
-    recoverable: true,
-    placement: "inline-settings",
-  },
-  PASSWORD_LENGTH_EXCEEDED: {
-    title: "Invalid Password Length",
-    defaultMessage: "Password does not meet the required length.",
-    recoverable: true,
-    placement: "inline-settings",
-  },
-  TARGET_SIZE_UNREACHABLE: {
-    title: "Target File Size Unreachable",
-    defaultMessage: "This PDF cannot be compressed further without losing structure.",
-    hint: "Try a slightly larger target size or switch to Strong compression.",
-    recoverable: true,
-    placement: "inline-settings",
-  },
-  PDF_PASSWORD_REQUIRED: {
-    title: "Password Required",
-    defaultMessage: "This PDF is password-protected. Enter the password to continue.",
-    recoverable: true,
-    placement: "workspace-banner",
-  },
-  INVALID_PDF_PASSWORD: {
-    title: "Incorrect Password",
-    defaultMessage: "The password you entered did not unlock this PDF.",
-    recoverable: true,
-    placement: "workspace-banner",
-  },
-  INCORRECT_PASSWORD: {
-    title: "Incorrect Password",
-    defaultMessage: "The password you entered did not unlock this PDF.",
-    recoverable: true,
-    placement: "workspace-banner",
-  },
-  FILE_TOO_LARGE: {
-    title: "File Exceeds Size Limit",
-    defaultMessage: "One or more selected files exceed the maximum allowed size.",
-    recoverable: true,
-    placement: "workspace-banner",
-  },
-  FILE_COUNT_EXCEEDED: {
-    title: "Too Many Files Selected",
-    defaultMessage: "You have exceeded the maximum number of files allowed per job.",
-    recoverable: true,
-    placement: "workspace-banner",
-  },
-  PAGE_LIMIT_EXCEEDED: {
-    title: "Page Limit Exceeded",
-    defaultMessage: "This document has more pages than the browser limit supports.",
-    recoverable: false,
-    placement: "workspace-banner",
-  },
-  CORRUPTED_PDF: {
-    title: "Corrupted or Unreadable PDF",
-    defaultMessage: "We could not read this PDF structure. Try another file or re-export it.",
-    recoverable: false,
-    placement: "workspace-banner",
-  },
-  MALFORMED_PDF: {
-    title: "Malformed PDF Document",
-    defaultMessage: "This file appears damaged or does not follow the PDF specification.",
-    recoverable: false,
-    placement: "workspace-banner",
-  },
-  UNSUPPORTED_ENCRYPTION: {
-    title: "Unsupported Encryption",
-    defaultMessage: "This PDF uses an encryption method that cannot be processed in the browser.",
-    recoverable: false,
-    placement: "workspace-banner",
-  },
-  UNSUPPORTED_ACTIVE_CONTENT: {
-    title: "Blocked Unsafe Content",
-    defaultMessage: "This document contains active scripts or embedded content that was blocked for safety.",
-    recoverable: false,
-    placement: "workspace-banner",
-  },
-  PROCESSING_CANCELLED: {
-    title: "Processing Cancelled",
-    defaultMessage: "Your operation was stopped. Adjust your settings or run it again whenever you're ready.",
-    recoverable: true,
-    placement: "workspace-banner",
-  },
-  PROCESSING_TIMEOUT: {
-    title: "Processing Timed Out",
-    defaultMessage: "The operation took too long to complete on this device.",
-    hint: "Try processing fewer pages or closing other heavy browser tabs.",
-    recoverable: true,
-    placement: "workspace-banner",
-  },
-  SERVICE_UNAVAILABLE: {
-    title: "Processing Failed",
-    defaultMessage: "Unable to complete processing for this document.",
-    recoverable: true,
-    placement: "workspace-banner",
-  },
+const passwordRequired: Copy = [
+  "This PDF needs a password",
+  "The PDF is protected against opening.",
+  "Enter the document’s current password to continue.",
+  "file",
+];
+
+const incorrectPassword: Copy = [
+  "Incorrect password",
+  "The password you entered did not unlock this PDF.",
+  "Check the password and try again.",
+  "inline-settings",
+];
+
+const timedOut: Copy = [
+  "Processing took too long",
+  "The job reached the processing time limit.",
+  "Try a smaller file, fewer pages, or fewer files at a time.",
+  "workspace-banner",
+  true,
+];
+
+const cannotVerifyOutput: Copy = [
+  "We couldn’t verify the new file",
+  "The result did not pass the final checks.",
+  "Try different settings or use a fresh copy of the original.",
+];
+
+const copy: Partial<Record<ProcessingErrorCode, Copy>> = {
+  SERVICE_UNAVAILABLE: unknownError,
+  FILE_READ_FAILED: ["We couldn’t read this file", "The browser couldn’t access the selected file.", "Choose the file again or save a local copy first.", "file"],
+  EMPTY_FILE: ["This file is empty", "The selected file contains no data.", "Choose a file with content or export a new copy.", "file"],
+  FILE_TOO_LARGE: ["This file is too large", "The selected file exceeds the size allowed on your device.", "Choose a smaller file.", "file"],
+  UNSUPPORTED_FORMAT: ["This file type isn’t supported", "The selected file is in a format this tool doesn’t accept.", "Choose a file in one of the supported formats.", "file"],
+  INVALID_FILE_SIGNATURE: ["This file’s contents don’t match its type", "The file may have the wrong extension or may be damaged.", "Export it again in a supported format and choose the new copy.", "file"],
+  MALFORMED_FILE: ["We couldn’t read this file", "The file appears damaged or incomplete.", "Export a fresh copy and choose it again.", "file"],
+  TOO_MANY_FILES: ["Too many files selected", "The selection exceeds the file count for this tool and device.", "Select fewer files and try again."],
+  FILE_COUNT_EXCEEDED: ["Too many files selected", "The selection exceeds the file count for this tool and device.", "Select fewer files and try again."],
+  MINIMUM_FILES_REQUIRED: ["Add another PDF", "You need at least two PDFs to combine them into one document.", "Use Add more files to choose another PDF."],
+  BATCH_LIMIT_EXCEEDED: ["These files are too large together", "The files exceed the total size allowed on this device.", "Choose fewer or smaller files."],
+  PAGE_LIMIT_EXCEEDED: ["There are too many pages", "This file or selection is over the page limit for this operation.", "Choose fewer pages or split the PDF into smaller documents.", "file"],
+  INVALID_PAGE_RANGE: ["Check your page range", "The range is incomplete, repeats pages, or includes pages outside the PDF.", "Enter single pages or ranges such as 1-3, 5.", "inline-settings"],
+  INVALID_PAGE_SELECTION: ["Select at least one page", "There are no pages selected for this action.", "Use the page list to select the pages you need.", "inline-settings"],
+  EMPTY_OUTPUT_DOCUMENT: ["Keep at least one page", "A PDF must contain at least one page.", "Leave at least one page in the document.", "inline-settings"],
+  INVALID_TARGET_SIZE: ["Enter a valid target size", "The target is missing or outside the supported size range.", "Enter a number from 10 KB to 20 MB.", "inline-settings"],
+  TARGET_SIZE_UNREACHABLE: ["This target couldn’t be reached", "The selected settings couldn’t produce a file within the requested size.", "Try a larger target or stronger compression. Stronger compression may reduce image quality.", "inline-settings"],
+  INVALID_OUTPUT_FILENAME: ["Choose a valid filename", "The name contains characters the browser can’t use for a file.", "Use a short name with letters, numbers, spaces, hyphens, or underscores.", "inline-settings"],
+  CORRUPTED_PDF: damagedPdf,
+  MALFORMED_PDF: damagedPdf,
+  PDF_LOAD_FAILED: damagedPdf,
+  PASSWORD_PROTECTED_PDF: passwordRequired,
+  PDF_PASSWORD_REQUIRED: passwordRequired,
+  INVALID_PDF_PASSWORD: incorrectPassword,
+  INCORRECT_PASSWORD: incorrectPassword,
+  PASSWORD_MISMATCH: ["Passwords don’t match", "The confirmation differs from the password you entered.", "Enter the same password in both fields.", "inline-settings"],
+  PASSWORD_LENGTH_EXCEEDED: ["Check your password length", "The password is shorter or longer than this tool supports.", "Use the length shown beside the password field.", "inline-settings"],
+  PASSWORD_ATTEMPT_LIMIT: ["Wait before trying another password", "There have been too many unsuccessful attempts.", `Wait ${SECURITY_LIMITS.passwordRetryCooldownSeconds} seconds and check the password.`, "inline-settings"],
+  UNSUPPORTED_ENCRYPTION: ["This protection type isn’t supported", "This PDF uses a type of protection this tool can’t open.", "If you have permission, ask the owner for a supported copy.", "file"],
+  UNSUPPORTED_ACTIVE_CONTENT: ["This PDF contains blocked content", "The PDF includes active content this tool can’t process safely.", "Export a static PDF from a trusted viewer or choose another file.", "file"],
+  UNSAFE_DOCUMENT: ["We couldn’t accept this file", "The file didn’t pass the safety checks for this tool.", "Choose a new copy from a trusted source.", "file"],
+  PIXEL_LIMIT_EXCEEDED: ["The image resolution is too high", "This selection exceeds the number of pixels this tool can handle.", "Choose a lower resolution, fewer pages, or smaller images."],
+  INVALID_IMAGE_DIMENSIONS: ["The image dimensions aren’t supported", "The image is too wide, too tall, or has invalid dimensions.", "Resize the image or export a fresh JPG or PNG.", "file"],
+  RESOURCE_LIMIT_EXCEEDED: ["This file exceeds the processing limits", "The document is too large or complex for this operation.", "Try a simpler file or split the document into smaller parts.", "file"],
+  OUTPUT_SIZE_EXCEEDED: ["The output would be too large", "The generated file exceeds the output size limit.", "Use fewer files, fewer pages, or a lower image resolution."],
+  PROCESSING_TIMEOUT: timedOut,
+  COMPRESSION_TIMEOUT: timedOut,
+  PROCESSING_CANCELLED: ["Processing cancelled", "The job stopped before it finished.", "Your files are still here. Adjust the settings or try again.", "workspace-banner", true],
+  WASM_INITIALIZATION_FAILED: ["The PDF tools couldn’t start", "The browser couldn’t start a component required for this operation.", "Try again or use another up-to-date browser.", "workspace-banner", true],
+  PDF_OPTIMIZER_UNAVAILABLE: ["The PDF optimizer is unavailable", "The compression component couldn’t start in this browser.", "Try again or use another up-to-date browser.", "workspace-banner", true],
+  WORKER_EXECUTION_FAILED: ["Processing stopped unexpectedly", "The browser’s processing task stopped before it returned a result.", "Try again with the same files or switch to a smaller document.", "workspace-banner", true],
+  DOWNLOAD_FAILED: ["Your file is ready, but the download didn’t start", "The browser couldn’t start downloading the generated file.", "Retry the download while this tab is open.", "workspace-banner", true],
+  DOWNLOAD_EXPIRED: ["This file has expired", "The temporary copy is no longer available.", "Run the tool again to create a new copy."],
+  OUTPUT_VALIDATION_FAILED: cannotVerifyOutput,
+  OUTPUT_ENCRYPTION_MISMATCH: cannotVerifyOutput,
+  OUTPUT_DECRYPTION_FAILED: cannotVerifyOutput,
+  PDF_MERGE_FAILED: ["We couldn’t merge these PDFs", "The files couldn’t be combined with the current selection.", "Check the files and page ranges, then try again.", "workspace-banner", true],
+  PDF_SPLIT_FAILED: ["We couldn’t split this PDF", "The selected parts couldn’t be created.", "Review the page selection or try another copy.", "workspace-banner", true],
+  PDF_COMPRESSION_FAILED: ["We couldn’t compress this PDF", "Compression stopped before a valid output was created.", "Change compression settings or choose a new copy.", "workspace-banner", true],
+  PDF_RENDER_FAILED: ["We couldn’t convert these pages to images", "The browser couldn’t render one or more pages.", "Try fewer pages or a lower resolution.", "workspace-banner", true],
+  IMAGE_EMBED_FAILED: ["We couldn’t add an image to the PDF", "One or more images couldn’t be opened or included.", "Export an image again in the supported format or choose another copy.", "workspace-banner", true],
+  PDF_ROTATION_FAILED: ["We couldn’t rotate these pages", "The rotated file couldn’t be generated.", "Check the selected pages or try another copy.", "workspace-banner", true],
+  PDF_PAGE_REMOVAL_FAILED: ["We couldn’t remove these pages", "The edited PDF couldn’t be generated.", "Leave at least one page or try another copy.", "workspace-banner", true],
+  PDF_EXTRACTION_FAILED: ["We couldn’t extract these pages", "The selected pages couldn’t be saved as a new file.", "Check the selection or choose another copy.", "workspace-banner", true],
+  PDF_ORGANIZATION_FAILED: ["We couldn’t save the page order", "The updated PDF couldn’t be generated.", "Check the page order or try another copy.", "workspace-banner", true],
+  PDF_NUMBERING_FAILED: ["We couldn’t add page numbers", "The numbered PDF couldn’t be generated.", "Review the page numbers and placement, or try another copy.", "workspace-banner", true],
+  PDF_ENCRYPTION_FAILED: ["We couldn’t protect this PDF", "A protected copy couldn’t be created.", "Check the password requirements or try another copy.", "workspace-banner", true],
+  PDF_DECRYPTION_FAILED: ["We couldn’t unlock this PDF", "An unlocked copy couldn’t be created.", "Open the original in a PDF viewer or ask the owner for a fresh copy.", "workspace-banner", true],
+  ZIP_GENERATION_FAILED: ["We couldn’t create a ZIP", "The files couldn’t be combined into a single archive.", "Try fewer files or pages.", "workspace-banner", true],
+  UNSUPPORTED_PDF_FEATURE: ["This PDF uses an unsupported feature", "This tool can’t handle part of the document.", "Export a fresh copy from your PDF viewer.", "file"],
 };
 
-function humanizeErrorCode(code: string): string {
-  return code
-    .toLowerCase()
-    .split("_")
-    .filter(Boolean)
-    .map((word) =>
-      word === "pdf" || word === "zip" || word === "wasm"
-        ? word.toUpperCase()
-        : word.charAt(0).toUpperCase() + word.slice(1)
-    )
-    .join(" ");
+const aliases: Record<string, ProcessingErrorCode> = {
+  INVALID_FILE_TYPE: "UNSUPPORTED_FORMAT",
+  UNSAFE_FILE: "UNSAFE_DOCUMENT",
+  WORKER_FAILURE: "WORKER_EXECUTION_FAILED",
+};
+
+/** UI copy comes from trusted codes and structured details, never exception text. */
+export function formatProcessingError(
+  inputCode?: string | null,
+  details?: ProcessingErrorInfo["details"],
+): ProcessingErrorInfo & { placement: Placement } {
+  const candidate = inputCode && Object.hasOwn(aliases, inputCode) ? aliases[inputCode] : inputCode;
+  const code = candidate && Object.hasOwn(copy, candidate)
+    ? candidate as ProcessingErrorCode
+    : "SERVICE_UNAVAILABLE";
+  const [title, message, hint, placement = "workspace-banner", recoverable = false] = copy[code] ?? unknownError;
+  return { code, title, message, hint, severity: code === "PROCESSING_CANCELLED" ? "info" : "error", placement, recoverable, details };
 }
 
-/**
- * Converts a raw ProcessingErrorCode and engine message into user-facing copy
- * and determines whether it belongs inline in the settings panel or in the top status area.
- */
-export function formatProcessingError(
-  code?: ProcessingErrorCode | string | null,
-  rawMessage?: string | null
-): FormattedProcessingError {
-  const normalizedCode = (code ?? "SERVICE_UNAVAILABLE") as ProcessingErrorCode;
-  const meta = ERROR_METADATA[normalizedCode];
+export function validateCompressionTarget(value: number | undefined, unit: string): string | null {
+  if (value === undefined || !Number.isFinite(value)) return "Enter a numeric target size.";
+  if (unit !== "KB" && unit !== "MB") return "Choose KB or MB.";
+  if (value <= 0) return `Enter a file size greater than 0 ${unit}.`;
+  const target = unit === "KB" ? kbToBytes(value) : mbToBytes(value);
+  const { minTargetSizeBytes, maxTargetSizeBytes } = COMPRESSION_LIMITS;
+  return target < minTargetSizeBytes || target > maxTargetSizeBytes
+    ? `Enter a target between ${formatDecimalBytes(minTargetSizeBytes)} and ${formatDecimalBytes(maxTargetSizeBytes)}.`
+    : null;
+}
 
-  return {
-    code: normalizedCode,
-    title: meta?.title ?? (code ? humanizeErrorCode(code) : "Processing Failed"),
-    message: rawMessage?.trim() || meta?.defaultMessage || "Unable to process document.",
-    hint: meta?.hint,
-    recoverable: meta?.recoverable ?? true,
-    placement: meta?.placement ?? "workspace-banner",
-  };
+export function publicProcessingWarnings(warnings: readonly string[]): string[] {
+  const categories = new Set<string>();
+  for (const warning of warnings) {
+    if (/signature/i.test(warning)) {
+      categories.add("Editing a signed PDF may invalidate its signature. Keep the original if you need the signed copy.");
+    } else if (/interactive forms/i.test(warning)) {
+      categories.add("Some form fields may behave differently in the new PDF. Check the form before sharing it.");
+    } else if (/unlocked|unencrypted|password protection/i.test(warning)) {
+      categories.add("Check whether the new PDF needs password protection before sharing it.");
+    } else {
+      categories.add("The file is available. Review the result before submitting or sharing it.");
+    }
+  }
+  return [...categories];
 }
 
 /**
@@ -219,7 +204,7 @@ export function validatePageRangeInput(
       continue;
     }
 
-    return `Invalid format "${part}". Use numbers or ranges like 1-3, 5.`;
+    return "Invalid format. Enter page numbers or ranges like 1-3, 5.";
   }
 
   return null;

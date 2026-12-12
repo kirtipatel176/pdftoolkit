@@ -1,4 +1,4 @@
-import { DOMAIN_CONFIG } from "@pdftoolkit/config";
+import { DOMAIN_CONFIG, GLOBAL_PROCESSING_LIMITS, formatDecimalBytes } from "@pdftoolkit/config";
 import { TOOL_REGISTRY, isToolEnabledForRelease } from "@pdftoolkit/tool-registry";
 import type { ToolFaqItem, ToolSeoRegistryEntry } from "@pdftoolkit/types";
 
@@ -21,56 +21,51 @@ export const LAST_MEANINGFUL_SEO_UPDATE = "2026-12-10";
 
 export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> = {
   "merge-pdf": {
-    h1: "Merge PDF Files Online for Free",
+    h1: "Merge PDF files",
     primaryKeyword: "merge PDF",
     secondaryKeywords: ["combine PDF", "PDF merger free", "join PDF files"],
-    longTailKeywords: [
-      "merge multiple PDFs into one",
-      "combine PDF without registration",
-      "merge PDF files in order online free",
-    ],
-    shortDescription:
-      "Combine multiple PDF documents into one ordered PDF file online for free. Reorder files before merging and download with no registration or watermark.",
+    longTailKeywords: ["merge multiple PDFs into one", "merge PDF files in order"],
+    shortDescription: "Combine multiple PDFs into one document. Free, fast and easy.",
     steps: [
-      "Open the isolated Merge PDF workspace.",
-      "Select or drop two or more PDF files from your device.",
-      "Reorder files using drag-and-drop or keyboard arrow controls, and customize your output filename.",
-      "Click Merge PDF and download your combined document.",
+      "Select two or more PDFs.",
+      "Put the files in the order you want.",
+      "Merge and download your combined PDF.",
     ],
     settingsInfo: [
-      "Drag-and-drop and keyboard-accessible file ordering before merging.",
-      "Custom output filename configuration.",
-      "Supports up to 10 PDF files per batch (up to 50 MB total and 300 combined pages on desktop).",
+      "Choose which pages to include from each file.",
+      "Change the order or name your merged PDF before saving.",
     ],
     useCases: [
-      "Combining multi-part contracts, proposals, or invoices into one shareable PDF.",
-      "Merging scanned certificates, IDs, and cover letters for job or university applications.",
-      "Consolidating monthly financial reports or lecture slides into a single reference file.",
+      "Combine a cover letter and certificates for an application.",
+      "Send related contracts or invoices as one attachment.",
     ],
-    outputQualityInfo:
-      "Pages are copied structurally using pdf-lib without re-rasterizing vector text or embedded fonts, preserving original document clarity and page dimensions.",
-    securityPrivacyInfo:
-      "Merging runs locally inside your browser in the ad-free workspace. Your PDFs are never uploaded to permanent storage or exposed to third-party scripts.",
-    benefits: [
-      "Multi-file selection with instant batch size, file count, and page-limit checks.",
-      "Accessible drag-and-drop and keyboard reordering.",
-      "No registration, no subscription, and no watermarks.",
-    ],
+    outputQualityInfo: "Merging preserves the original pages without converting them to images.",
+    securityPrivacyInfo: "Your browser combines the files on your device.",
+    benefits: ["Change the order before merging.", "Keep the original page clarity."],
     faqs: [
       {
-        question: "How many PDF files can I merge at once?",
-        answer:
-          "Desktop limits support up to 10 PDF files per batch (up to 50 MB total and 300 combined pages). Conservative limits apply automatically on mobile devices.",
+        question: "How do I merge multiple PDF files?",
+        answer: "Select two or more PDFs, arrange them, then select Merge PDF and download the combined file.",
       },
       {
-        question: "Can I reorder files before merging?",
-        answer:
-          "Yes. You can drag-and-drop file cards or use the keyboard-accessible up/down controls in the workspace before generating the merged PDF.",
+        question: "Is merging PDF files free?",
+        answer: "Yes. You can merge and download PDFs for free without an account or watermark.",
       },
       {
-        question: "Does merging PDFs reduce text or image quality?",
-        answer:
-          "No. Merge PDF combines existing PDF page streams without re-compressing or rasterizing your text and graphics.",
+        question: "How many files can I merge?",
+        answer: `Desktop limits allow up to ${GLOBAL_PROCESSING_LIMITS.maxFilesPerBatch} files, ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} and ${GLOBAL_PROCESSING_LIMITS.maxPdfPagesPerFile} pages per file, and ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxBatchSizeBytes)} total. The merged PDF can contain up to ${GLOBAL_PROCESSING_LIMITS.maxCombinedPdfPages} pages. The file picker shows the limits for your device.`,
+      },
+      {
+        question: "Can I change the order of PDF files?",
+        answer: "Yes. Drag files into order or use the move-up and move-down buttons beside each file.",
+      },
+      {
+        question: "Are my files uploaded to a server?",
+        answer: "Your files are processed on your device in your browser.",
+      },
+      {
+        question: "Does merging reduce PDF quality?",
+        answer: "Merging copies the selected pages without recompressing their images or turning their text into images.",
       },
     ],
   },
@@ -92,9 +87,9 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "Click Split PDF and download individual files or a bundled ZIP archive.",
     ],
     settingsInfo: [
-      "Custom page range syntax (e.g., 1-3, 5, 8-12).",
-      "Fixed-interval splitting (every N pages) or single-page extraction.",
-      "Automatic ZIP packaging when multiple output PDFs are generated.",
+      "Enter a range such as 1–3 or pick individual pages.",
+      "Split every few pages or save each page separately.",
+      "Download several PDFs together as a ZIP.",
     ],
     useCases: [
       "Separating multi-invoice PDFs into individual billing files.",
@@ -146,9 +141,9 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "Click Compress PDF and download your optimized PDF or ZIP archive.",
     ],
     settingsInfo: [
-      "Compression presets: Recommended, Maximum Quality, and Maximum Compression.",
-      "Custom Target Size mode supporting KB and MB goals (including 50 KB, 100 KB, 200 KB, 300 KB, 500 KB, 1 MB, 2 MB, and 5 MB presets).",
-      "Optional advanced controls for DPI/image quality adjustments where supported.",
+      "Choose a preset based on size or image quality.",
+      "Set a target size in KB or MB and see whether the result meets it.",
+      "Adjust image quality and resolution when you need more control.",
     ],
     useCases: [
       "Shrinking scanned certificates, resumes, and forms to meet 100 KB, 200 KB, or 500 KB portal limits.",
@@ -199,9 +194,9 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "Convert and download individual JPG images or a ZIP archive.",
     ],
     settingsInfo: [
-      "Selectable rendering resolution from 72 DPI up to 300 DPI.",
-      "Adjustable JPG quality slider (10% to 100%, default 85%).",
-      "All pages or custom page-range selection.",
+      "Choose an image resolution from 72 to 300 DPI.",
+      "Adjust JPG quality from 10% to 100%.",
+      "Export all pages or a range you choose.",
     ],
     useCases: [
       "Sharing individual PDF pages as images in presentations, social posts, or messaging apps.",
@@ -250,7 +245,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     settingsInfo: [
       "Page size options: A3, A4, A5, Letter, Legal, and Fit-to-image.",
       "Portrait, landscape, or auto orientation.",
-      "Configurable page margins and drag-and-drop image ordering.",
+      "Adjust margins and put images in order.",
     ],
     useCases: [
       "Turning smartphone photos of receipts, IDs, or handwritten notes into one PDF.",
@@ -303,7 +298,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     settingsInfo: [
       "Page size options: A3, A4, A5, Letter, Legal, and Fit-to-image.",
       "Portrait, landscape, or auto orientation.",
-      "Drag-and-drop image ordering before PDF generation.",
+      "Put images in order before saving the PDF.",
     ],
     useCases: [
       "Combining UI screenshots, diagrams, or design mockups into a single PDF.",
@@ -354,9 +349,9 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "Convert and download individual PNG files or a bundled ZIP archive.",
     ],
     settingsInfo: [
-      "Resolution selector from 72 DPI to 300 DPI.",
-      "Full-document or custom page-range conversion.",
-      "Individual PNG downloads or one-click ZIP archive.",
+      "Choose an image resolution from 72 to 300 DPI.",
+      "Save all pages or just the ones you need.",
+      "Download PNGs separately or together in a ZIP.",
     ],
     useCases: [
       "Exporting PDF charts, CAD drawings, or text-heavy pages without JPEG compression blur.",
@@ -407,8 +402,8 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "Click Rotate PDF and download your permanently oriented document.",
     ],
     settingsInfo: [
-      "Per-page and batch rotation controls (90° clockwise, 90° counter-clockwise, 180°).",
-      "Visual page thumbnail previews to verify orientation before saving.",
+      "Rotate all pages or a selection by 90°, 180°, or 270°.",
+      "Use thumbnails to select the pages you want to rotate.",
     ],
     useCases: [
       "Fixing scanned documents or forms that were saved upside down or sideways.",
@@ -459,8 +454,8 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "Click Remove Pages and download your updated PDF.",
     ],
     settingsInfo: [
-      "Visual thumbnail selection plus comma/range page input.",
-      "Prevents deleting all pages so your output PDF always remains valid.",
+      "Choose pages by thumbnail or enter a page range.",
+      "See which pages are selected before saving.",
     ],
     useCases: [
       "Deleting blank, cover, or appendix pages from exported reports.",
@@ -506,8 +501,8 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "Click Extract Pages and download your new standalone PDF.",
     ],
     settingsInfo: [
-      "Interactive page thumbnail selector and range input.",
-      "Outputs a clean standalone PDF containing only your selected pages.",
+      "Pick pages in the preview or enter a range.",
+      "Save as one PDF or a ZIP of individual pages.",
     ],
     useCases: [
       "Saving a single signed page or invoice from a multi-page PDF packet.",
@@ -553,8 +548,8 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "Click Save Organized PDF to download the updated document.",
     ],
     settingsInfo: [
-      "Visual page grid with drag-and-drop and keyboard reordering.",
-      "Per-page rotate and remove controls in the same workspace.",
+      "Move pages with drag and drop or the arrow controls.",
+      "Rotate, duplicate, or remove individual pages.",
     ],
     useCases: [
       "Fixing out-of-order scanned pages before submitting an application.",
@@ -600,9 +595,9 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "Click Add Page Numbers and download your numbered PDF.",
     ],
     settingsInfo: [
-      "6 header/footer placement positions.",
-      "Multiple numbering formats including 1, Page 1, and 1 of N.",
-      "Configurable starting page number, font size, and margin offset.",
+      "Place numbers at the top or bottom of each page.",
+      "Choose a format such as “1”, “Page 1”, or “Page 1 of 10”.",
+      "Set the starting number, font size, and distance from the edge.",
     ],
     useCases: [
       "Numbering legal briefs, academic theses, and business proposals before printing.",
@@ -648,8 +643,8 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "Decrypt locally in your browser and download the unlocked PDF.",
     ],
     settingsInfo: [
-      "Supports standard PDF RC4, AES-128, and AES-256 decryption when the authorized password is provided.",
-      "Rate-limited password attempts (up to 5 failed attempts before a 60-second cooldown).",
+      "Remove protection from a supported PDF with the current password.",
+      "After five incorrect passwords, wait one minute to try again.",
     ],
     useCases: [
       "Removing the open password from bank statements, tax forms, or payslips you own so you can print or archive them.",
@@ -699,9 +694,9 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "Encrypt locally with AES-256 and download your protected PDF.",
     ],
     settingsInfo: [
-      "AES-256 (PDF 2.0 / R6) encryption executed locally via QPDF WebAssembly.",
-      "Built-in cryptographically random password generator.",
-      "Optional permission controls for printing, copying, annotating, and modifying.",
+      "Protect the file with AES-256 encryption on your device.",
+      "Generate a password or use your own.",
+      "Set optional permissions for printing, copying, and editing.",
     ],
     useCases: [
       "Securing contracts, financial statements, medical records, and IDs before emailing.",

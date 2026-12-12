@@ -1,81 +1,121 @@
-import * as React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Sliders } from "lucide-react";
+import { Check } from "lucide-react";
+import { DECIMAL_KB, DECIMAL_MB } from "@pdftoolkit/config";
 import { getCompressionPresetsByType } from "@pdftoolkit/tool-registry";
+import {
+  CompressionTargetForm,
+  type TargetPreset,
+} from "./compression-target-form";
 
-function toTargetQuery(bytes: number): { target: number; unit: "kb" | "mb" } {
-  if (bytes >= 1_000_000) {
-    return { target: Math.round(bytes / 1_000_000), unit: "mb" };
-  }
-  return { target: Math.round(bytes / 1_000), unit: "kb" };
+const presets = getCompressionPresetsByType("pdf").map(
+  ({ label, targetSizeBytes }) => {
+    const unit = targetSizeBytes >= DECIMAL_MB ? "mb" : "kb";
+    return {
+      label,
+      unit,
+      target: targetSizeBytes / (unit === "mb" ? DECIMAL_MB : DECIMAL_KB),
+    } satisfies TargetPreset;
+  },
+);
+
+function CompressionIllustration() {
+  return (
+    <svg
+      viewBox="0 0 186 90"
+      className="mt-6 hidden h-[90px] w-[186px] lg:block"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M8 14a6 6 0 0 1 6-6h35l15 15v52a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V14Z"
+        fill="#F8F9FA"
+        stroke="#A1A1AA"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M49 8v10a5 5 0 0 0 5 5h10M20 31h32M20 39h32M20 47h22"
+        stroke="#A1A1AA"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M79 45h28m-6-6 6 6-6 6"
+        stroke="#CC2025"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M123 26a5 5 0 0 1 5-5h26l12 12v32a5 5 0 0 1-5 5h-33a5 5 0 0 1-5-5V26Z"
+        fill="#FFF1F1"
+        stroke="#CC2025"
+        strokeWidth="1.5"
+      />
+      <path d="M154 21v8a4 4 0 0 0 4 4h8" stroke="#CC2025" strokeWidth="1.5" />
+      <text x="19" y="66" fill="#52525B" fontSize="11" fontWeight="600">
+        PDF
+      </text>
+      <text x="133" y="56" fill="#CC2025" fontSize="11" fontWeight="600">
+        PDF
+      </text>
+    </svg>
+  );
 }
 
 export function CompressionPresetsSection() {
-  const presets = getCompressionPresetsByType("pdf");
-
   return (
     <section
       id="compression-presets"
-      className="scroll-mt-20 border-y border-[var(--color-border)] bg-[var(--color-surface)] py-12"
+      aria-labelledby="compression-selector-title"
+      className="scroll-mt-20 border-y border-[#E4E4E7] bg-white py-8 text-[#18181B] lg:py-11"
     >
       <div className="container-pdftoolkit">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
-              <Sliders className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>PDF Target-Size Presets</span>
-            </div>
-            <h2 className="mt-1 text-2xl font-semibold tracking-normal text-[var(--color-heading)] sm:text-[32px] sm:leading-[40px]">
-              Compress PDF to exact KB or MB targets
+            <h2
+              id="compression-selector-title"
+              className="max-w-sm text-2xl leading-tight font-bold tracking-tight text-[#18181B] lg:text-[32px]"
+            >
+              Compress PDF to your required size.
             </h2>
-            <p className="mt-1.5 max-w-2xl text-sm text-[var(--color-muted)]">
-              Launch Compress PDF preconfigured for common upload limits. Target
-              sizes are best-effort goals; if a target cannot be reached cleanly,
-              you receive the closest valid output.
+            <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-[#71717A] lg:text-base">
+              Make your PDF smaller for online applications, email attachments
+              and document uploads.
             </p>
+            <CompressionIllustration />
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-[#52525B] lg:mt-4">
+              {["Free to use", "No registration"].map((label) => (
+                <li key={label} className="flex items-center gap-1.5">
+                  <Check
+                    className="size-4 shrink-0 text-[#15803D]"
+                    aria-hidden="true"
+                  />
+                  {label}
+                </li>
+              ))}
+            </ul>
           </div>
-          <Link
-            href="/compress-pdf/"
-            className="shrink-0 text-sm font-semibold text-[var(--color-primary)] hover:underline"
-          >
-            Open Compress PDF →
-          </Link>
+          <CompressionTargetForm presets={presets} />
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-[var(--grid-gap)] sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {presets.map((preset) => {
-            const { target, unit } = toTargetQuery(preset.targetSizeBytes);
-            return (
-              <Link
-                key={preset.id}
-                href={`/compress-pdf/?target=${target}&unit=${unit}`}
-                className="group flex flex-col justify-between rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-background)] p-4 text-left transition-colors hover:border-[var(--color-primary)]/60 hover:bg-[var(--color-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center rounded-full bg-[#22C55E]/10 px-2.5 py-0.5 text-xs font-semibold text-[#15803D]">
-                      {preset.label}
-                    </span>
-                    <ArrowUpRight
-                      className="h-4 w-4 text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-primary)]"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <h3 className="mt-3 text-base font-semibold text-[var(--color-heading)] group-hover:text-[var(--color-primary)]">
-                    {preset.title}
-                  </h3>
-                  <p className="mt-1 text-xs leading-4 text-[var(--color-muted)]">
-                    {preset.description}
-                  </p>
-                </div>
-
-                <div className="mt-3 pt-2 text-xs font-semibold text-[var(--color-primary)]">
-                  Use {preset.label} preset →
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        <nav
+          aria-label="PDF compression preset pages"
+          className="mt-6 border-t border-[#E4E4E7] pt-3"
+        >
+          <ul className="flex flex-wrap gap-x-5">
+            {presets.map(({ label, target, unit }) => (
+              <li key={label}>
+                <Link
+                  href={`/compress-pdf/?target=${target}&unit=${unit}`}
+                  prefetch={false}
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-[#CC2025] underline decoration-[#EFA8AA] underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CC2025]"
+                >
+                  Compress to {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </section>
   );

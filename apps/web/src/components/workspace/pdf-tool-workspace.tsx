@@ -4,27 +4,23 @@ import * as React from "react";
 import {
   AlertTriangle,
   ArrowRight,
-  BookOpen,
-  Check,
   Download,
-  Layers,
   Lock,
   RotateCcw,
   RotateCw,
   Settings,
-  Shield,
-  ShieldCheck,
   SlidersHorizontal,
   Trash2,
-  Zap,
 } from "lucide-react";
 import {
+  DEVICE_PROCESSING_LIMITS,
   DOWNLOAD_AD_CONFIG,
+  PROTECT_PDF_PASSWORD_POLICY,
   formatDecimalBytes,
 } from "@pdftoolkit/config";
 import { triggerBrowserDownload } from "@pdftoolkit/download-manager";
 import { getToolById } from "@pdftoolkit/tool-registry";
-import type { ProcessingResult } from "@pdftoolkit/types";
+import type { ProcessingErrorInfo, ProcessingResult } from "@pdftoolkit/types";
 import type {
   ImagesToPdfSettings,
   OrganizePageOp,
@@ -41,6 +37,8 @@ import {
   useProcessingStore,
 } from "@/stores/processing-store";
 import { executePdfJobInWorker } from "@/lib/pdf-worker-client";
+import { getPdfToolInputLimits } from "@/components/tools/pdf-tool-limits";
+import { PDF_TOOL_COPY } from "@/components/tools/pdf-tool-copy";
 import { WorkspaceLayout } from "@/components/workspace/workspace-layout";
 import {
   FileDropzone,
@@ -49,12 +47,14 @@ import {
 } from "@/components/workspace/file-picker";
 import { ProcessingProgressCard } from "@/components/processing/processing-progress-card";
 import { ProcessingCancellationDialog } from "@/components/processing/processing-cancel-dialog";
+import { ProcessingNotice } from "@/components/processing/processing-notice";
 import { ProcessingErrorCard } from "@/components/processing/processing-error-card";
 import { DownloadAdControllerView } from "@/components/ads/download-ad-controller";
 import {
   TOOL_PROCESSING_HEADINGS,
   buildProcessingStages,
 } from "@/lib/processing/processing-state-machine";
+import { formatProcessingError, publicProcessingWarnings, validateCompressionTarget, validatePageRangeInput } from "@/lib/processing/error-messages";
 import { inferStageIdFromMessage } from "@/lib/processing/processing-events";
 import { PDFPasswordDialog } from "@/components/security/password-dialog";
 import {
@@ -87,6 +87,13 @@ import {
 } from "@/components/encryption/unlock-pdf-panel";
 import { OrganizePdfBoard } from "@/components/pdf/organize-pdf-board";
 import { Button } from "@/components/ui/button";
+
+function subscribeDeviceSize(onChange: () => void) {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
+}
+
+const getServerDeviceLimits = () => DEVICE_PROCESSING_LIMITS.desktop;
 
 export type PdfToolId =
   | "merge-pdf"
@@ -131,6 +138,8 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
     pendingPasswordFileId,
     isVerifyingPassword,
     error,
+    rejectedFiles,
+    dismissRejectedFile,
     passwordAttempts,
     passwordError,
     initializeTool,
@@ -143,7 +152,14 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
     cleanup,
   } = useProcessingStore();
 
+  const deviceLimits = React.useSyncExternalStore(
+    subscribeDeviceSize,
+    detectClientDeviceLimits,
+    getServerDeviceLimits
+  );
   const [isRunning, setIsRunning] = React.useState(false);
+  const [runError, setRunError] = React.useState<ProcessingErrorInfo | null>(null);
+  const [previewFailedId, setPreviewFailedId] = React.useState<string | null>(null);
   const [isCancelling, setIsCancelling] = React.useState(false);
   const [showCancelDialog, setShowCancelDialog] = React.useState(false);
   const [wasCancelled, setWasCancelled] = React.useState(false);
@@ -272,7 +288,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
     setUnlockState((prev) => ({ ...prev, password: "" }));
     setReprotectPassword("");
     setReprotectEnabled(false);
-  }, []);
+  }, [setProtectState, setUnlockState, setReprotectPassword, setReprotectEnabled]);
 
   React.useEffect(() => {
     initializeTool(toolId);
@@ -338,6 +354,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
         if (!active) return;
         setPrimaryPdfBytes(null);
         setPrimaryPageCount(0);
+        setPreviewFailedId(firstValidatedPdf.id);
       }
     })();
 
@@ -353,40 +370,115 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
 
   if (!tool) return null;
 
-  const deviceLimits = detectClientDeviceLimits();
-  const isMultiFile =
-    toolId === "merge-pdf" ||
-    toolId === "compress-pdf" ||
-    toolId === "rotate-pdf" ||
-    toolId === "jpg-to-pdf" ||
-    toolId === "png-to-pdf";
+  const inputLimits = getPdfToolInputLimits(tool, deviceLimits);
+  const isMultiFile = tool.limits.maxFiles > 1;
+  const actionLabel = PDF_TOOL_COPY[toolId]?.action ?? tool.name;
+  const canConfigure = files.length > 0;
+  const showFilePanels = !isRunning && !processingResult;
 
   const hasUnlockedInput = Object.keys(unlockedBytesByFileId).length > 0;
   const primaryEncInfo = files[0] ? encryptionInfoByFileId[files[0].id] : undefined;
   const isPrimaryEncrypted = Boolean(primaryEncInfo?.isEncrypted);
 
-  const canRun = (() => {
-    if (securityLifecycle !== "VALIDATED" || files.length === 0 || isRunning) {
-      return false;
+  const missingMergeFile = toolId === "merge-pdf" && files.length === 1;
+  const canRun = securityLifecycle === "VALIDATED" && files.length > 0 && !missingMergeFile && !isRunning;
+  const settingsIssues: Record<string, string | null> = {};
+  const pageCount = effectivePrimaryPageCount || files[0]?.pageCount || 0;
+  // The filename input and engine both normalize unsafe characters, so they
+  // should not reject a value the engine can safely sanitize.
+  const filenameError: string | undefined = undefined;
+
+  if (toolId === "merge-pdf") {
+    for (const file of files) {
+      settingsIssues[`merge-range-${file.id}`] = validatePageRangeInput(perFileRanges[file.id] ?? "", file.pageCount ?? 0, { allowEmpty: true });
     }
-    if (toolId === "merge-pdf" && files.length < 2) return false;
-    if (toolId === "protect-pdf") {
-      if (
-        protectState.userPassword.length < 12 ||
-        protectState.userPassword !== protectState.confirmPassword
-      ) {
-        return false;
+  }
+  if (toolId === "split-pdf") {
+    if (splitMode === "custom-ranges") settingsIssues["pdf-page-range-input"] = validatePageRangeInput(rangesText, pageCount);
+    if (splitMode === "every-n-pages" && (!Number.isInteger(everyN) || everyN < 1 || everyN > 200)) {
+      settingsIssues["split-every-n"] = "Enter a whole number from 1 to 200.";
+    }
+    if (splitMode === "selected-pages" && selectedPages.length === 0) {
+      settingsIssues["page-selection-message"] = "Select at least one page in the preview.";
+    }
+  }
+  if (toolId === "pdf-to-jpg" || toolId === "pdf-to-png") {
+    settingsIssues["pdf-page-range-input"] = validatePageRangeInput(renderRangesText, pageCount, { allowEmpty: true });
+  }
+  if ((toolId === "remove-pdf-pages" || toolId === "extract-pdf-pages") && selectedPages.length === 0) {
+    settingsIssues["page-selection-message"] = toolId === "remove-pdf-pages"
+      ? "Select the pages you want to remove." : "Select the pages you want to save.";
+  }
+  if (toolId === "remove-pdf-pages" && pageCount > 0 && selectedPages.length >= pageCount) {
+    settingsIssues["page-selection-message"] = "Keep at least one page. Deselect a page before continuing.";
+  }
+  if (toolId === "organize-pdf" && !organizeOps.length) {
+    settingsIssues["page-selection-message"] = previewFailedId === files[0]?.id
+      ? "The page list couldn’t load. Choose another copy of the PDF to organize it."
+      : "Keep at least one page. Restore a page before continuing.";
+  }
+  if (toolId === "compress-pdf") {
+    const globalError = compressState.mode === "custom-target-size"
+      ? validateCompressionTarget(compressState.targetValue, compressState.targetUnit) : null;
+    settingsIssues["target-size-input"] = globalError;
+    for (const file of files) {
+      const override = compressPerFile[file.id];
+      if (!override) continue;
+      const settings = { ...compressState, ...override };
+      if (settings.mode === "custom-target-size") {
+        const error = validateCompressionTarget(settings.targetValue, settings.targetUnit);
+        if (error) settingsIssues["per-file-compression-message"] = `${file.name}: ${error}`;
       }
-      if (isPrimaryEncrypted && !protectState.existingPassword) return false;
     }
-    if (toolId === "unlock-pdf") {
-      if (isPrimaryEncrypted && (!unlockState.password || !unlockState.confirmAuthorized)) {
-        return false;
+  }
+  if (toolId === "protect-pdf") {
+    const { minLength, maxLength, maxUtf8Bytes } = PROTECT_PDF_PASSWORD_POLICY;
+    if (isPrimaryEncrypted && !protectState.existingPassword) settingsIssues["protect-existing-password"] = "Enter the PDF’s current password.";
+    if (protectState.userPassword.length < minLength || protectState.userPassword.length > maxLength) {
+      settingsIssues["protect-new-password"] = `Use a password with ${minLength} to ${maxLength} characters.`;
+    } else if (new TextEncoder().encode(protectState.userPassword).length > maxUtf8Bytes) {
+      settingsIssues["protect-new-password"] = "Use fewer characters or choose a shorter password.";
+    } else if (protectState.userPassword !== protectState.confirmPassword) {
+      settingsIssues["protect-confirm-password"] = "Enter the same password in both fields.";
+    }
+  }
+  if (toolId === "unlock-pdf" && isPrimaryEncrypted) {
+    if (!unlockState.password) settingsIssues["unlock-pdf-password"] = "Enter the PDF’s current password.";
+    if (!unlockState.confirmAuthorized) settingsIssues["unlock-confirm-authorized"] = "Confirm that you have permission to unlock this PDF.";
+  }
+  if (reprotectEnabled && reprotectPassword.length < PROTECT_PDF_PASSWORD_POLICY.minLength) {
+    settingsIssues["reprotect-password"] = `Use at least ${PROTECT_PDF_PASSWORD_POLICY.minLength} characters to protect the new PDF.`;
+  }
+  if (toolId === "add-page-numbers") {
+    const numberFields = [
+      ["num-start", numStart, 1, Number.MAX_SAFE_INTEGER, "Enter a whole starting number of 1 or higher."],
+      ["num-font-size", numSize, 6, 72, "Choose a font size between 6 and 72 points."],
+      ["num-from-page", numFromPage, 1, pageCount || Infinity, "Start from a page in the PDF."],
+      ["num-to-page", numToPage ?? (pageCount || 1), 1, pageCount || Infinity, "End on a page in the PDF."],
+      ["num-margin-x", numMarginX, 0, 144, "Enter a side margin between 0 and 144 points."],
+      ["num-margin-y", numMarginY, 0, 144, "Enter a top or bottom margin between 0 and 144 points."],
+    ] as const;
+    for (const [id, value, min, max, message] of numberFields) {
+      if (!Number.isFinite(value) || value < min || value > max ||
+          (["num-start", "num-from-page", "num-to-page"].includes(id) && !Number.isInteger(value))) {
+        settingsIssues[id] = message;
       }
     }
-    if (reprotectEnabled && reprotectPassword.length < 12) return false;
-    return true;
-  })();
+    if (numToPage !== undefined && numFromPage > numToPage && !settingsIssues["num-to-page"]) {
+      settingsIssues["num-to-page"] = "Choose an end page on or after the starting page.";
+    }
+  }
+
+  const firstIssue = Object.entries(settingsIssues).find(([, issue]) => issue);
+  function issueAttributes(id: string) {
+    const invalid = Boolean(settingsIssues[id]);
+    return { "aria-invalid": invalid || undefined, "aria-describedby": invalid ? `${id}-error` : undefined };
+  }
+
+  function inlineIssue(id: string) {
+    const issue = settingsIssues[id];
+    return issue && <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-[#B91C1C] [overflow-wrap:anywhere]">{issue}</p>;
+  }
 
   const pushOrganizeChange = (nextOps: OrganizePageOp[]) => {
     setOrganizeHistory((prev) => [...prev.slice(-19), organizeOps]);
@@ -411,16 +503,37 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
   };
 
   const handleRun = async () => {
+    if (!canRun || activeJobIdRef.current) return;
+    if (firstIssue) {
+      const control = document.getElementById(firstIssue[0]);
+      const details = control?.closest("details");
+      if (details) details.open = true;
+      control?.focus({ preventScroll: true });
+      control?.scrollIntoView({ block: "center" });
+      return;
+    }
+    setRunError(null);
     if (processingResult?.objectUrl && typeof URL !== "undefined") {
       URL.revokeObjectURL(processingResult.objectUrl);
     }
-    const jobId = `job-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    // These values are created only after the user submits the form.
+    // eslint-disable-next-line react-hooks/purity
+    const startedAt = Date.now();
+    // eslint-disable-next-line react-hooks/purity
+    const randomSuffix = Math.random().toString(36).slice(2, 7);
+    const jobId = `job-${startedAt}-${randomSuffix}`;
     const controller = new AbortController();
     activeJobIdRef.current = jobId;
     abortControllerRef.current = controller;
 
     const timeoutHandle = setTimeout(() => {
       controller.abort();
+      if (activeJobIdRef.current === jobId) {
+        activeJobIdRef.current = null;
+        abortControllerRef.current = null;
+        setRunError(formatProcessingError("PROCESSING_TIMEOUT"));
+        setIsRunning(false);
+      }
     }, deviceLimits.maxProcessingDurationSeconds * 1000);
 
     setIsRunning(true);
@@ -429,7 +542,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
     setWasCancelled(false);
     setEngineResult(null);
     setProcessingResult(null);
-    setProgress({ pct: null, stage: "Initializing processing engine..." });
+    setProgress({ pct: null, stage: "Reading your files…" });
 
     try {
       const inputFiles = await Promise.all(
@@ -582,6 +695,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
       if (res.success) {
         const primaryTarget = res.zipBundle ?? res.outputs[0];
         const objectUrl = createResultObjectUrl(res);
+        // eslint-disable-next-line react-hooks/purity
         const now = Date.now();
         const reductionPercent =
           res.originalTotalBytes > 0
@@ -628,9 +742,15 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
           fileCount: res.outputs.length,
         });
       }
+    } catch {
+      if (activeJobIdRef.current === jobId && !controller.signal.aborted) {
+        setRunError(formatProcessingError("SERVICE_UNAVAILABLE"));
+      }
     } finally {
       clearTimeout(timeoutHandle);
       if (activeJobIdRef.current === jobId) {
+        activeJobIdRef.current = null;
+        abortControllerRef.current = null;
         setIsRunning(false);
         setIsCancelling(false);
       }
@@ -656,44 +776,48 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
   };
 
   const pendingPasswordFile = files.find((f) => f.id === pendingPasswordFileId);
+  const rejectedFileNotices = rejectedFiles.length > 0 && (
+    <section aria-label="Files that couldn’t be added" className="space-y-2">
+      {rejectedFiles.map(({ id, name, issue }) => (
+        <ProcessingNotice key={id} {...issue} details={[{ label: "Selected file", value: name }, ...(issue.details ?? [])]}>
+          <Button variant="secondary" className="min-h-11" aria-label={`Dismiss error for ${name}`} onClick={() => dismissRejectedFile(id)}>Dismiss</Button>
+        </ProcessingNotice>
+      ))}
+    </section>
+  );
 
-  const leftPanel = (
-    <>
-      <FileDropzone
+  const filePicker = (
+    <FileDropzone
         allowedFormats={tool.inputFormats}
-        maxFileSizeBytes={Math.min(
-          tool.limits.maxFileSizeBytes,
-          deviceLimits.maxPdfFileSizeBytes
-        )}
-        maxFiles={Math.min(tool.limits.maxFiles, deviceLimits.maxFilesPerBatch)}
+        maxFileSizeBytes={inputLimits.maxFileSizeBytes}
+        maxFiles={inputLimits.maxFiles}
+        limitsText={inputLimits.text}
         multiple={isMultiFile}
+        selectionHint={toolId === "merge-pdf" ? "Choose two or more PDF files." : undefined}
         hasFiles={files.length > 0}
         onFilesSelected={(fileList) => {
           setEngineResult(null);
           setProcessingResult(null);
-          addFiles(fileList, {
-            allowedFormats: tool.inputFormats,
-            maxFileSizeBytes: Math.min(
-              tool.limits.maxFileSizeBytes,
-              deviceLimits.maxPdfFileSizeBytes
-            ),
-            maxBatchSizeBytes: Math.min(
-              tool.limits.maxBatchSizeBytes,
-              deviceLimits.maxBatchSizeBytes
-            ),
-            maxFiles: Math.min(
-              tool.limits.maxFiles,
-              deviceLimits.maxFilesPerBatch
-            ),
-          });
+          setRunError(null);
+          addFiles(fileList, { ...inputLimits, allowedFormats: tool.inputFormats });
         }}
       />
+  );
+
+  const leftPanel = (
+    <>
+      {files.length === 0 && filePicker}
+      {rejectedFileNotices}
+      {missingMergeFile && <ProcessingNotice {...formatProcessingError("MINIMUM_FILES_REQUIRED")} severity="info" />}
+      {previewFailedId === files[0]?.id && previewFailedId && (
+        <ProcessingNotice title="The page preview couldn’t load" message="Try choosing a fresh copy if you need to select individual pages." severity="warning" />
+      )}
 
       {files.length > 0 && (
         <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-[var(--color-heading)]">
-              Selected Files ({files.length})
+              {toolId === "merge-pdf" ? "Arrange files" : "Selected files"} ({files.length})
             </h2>
             <div className="flex items-center gap-3 text-xs text-[var(--color-muted)]">
               <span>
@@ -713,7 +837,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                   clearSensitivePasswords();
                   clearFiles();
                 }}
-                className="inline-flex items-center gap-1 rounded-[var(--radius-button)] border border-[#F5C2C2] bg-[#FFF5F5] px-2.5 py-1 text-xs font-medium text-[var(--color-primary)] hover:bg-[var(--color-primary-light)] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-[var(--radius-button)] border border-[#F5C2C2] bg-[#FFF5F5] px-2.5 min-h-11 text-xs font-medium text-[var(--color-primary-hover)] hover:bg-[var(--color-primary-light)] cursor-pointer"
               >
                 <Trash2 className="h-3 w-3" aria-hidden="true" />
                 <span>Clear All</span>
@@ -721,7 +845,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
             </div>
           </div>
 
-          <div className="max-h-[42vh] lg:max-h-[calc(100vh-340px)] overflow-y-auto pr-1">
+          <div className="lg:max-h-[calc(100vh-280px)] lg:overflow-y-auto">
             {toolId === "merge-pdf" ||
             toolId === "jpg-to-pdf" ||
             toolId === "png-to-pdf" ? (
@@ -737,25 +861,20 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
         </div>
       )}
 
+      {files.length > 0 && isMultiFile && filePicker}
+
       {lifecycle === "VALIDATING" && (
         <FileValidationProgress state={securityLifecycle} />
       )}
-      {securityLifecycle !== "IDLE" && (
+      {securityLifecycle === "VALIDATED" && securityWarnings.length > 0 && (
         <SecurityInspectionPanel
           securityState={securityLifecycle}
           warnings={securityWarnings}
         />
       )}
       {lifecycle === "CLEANED_UP" && <CleanupStatus cleaned />}
-      {lifecycle === "FAILED" && error && (
-        <ProcessingErrorCard
-          error={error}
-          onSelectAnotherFile={() => {
-            setEngineResult(null);
-            clearFiles();
-          }}
-        />
-      )}
+      {error && <ProcessingErrorCard error={error} />}
+
 
       {firstValidatedPdf &&
         effectivePrimaryPdfBytes &&
@@ -824,15 +943,18 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
       isCancelling={isCancelling}
       onRequestCancel={() => setShowCancelDialog(true)}
     />
+  ) : runError ? (
+    <ProcessingErrorCard
+      error={runError}
+      onRetry={() => void handleRun()}
+      onSelectAnotherFile={() => {
+        setRunError(null);
+        clearFiles();
+      }}
+    />
   ) : wasCancelled ? (
     <ProcessingErrorCard
-      error={{
-        code: "PROCESSING_CANCELLED",
-        title: "Processing cancelled",
-        message:
-          "Your current processing operation was stopped. You can adjust settings or try again.",
-        recoverable: true,
-      }}
+      error={formatProcessingError("PROCESSING_CANCELLED")}
       onRetry={() => {
         setWasCancelled(false);
         void handleRun();
@@ -844,20 +966,14 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
     />
   ) : engineResult && !engineResult.success ? (
     <ProcessingErrorCard
-      error={{
-        code: engineResult.errorCode ?? "SERVICE_UNAVAILABLE",
-        title: engineResult.errorCode ?? "Processing Failed",
-        message: engineResult.errorMessage ?? "Unable to process document.",
-        recoverable: true,
-      }}
+      error={formatProcessingError(engineResult.errorCode)}
       onRetry={() => {
         setEngineResult(null);
         void handleRun();
       }}
       onChangeSettings={() => setEngineResult(null)}
       onSelectAnotherFile={() => {
-        setEngineResult(null);
-        clearFiles();
+        document.querySelector<HTMLInputElement>("main input[type=file]")?.click();
       }}
     />
   ) : processingResult && engineResult ? (
@@ -870,6 +986,8 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
           setEngineResult(null);
           setProcessingResult(null);
           clearSensitivePasswords();
+          setOutputFilename("");
+          setPerFileRanges({});
           clearFiles();
         }}
         onCleanup={() => {
@@ -878,7 +996,14 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
           clearSensitivePasswords();
           cleanup();
         }}
+        onChangeSettings={() => {
+          setEngineResult(null);
+          setProcessingResult(null);
+          setRunError(null);
+        }}
       />
+
+      {rejectedFileNotices}
 
       {/* Detailed per-file compression breakdown & warnings */}
       {engineResult.compressionReports &&
@@ -960,7 +1085,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
 
       {engineResult.warnings.length > 0 && (
         <div className="mx-auto w-full max-w-[720px] rounded-[var(--radius-button)] border border-[var(--color-warning)]/30 bg-[#FFFBEB] p-3 text-xs text-[var(--color-body)] space-y-1">
-          {engineResult.warnings.map((w) => (
+          {publicProcessingWarnings(engineResult.warnings).map((w) => (
             <p key={w} className="flex items-start gap-2">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--color-warning)]" />
               <span>{w}</span>
@@ -973,69 +1098,6 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
 
   const rightPanel = (
     <div className="space-y-4">
-      <div className="hidden lg:grid grid-cols-1 gap-3 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-        <div className="flex items-start gap-3">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-[var(--color-success)]">
-            <Zap className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold text-[var(--color-heading)]">
-              Fast &amp; Secure
-            </p>
-            <p className="text-[11px] text-[var(--color-muted)]">
-              Process files in seconds with local browser execution.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-start gap-3">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary)]">
-            <Shield className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold text-[var(--color-heading)]">
-              Privacy First
-            </p>
-            <p className="text-[11px] text-[var(--color-muted)]">
-              Files are processed directly in your browser.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-start gap-3">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary)]">
-            <Layers className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold text-[var(--color-heading)]">
-              Batch Ready
-            </p>
-            <p className="text-[11px] text-[var(--color-muted)]">
-              Up to {Math.min(tool.limits.maxFiles, deviceLimits.maxFilesPerBatch)}{" "}
-              {tool.limits.maxFiles === 1 ? "file" : "files"} per job, max{" "}
-              {formatDecimalBytes(
-                Math.min(
-                  tool.limits.maxFileSizeBytes,
-                  deviceLimits.maxPdfFileSizeBytes
-                )
-              )}{" "}
-              each.
-            </p>
-          </div>
-        </div>
-        <div className="flex items-start gap-3">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-[var(--color-success)]">
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold text-[var(--color-heading)]">
-              No File Storage
-            </p>
-            <p className="text-[11px] text-[var(--color-muted)]">
-              Your documents are never uploaded or stored on a server.
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Settings & Action Card */}
       <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5 space-y-4">
         <div className="flex items-center gap-2">
@@ -1044,7 +1106,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
             aria-hidden="true"
           />
           <h2 className="text-base font-bold text-[var(--color-heading)]">
-            {tool.name} Settings
+            {toolId === "merge-pdf" ? "Name and pages" : "Settings"}
           </h2>
         </div>
 
@@ -1097,6 +1159,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                   </label>
                   <input
                     id={`merge-range-${f.id}`}
+                    {...issueAttributes(`merge-range-${f.id}`)}
                     type="text"
                     autoComplete="off"
                     placeholder="All pages (e.g. 1-3, 5)"
@@ -1109,6 +1172,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                     }
                     className="h-8 w-full rounded border border-[var(--color-input-border)] bg-[var(--color-surface)] px-2 text-xs text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
                   />
+                  {inlineIssue(`merge-range-${f.id}`)}
                 </div>
               ))}
             </div>
@@ -1129,12 +1193,14 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
               <option value="selected-pages">Selected Pages</option>
             </select>
             {splitMode === "custom-ranges" && (
-              <PDFPageRangeInput value={rangesText} onChange={setRangesText} />
+              <PDFPageRangeInput id="pdf-page-range-input" value={rangesText} onChange={setRangesText} totalPages={pageCount} error={settingsIssues["pdf-page-range-input"]} />
             )}
             {splitMode === "every-n-pages" && (
               <input
                 type="number"
                 aria-label="Pages per split"
+                id="split-every-n"
+                {...issueAttributes("split-every-n")}
                 min={1}
                 max={200}
                 value={everyN}
@@ -1142,6 +1208,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                 className="h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] px-3 text-sm"
               />
             )}
+            {inlineIssue("split-every-n")}
           </div>
         )}
 
@@ -1189,18 +1256,23 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
           <div className="space-y-3 text-xs">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block font-semibold mb-1">Start #</label>
+                <label htmlFor="num-start" className="mb-1 block font-semibold">Starting number</label>
                 <input
+                  id="num-start"
+                  {...issueAttributes("num-start")}
                   type="number"
                   min={1}
                   value={numStart}
                   onChange={(e) => setNumStart(Number(e.target.value))}
                   className="h-9 w-full rounded border border-[var(--color-input-border)] px-2"
                 />
+                {inlineIssue("num-start")}
               </div>
               <div>
-                <label className="block font-semibold mb-1">Font Size</label>
+                <label htmlFor="num-font-size" className="mb-1 block font-semibold">Font size</label>
                 <input
+                  id="num-font-size"
+                  {...issueAttributes("num-font-size")}
                   type="number"
                   min={6}
                   max={72}
@@ -1208,12 +1280,15 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                   onChange={(e) => setNumSize(Number(e.target.value))}
                   className="h-9 w-full rounded border border-[var(--color-input-border)] px-2"
                 />
+                {inlineIssue("num-font-size")}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block font-semibold mb-1">From Page</label>
+                <label htmlFor="num-from-page" className="mb-1 block font-semibold">From page</label>
                 <input
+                  id="num-from-page"
+                  {...issueAttributes("num-from-page")}
                   type="number"
                   min={1}
                   max={Math.max(1, effectivePrimaryPageCount)}
@@ -1221,10 +1296,13 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                   onChange={(e) => setNumFromPage(Number(e.target.value))}
                   className="h-9 w-full rounded border border-[var(--color-input-border)] px-2"
                 />
+                {inlineIssue("num-from-page")}
               </div>
               <div>
-                <label className="block font-semibold mb-1">To Page</label>
+                <label htmlFor="num-to-page" className="mb-1 block font-semibold">To page</label>
                 <input
+                  id="num-to-page"
+                  {...issueAttributes("num-to-page")}
                   type="number"
                   min={1}
                   max={Math.max(1, effectivePrimaryPageCount)}
@@ -1232,6 +1310,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                   onChange={(e) => setNumToPage(Number(e.target.value))}
                   className="h-9 w-full rounded border border-[var(--color-input-border)] px-2"
                 />
+                {inlineIssue("num-to-page")}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -1290,8 +1369,10 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
             </select>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block font-semibold mb-1">Margin X (pt)</label>
+                <label htmlFor="num-margin-x" className="mb-1 block font-semibold">Side margin (pt)</label>
                 <input
+                  id="num-margin-x"
+                  {...issueAttributes("num-margin-x")}
                   type="number"
                   min={0}
                   max={144}
@@ -1299,10 +1380,13 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                   onChange={(e) => setNumMarginX(Number(e.target.value))}
                   className="h-9 w-full rounded border border-[var(--color-input-border)] px-2"
                 />
+                {inlineIssue("num-margin-x")}
               </div>
               <div>
-                <label className="block font-semibold mb-1">Margin Y (pt)</label>
+                <label htmlFor="num-margin-y" className="mb-1 block font-semibold">Top or bottom margin (pt)</label>
                 <input
+                  id="num-margin-y"
+                  {...issueAttributes("num-margin-y")}
                   type="number"
                   min={0}
                   max={144}
@@ -1310,6 +1394,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                   onChange={(e) => setNumMarginY(Number(e.target.value))}
                   className="h-9 w-full rounded border border-[var(--color-input-border)] px-2"
                 />
+                {inlineIssue("num-margin-y")}
               </div>
             </div>
           </div>
@@ -1407,10 +1492,11 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
             {toolId === "pdf-to-jpg" && (
               <>
                 <div>
-                  <label className="block font-semibold mb-1">
-                    JPG Quality ({jpgQuality}%)
+                  <label htmlFor="jpg-quality" className="mb-1 block font-semibold">
+                    JPG quality ({jpgQuality}%)
                   </label>
                   <input
+                    id="jpg-quality"
                     type="range"
                     min={10}
                     max={100}
@@ -1445,7 +1531,10 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
               </label>
             )}
             <PDFPageRangeInput
+              id="pdf-page-range-input"
               value={renderRangesText}
+              totalPages={pageCount}
+              error={settingsIssues["pdf-page-range-input"]}
               onChange={setRenderRangesText}
               placeholder="All pages (or e.g. 1-3)"
             />
@@ -1471,6 +1560,8 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
               </label>
               {reprotectEnabled && (
                 <input
+                  id="reprotect-password"
+                  {...issueAttributes("reprotect-password")}
                   type="password"
                   autoComplete="new-password"
                   value={reprotectPassword}
@@ -1482,8 +1573,13 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
             </div>
           )}
 
+        {inlineIssue("reprotect-password")}
+        {["page-selection-message", "per-file-compression-message"].map((id) => settingsIssues[id] && (
+          <p key={id} id={id} tabIndex={-1} role="alert" className="text-sm text-[#B91C1C] [overflow-wrap:anywhere]">{settingsIssues[id]}</p>
+        ))}
         <OutputFilenameInput
           value={outputFilename}
+          error={filenameError}
           onChange={setOutputFilename}
           placeholder={`${tool.slug}-output`}
         />
@@ -1491,11 +1587,11 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
         <div className="hidden lg:block">
           <Button
             variant="primary"
-            className="w-full min-h-[44px]"
+            className="min-h-11 w-full bg-[var(--color-action)]"
             disabled={!canRun}
             onClick={() => void handleRun()}
           >
-            <span>{isRunning ? "Processing..." : `${tool.name} Now`}</span>
+            <span>{actionLabel}</span>
             {!isRunning && (
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             )}
@@ -1519,108 +1615,24 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
 
         <Button
           variant="primary"
-          className="flex-1 max-w-xs min-h-[48px]"
+          className="min-h-12 max-w-xs flex-1 bg-[var(--color-action)]"
           disabled={!canRun}
           onClick={() => void handleRun()}
         >
-          {tool.name}
+          {actionLabel}
         </Button>
       </div>
     ) : undefined;
-
-  const bottomSection = (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-      <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-        <div className="flex items-center gap-2">
-          <BookOpen
-            className="h-4 w-4 text-[var(--color-primary)]"
-            aria-hidden="true"
-          />
-          <h2 className="text-sm font-bold text-[var(--color-heading)]">
-            How to {tool.name}
-          </h2>
-        </div>
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {[
-            {
-              step: 1,
-              title: "Select Files",
-              desc: `Drop or browse your ${tool.inputFormats
-                .map((f) => f.toUpperCase())
-                .join("/")} files.`,
-            },
-            {
-              step: 2,
-              title: "Configure Options",
-              desc: "Arrange order or adjust output settings.",
-            },
-            {
-              step: 3,
-              title: "Process & Download",
-              desc: `Click ${tool.name} Now and download instantly.`,
-            },
-          ].map((item) => (
-            <div
-              key={item.step}
-              className="flex sm:flex-col items-start gap-2.5 sm:text-center sm:items-center"
-            >
-              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-bold text-white">
-                {item.step}
-              </span>
-              <div>
-                <p className="text-xs font-semibold text-[var(--color-heading)]">
-                  {item.title}
-                </p>
-                <p className="mt-0.5 text-[11px] text-[var(--color-muted)]">
-                  {item.desc}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-        <div className="flex items-center gap-2">
-          <ShieldCheck
-            className="h-4 w-4 text-[var(--color-primary)]"
-            aria-hidden="true"
-          />
-          <h2 className="text-sm font-bold text-[var(--color-heading)]">
-            Key Benefits
-          </h2>
-        </div>
-        <ul className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2 text-xs text-[var(--color-body)]">
-          {[
-            "Runs 100% locally in your browser",
-            "Preserves original document layout",
-            "AES-256 & WebAssembly support",
-            "Free, no login, no server storage",
-          ].map((benefit) => (
-            <li key={benefit} className="flex items-center gap-2">
-              <Check
-                className="h-4 w-4 shrink-0 text-[var(--color-success)]"
-                aria-hidden="true"
-              />
-              <span>{benefit}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
 
   return (
     <SecurityErrorBoundary>
       <WorkspaceLayout
         toolName={tool.name}
         toolSlug={tool.slug}
-        toolDescription={tool.description}
-        categoryLabel={tool.category === "image" ? "Image Tool" : "PDF Tool"}
         statusArea={statusArea}
-        leftPanel={leftPanel}
-        rightPanel={rightPanel}
-        bottomSection={bottomSection}
+        focusStatus={processingResult?.jobId ?? (isRunning ? "processing" : undefined)}
+        leftPanel={showFilePanels ? leftPanel : null}
+        rightPanel={showFilePanels && canConfigure ? rightPanel : null}
         mobileActionBar={mobileActionBar}
       />
       <ProcessingCancellationDialog
@@ -1635,7 +1647,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
         errorMessage={passwordError}
         isVerifying={isVerifyingPassword}
         onSubmit={submitPasswordAttempt}
-        onCancel={cancelProcessing}
+        onCancel={() => { if (pendingPasswordFileId) removeFile(pendingPasswordFileId); }}
       />
     </SecurityErrorBoundary>
   );

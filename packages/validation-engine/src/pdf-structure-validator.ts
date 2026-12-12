@@ -15,6 +15,69 @@ function decodeAsciiWindow(
 }
 
 /**
+ * Returns PDF syntax with binary stream payloads removed. PDF markers inside an
+ * image or compressed stream are data, not document structure or active content.
+ * Stream offsets are safe to calculate in this Latin-1 view (one char per byte).
+ */
+export function stripPdfStreamData(bytes: Uint8Array): string {
+  const text = new TextDecoder("latin1").decode(bytes);
+  const parts: string[] = [];
+  let cursor = 0;
+  let searchFrom = 0;
+
+  while (searchFrom < text.length) {
+    const streamAt = text.indexOf("stream", searchFrom);
+    if (streamAt < 0) break;
+    const before = text[streamAt - 1] ?? "";
+    const after = text[streamAt + 6] ?? "";
+    if ((before && !/[\s>]/.test(before)) || (after !== "\n" && after !== "\r")) {
+      searchFrom = streamAt + 6;
+      continue;
+    }
+
+    const dataStart = after === "\r" && text[streamAt + 7] === "\n"
+      ? streamAt + 8
+      : streamAt + 7;
+    const dictStart = text.lastIndexOf("<<", streamAt);
+    const dictText = text.slice(Math.max(dictStart, streamAt - 4096), streamAt);
+    const lengthMatches = [...dictText.matchAll(/\/Length\s+(\d+)(?:\s+(\d+)\s+R)?/g)];
+    const lengthMatch = lengthMatches.at(-1);
+    let streamLength = lengthMatch?.[2]
+      ? undefined
+      : lengthMatch?.[1] ? Number(lengthMatch[1]) : undefined;
+
+    if (lengthMatch?.[2]) {
+      const objectNumber = lengthMatch[1];
+      const generation = lengthMatch[2];
+      const indirectLength = new RegExp(`\\b${objectNumber}\\s+${generation}\\s+obj\\s+(\\d+)\\s+endobj\\b`).exec(text);
+      if (indirectLength) streamLength = Number(indirectLength[1]);
+    }
+
+    let endstreamAt = streamLength !== undefined && Number.isSafeInteger(streamLength) && streamLength >= 0
+      ? dataStart + streamLength
+      : -1;
+    while (endstreamAt >= 0 && /[\r\n]/.test(text[endstreamAt] ?? "")) endstreamAt++;
+    if (endstreamAt < 0 || !text.startsWith("endstream", endstreamAt)) {
+      // Invalid or non-standard streams: fall back to the marker, leaving the
+      // real parser as the authority for whether the PDF can be accepted.
+      endstreamAt = text.indexOf("endstream", dataStart);
+    }
+    if (endstreamAt < 0) {
+      searchFrom = streamAt + 6;
+      continue;
+    }
+
+    parts.push(text.slice(cursor, dataStart));
+    parts.push(" ".repeat(endstreamAt - dataStart));
+    cursor = endstreamAt;
+    searchFrom = endstreamAt + 9;
+  }
+
+  parts.push(text.slice(cursor));
+  return parts.join("");
+}
+
+/**
  * Performs bounded structural inspection on PDF byte streams without
  * executing embedded scripts or decoding unbounded streams.
  */
@@ -44,7 +107,7 @@ export class PDFStructureValidator {
     }
 
     // Bounded text view for structural markers (capped to prevent huge allocations)
-    const fullText = new TextDecoder("latin1").decode(bytes);
+    const fullText = stripPdfStreamData(bytes);
     const tail = fullText.slice(Math.max(0, fullText.length - 4096));
 
     const hasEof = tail.includes("%%EOF");

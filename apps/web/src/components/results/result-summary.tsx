@@ -10,8 +10,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { formatDecimalBytes } from "@pdftoolkit/config";
-import type { ProcessingResult } from "@pdftoolkit/types";
+import type { ProcessingErrorInfo, ProcessingResult } from "@pdftoolkit/types";
 import { Button } from "@/components/ui/button";
+import { ProcessingNotice } from "@/components/processing/processing-notice";
 import { CompressionComparisonCard } from "./compression-comparison";
 import {
   ManualDownloadButton,
@@ -21,22 +22,24 @@ import {
 interface ProcessingSuccessCardProps {
   result: ProcessingResult;
   downloadDisabled: boolean;
-  sponsorNotice?: string;
   statusMessage?: string;
+  downloadIssue?: ProcessingErrorInfo;
   onPrimaryDownloadClick: () => void;
   onProcessAnother: () => void;
   onDeleteFile: () => void;
+  onChangeSettings?: () => void;
   relatedTools?: readonly { id: string; name: string; slug: string }[];
 }
 
 export function ProcessingSuccessCard({
   result,
   downloadDisabled,
-  sponsorNotice,
   statusMessage,
+  downloadIssue,
   onPrimaryDownloadClick,
   onProcessAnother,
   onDeleteFile,
+  onChangeSettings,
   relatedTools = [],
 }: ProcessingSuccessCardProps) {
   const isCompressionTool =
@@ -51,7 +54,7 @@ export function ProcessingSuccessCard({
   return (
     <section
       aria-label="Processing result"
-      className="mx-auto w-full max-w-[640px] rounded-[10px] border border-[#E4E4E7] bg-white text-[#18181B] p-4 sm:p-6 lg:p-8 shadow-xs space-y-5"
+      className="mx-auto w-full max-w-[640px] rounded-[10px] border border-[#E4E4E7] bg-white text-[#18181B] p-4 pb-24 sm:p-6 sm:pb-6 lg:p-8 shadow-xs space-y-5"
     >
       <div className="flex flex-col items-center gap-3 text-center">
         <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F0FDF4] text-[#16A34A]">
@@ -61,9 +64,6 @@ export function ProcessingSuccessCard({
           <h2 className="text-lg sm:text-xl font-bold text-[var(--color-heading)]">
             {result.isMockPreview ? "Preview ready" : `Your ${format} is ready!`}
           </h2>
-          <p className="text-sm text-[#71717A]">
-            Your file is ready to save.
-          </p>
         </div>
       </div>
 
@@ -91,28 +91,30 @@ export function ProcessingSuccessCard({
         </div>
       </div>
 
+      <div className="space-y-2 text-center">
+        <ManualDownloadButton
+          label={downloadIssue?.recoverable ? "Retry download" : primaryButtonLabel}
+          disabled={downloadDisabled}
+          describedBy={disclosureId}
+          onClick={onPrimaryDownloadClick}
+        />
+        <div className={downloadIssue ? "text-left" : "min-h-6"}>
+          {downloadIssue && <ProcessingNotice {...downloadIssue} />}
+          <p id={disclosureId} role="status" className="text-xs text-[#71717A]">
+            {statusMessage}
+          </p>
+        </div>
+      </div>
+
       {isCompressionTool && (
         <CompressionComparisonCard
           originalBytes={result.originalTotalBytes}
           generatedBytes={result.generatedTotalBytes}
           targetSizeBytes={result.targetSizeBytes}
           targetAchieved={result.targetAchieved}
+          onChangeSettings={onChangeSettings}
         />
       )}
-
-      <div className="space-y-2 text-center">
-        <ManualDownloadButton
-          label={primaryButtonLabel}
-          disabled={downloadDisabled}
-          describedBy={disclosureId}
-          onClick={onPrimaryDownloadClick}
-        />
-        <div className="min-h-6">
-          <p id={disclosureId} role="status" className="text-xs text-[#71717A]">
-            {statusMessage ?? sponsorNotice}
-          </p>
-        </div>
-      </div>
 
       <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[var(--color-border)]">
         <Button
@@ -121,7 +123,7 @@ export function ProcessingSuccessCard({
           onClick={onProcessAnother}
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          <span>Start Again</span>
+          <span>{result.toolId === "merge-pdf" ? "Merge another PDF" : "Start again"}</span>
         </Button>
 
         <Button

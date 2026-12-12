@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { PDFDocument, degrees } from "pdf-lib";
 import { unzipSync } from "fflate";
-import { DEVICE_PROCESSING_LIMITS } from "@pdftoolkit/config";
+import { DEVICE_PROCESSING_LIMITS, GLOBAL_PROCESSING_LIMITS } from "@pdftoolkit/config";
 import {
   PDFProcessingRouter,
   PDFRenderingEngine,
@@ -65,6 +65,37 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
     expect(res.outputs[0]?.filename).toBe("merged.pdf");
     const loaded = await PDFDocument.load(res.outputs[0]!.bytes);
     expect(loaded.getPageCount()).toBe(5);
+  });
+
+  it("distinguishes the input page limit from the merged output limit", async () => {
+    const { maxPdfPagesPerFile, maxCombinedPdfPages } = GLOBAL_PROCESSING_LIMITS;
+    const files = [
+      { id: "a", filename: "a.pdf", bytes: await makePdfBytes(maxPdfPagesPerFile) },
+      { id: "b", filename: "b.pdf", bytes: await makePdfBytes(maxCombinedPdfPages - maxPdfPagesPerFile + 1) },
+    ];
+    const context = {
+      jobId: "merge-boundary",
+      toolId: "merge-pdf",
+      files,
+      deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
+    } as const;
+
+    const overflow = await PDFProcessingRouter.execute(context, {});
+    expect(overflow.errorCode).toBe("PAGE_LIMIT_EXCEEDED");
+    expect(overflow.errorMessage).toContain(String(maxCombinedPdfPages));
+
+    const withinLimit = await PDFProcessingRouter.execute(context, {
+      perFileRanges: { b: `1-${maxCombinedPdfPages - maxPdfPagesPerFile}` },
+    });
+    expect(withinLimit.success).toBe(true);
+    expect(withinLimit.outputPageCount).toBe(maxCombinedPdfPages);
+
+    const constrained = await PDFProcessingRouter.execute({
+      ...context,
+      deviceLimits: DEVICE_PROCESSING_LIMITS.mobile,
+    }, {});
+    expect(constrained.errorCode).toBe("PAGE_LIMIT_EXCEEDED");
+    expect(constrained.errorMessage).toContain(String(DEVICE_PROCESSING_LIMITS.mobile.maxPdfPagesPerFile));
   });
 
   it("splits PDF by custom ranges and creates a valid ZIP bundle", async () => {

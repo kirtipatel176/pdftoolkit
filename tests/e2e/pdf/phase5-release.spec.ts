@@ -1,3 +1,4 @@
+import { makeTextHeavyPdf } from "../../fixtures/pdf-fixtures";
 import { test, expect } from "@playwright/test";
 
 const DISABLED_ROUTES = [
@@ -112,10 +113,15 @@ test.describe("Phase 5: PDF-Only Release Route Regression, Search & SEO", () => 
   }) => {
     await page.goto("/compress-pdf/?target=200&unit=kb");
     await expect(
-      page.getByRole("link", { name: /Select Files in Workspace/i })
+      page.getByRole("link", { name: "Select PDF files" })
     ).toHaveAttribute("href", "/workspace/compress-pdf/?target=200&unit=kb");
 
     await page.goto("/workspace/compress-pdf/?target=200&unit=kb");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "preset.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await makeTextHeavyPdf(1)),
+    });
     await expect(page.getByLabel(/Custom Target Size/i)).toBeChecked();
   });
 });

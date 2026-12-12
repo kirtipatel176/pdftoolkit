@@ -109,32 +109,39 @@ export class PDFDocumentLoader {
       );
     }
 
-    try {
-      const doc = await PDFDocument.load(workingBytes, {
-        ignoreEncryption: false,
-      });
-      const warnings = [...preWarnings, ...security.warnings];
-      if (security.pdfActiveContent?.hasForms) {
-        warnings.push(
-          "Interactive forms detected; form behavior may not be preserved across all operations."
-        );
-      }
-
-      return {
-        file,
-        doc,
-        pageCount: doc.getPageCount(),
-        warnings: [...new Set(warnings)],
-        wasEncrypted,
-        decryptedBytes: workingBytes,
-        encryptionInfo: encryption,
-      };
-    } catch {
+    const doc = await PDFDocument.load(workingBytes, { ignoreEncryption: false }).catch(() => {
       throw new PDFLoadError(
         "PDF_LOAD_FAILED",
         `Could not load "${file.filename}". The PDF may use unsupported compression or encryption.`
       );
+    });
+
+    // The byte-level inspection may be unable to count pages stored in PDF
+    // object streams. Verify the decoded page tree before processing.
+    const pageCount = doc.getPageCount();
+    if (pageCount > deviceLimits.maxPdfPagesPerFile) {
+      throw new PDFLoadError(
+        "PAGE_LIMIT_EXCEEDED",
+        `This PDF has ${pageCount} pages. Your device can process up to ${deviceLimits.maxPdfPagesPerFile} pages per file.`
+      );
     }
+
+    const warnings = [...preWarnings, ...security.warnings];
+    if (security.pdfActiveContent?.hasForms) {
+      warnings.push(
+        "Interactive forms detected; form behavior may not be preserved across all operations."
+      );
+    }
+
+    return {
+      file,
+      doc,
+      pageCount,
+      warnings: [...new Set(warnings)],
+      wasEncrypted,
+      decryptedBytes: workingBytes,
+      encryptionInfo: encryption,
+    };
   }
 
   static validateImageInput(

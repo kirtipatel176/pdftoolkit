@@ -8,7 +8,7 @@ import {
   getToolSeoEntry,
   getVerifiedToolSeoContent,
 } from "@pdftoolkit/seo";
-import { ToolPageLayout } from "@/components/tools/tool-page-layout";
+import { PdfToolLanding } from "@/components/tools/pdf-tool-landing";
 
 export function getPhase4ToolMetadata(toolId: string): Metadata {
   const tool = getToolById(toolId);
@@ -47,24 +47,11 @@ export function getPhase4ToolMetadata(toolId: string): Metadata {
   };
 }
 
-export function Phase4ToolLandingPage({
-  toolId,
-  steps,
-  benefits,
-  faqs,
-}: {
-  toolId: string;
-  steps?: readonly string[];
-  benefits?: readonly string[];
-  faqs?: readonly { question: string; answer: string }[];
-}) {
+export function Phase4ToolLandingPage({ toolId }: { toolId: string }) {
   const tool = getToolById(toolId);
   if (!tool) return null;
 
-  const seoContent = getVerifiedToolSeoContent(toolId);
-  const resolvedFaqs =
-    faqs && faqs.length > 0 ? faqs : seoContent?.faqs ?? [];
-
+  const resolvedFaqs = getVerifiedToolSeoContent(toolId)?.faqs ?? [];
   const jsonLd = [
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
@@ -81,12 +68,7 @@ export function Phase4ToolLandingPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ToolPageLayout
-        tool={tool}
-        steps={steps}
-        benefits={benefits}
-        faqs={resolvedFaqs}
-      />
+      <PdfToolLanding tool={tool} faqs={resolvedFaqs} />
     </>
   );
 }

@@ -527,8 +527,6 @@ export function ReferenceToolWorkspace({
       <WorkspaceLayout
         toolName={tool.name}
         toolSlug={tool.slug}
-        toolDescription={tool.description}
-        categoryLabel={tool.category === "image" ? "Image Tool" : "PDF Tool"}
         statusArea={statusArea}
         leftPanel={leftPanel}
         rightPanel={rightPanel}

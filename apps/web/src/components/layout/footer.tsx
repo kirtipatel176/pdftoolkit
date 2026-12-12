@@ -5,15 +5,13 @@ import { BrandLogo } from "@/components/brand/logo";
 
 export function Footer() {
   return (
-    <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-12">
+    <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-6 sm:py-8 lg:py-10">
       <div className="container-pdftoolkit">
-        <div className="grid gap-8 md:grid-cols-4">
-          <div className="md:col-span-2">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4 md:gap-8">
+          <div className="col-span-2">
             <BrandLogo />
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--color-body)]">
-              Every PDF tool. One simple place. Free, browser-first online PDF
-              utilities to merge, split, compress, convert, organize, and
-              protect documents with zero registration or permanent file storage.
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--color-body)]">
+              Free PDF tools that process files on your device.
             </p>
           </div>
 
@@ -21,7 +19,7 @@ export function Footer() {
             <h3 className="text-sm font-semibold text-[var(--color-heading)]">
               PDF Categories
             </h3>
-            <ul className="mt-3 space-y-2 text-sm text-[var(--color-body)]">
+            <ul className="mt-2 space-y-1 text-sm text-[var(--color-body)]">
               <li>
                 <Link href="/tools/" className="hover:text-[var(--color-primary)]">
                   All PDF Tools (14)
@@ -66,7 +64,7 @@ export function Footer() {
             <h3 className="text-sm font-semibold text-[var(--color-heading)]">
               Company &amp; Trust
             </h3>
-            <ul className="mt-3 space-y-2 text-sm text-[var(--color-body)]">
+            <ul className="mt-2 space-y-1 text-sm text-[var(--color-body)]">
               <li>
                 <Link href="/about/" className="hover:text-[var(--color-primary)]">
                   About Us
@@ -118,14 +116,13 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[var(--color-border)] pt-6 text-xs text-[var(--color-muted)] sm:flex-row sm:items-center">
+        <div className="mt-5 flex lg:mt-8 flex-col items-start justify-between gap-3 border-t border-[var(--color-border)] pt-6 text-xs text-[var(--color-muted)] sm:flex-row sm:items-center">
           <p>
             © {new Date().getFullYear()} {DOMAIN_CONFIG.brandName} (pdftoolkit.in).
             All rights reserved.
           </p>
           <p>
-            Browser-first PDF processing · No accounts · No permanent file
-            storage
+            No account required.
           </p>
         </div>
       </div>

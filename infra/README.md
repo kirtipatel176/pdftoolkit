@@ -48,10 +48,10 @@ Verify that an HTTPS request to `www.pdftoolkit.in/compress-pdf/?target=200&unit
 Set `NEXT_PUBLIC_ADS_ENABLED=true` in the hosting build environment to enable
 the public ad placements. Set `NEXT_PUBLIC_ADSTERRA_SMARTLINK_ENABLED=true`
 and `NEXT_PUBLIC_ADSTERRA_SMARTLINK_URL` to the approved HTTPS Adsterra link to
-offer a sponsor visit on the first download-button click for eligible results
-after advertising consent. The disclosed **Download directly** button saves the
-file immediately. A missing or invalid Smartlink leaves the primary download
-button in direct-download mode.
+show the labeled sponsor link alongside the public tool page's content ad
+after advertising consent. The link opens in a separate tab. The workspace's
+download button saves the processed file directly once the configured download
+consent requirements are met.
 
 Set `NEXT_PUBLIC_DIRECT_SPONSOR_NAME` and `NEXT_PUBLIC_DIRECT_SPONSOR_URL` to a
 direct sponsor's name and HTTPS landing page to show a sponsor placement before

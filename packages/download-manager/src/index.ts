@@ -23,24 +23,27 @@ export function triggerObjectUrlDownload(
   filename: string
 ): boolean {
   if (typeof document === "undefined" || !objectUrl) return false;
+  let anchor: HTMLAnchorElement | undefined;
   try {
     const ext = filename.includes(".") ? filename.split(".").pop() ?? "pdf" : "pdf";
     const safeName = sanitizeOutputFilename(filename, ext);
-    const anchor = document.createElement("a");
-    anchor.href = objectUrl;
-    anchor.download = safeName;
-    anchor.rel = "noopener noreferrer";
-    anchor.style.display = "none";
+    const link = document.createElement("a");
+    anchor = link;
+    link.href = objectUrl;
+    link.download = safeName;
+    link.rel = "noopener noreferrer";
+    link.style.display = "none";
     if (isIosNonSafariBrowser()) {
-      anchor.target = "_blank";
+      link.target = "_blank";
     }
-    document.body.appendChild(anchor);
-    anchor.click();
+    document.body.appendChild(link);
+    link.click();
     setTimeout(() => {
-      anchor.remove();
+      link.remove();
     }, 2000);
     return true;
   } catch {
+    anchor?.remove();
     return false;
   }
 }

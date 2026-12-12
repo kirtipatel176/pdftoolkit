@@ -83,6 +83,7 @@ export function PDFPreviewPagination({
 }
 
 export function PDFPageRangeInput({
+  id,
   value,
   onChange,
   placeholder = "e.g. 1-3, 5",
@@ -90,6 +91,7 @@ export function PDFPageRangeInput({
   error,
   helperText,
 }: {
+  id?: string;
   value: string;
   onChange: (val: string) => void;
   placeholder?: string;
@@ -97,18 +99,22 @@ export function PDFPageRangeInput({
   error?: string | null;
   helperText?: string;
 }) {
+  const generatedId = React.useId();
+  const inputId = id ?? `pdf-page-range-${generatedId}`;
+  const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
   const hasError = Boolean(error);
   const describedBy = hasError
-    ? "pdf-page-range-error"
+    ? errorId
     : helperText || (totalPages && totalPages > 0)
-    ? "pdf-page-range-hint"
+    ? hintId
     : undefined;
 
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
         <label
-          htmlFor="pdf-page-range-input"
+          htmlFor={inputId}
           className="block text-xs font-semibold text-[var(--color-heading)]"
         >
           Custom Page Range
@@ -120,7 +126,7 @@ export function PDFPageRangeInput({
         )}
       </div>
       <input
-        id="pdf-page-range-input"
+        id={inputId}
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -135,7 +141,7 @@ export function PDFPageRangeInput({
       />
       {hasError ? (
         <p
-          id="pdf-page-range-error"
+          id={errorId}
           role="alert"
           className="text-xs font-medium text-[var(--color-error)]"
         >
@@ -143,7 +149,7 @@ export function PDFPageRangeInput({
         </p>
       ) : (
         (helperText || (totalPages && totalPages > 0)) && (
-          <p id="pdf-page-range-hint" className="text-[11px] text-[var(--color-muted)]">
+          <p id={hintId} className="text-[11px] text-[var(--color-muted)]">
             {helperText ??
               (totalPages === 1
                 ? "This PDF has 1 page. Enter 1 or choose Extract Every Page."

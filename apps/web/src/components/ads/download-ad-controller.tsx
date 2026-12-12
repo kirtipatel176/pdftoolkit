@@ -2,15 +2,10 @@
 
 import * as React from "react";
 import type { ProcessingResult } from "@pdftoolkit/types";
-import {
-  ADSTERRA_SMARTLINK,
-  requiresAdvertisingConsentForDownload,
-} from "@pdftoolkit/config";
 import { triggerObjectUrlDownload } from "@pdftoolkit/download-manager";
 import { useDownloadStore } from "@/stores/download-store";
 import { ProcessingSuccessCard } from "@/components/results/result-summary";
-import { useAdvertisementContext } from "@/components/ads/advertisement-provider";
-import { canRenderSmartlink } from "@/lib/ads/adsterra-provider";
+import { formatProcessingError } from "@/lib/processing/error-messages";
 
 interface DownloadAdControllerViewProps {
   result: ProcessingResult;
@@ -18,6 +13,7 @@ interface DownloadAdControllerViewProps {
   onDownloaded: () => void;
   onProcessAnother: () => void;
   onCleanup: () => void;
+  onChangeSettings?: () => void;
   relatedTools?: readonly { id: string; name: string; slug: string }[];
 }
 
@@ -27,6 +23,7 @@ export function DownloadAdControllerView({
   onDownloaded,
   onProcessAnother,
   onCleanup,
+  onChangeSettings,
   relatedTools = [],
 }: DownloadAdControllerViewProps) {
   const transactionId = useDownloadStore((s) => s.transactionId);
@@ -36,32 +33,11 @@ export function DownloadAdControllerView({
   const executeManualDownload = useDownloadStore((s) => s.executeManualDownload);
   const resetDownload = useDownloadStore((s) => s.resetDownload);
   const detachOutput = useDownloadStore((s) => s.detachOutput);
-  const { consentGranted, region, openConsentPrompt } =
-    useAdvertisementContext();
-  const sponsorAttempt = React.useRef<string | null>(null);
-  const [sponsorAttemptJobId, setSponsorAttemptJobId] = React.useState<
-    string | null
-  >(null);
-  const [consentBlockedJobId, setConsentBlockedJobId] = React.useState<
-    string | null
-  >(null);
   const [expiredJobId, setExpiredJobId] = React.useState<string | null>(null);
 
   const registered = transactionId === result.jobId;
   const ready = registered && Boolean(result.objectUrl);
   const expired = expiredJobId === result.jobId;
-  const consentRequiredForDownload =
-    requiresAdvertisingConsentForDownload(region);
-  const offerSponsor =
-    ready &&
-    !expired &&
-    adEligible &&
-    !result.isMockPreview &&
-    consentGranted &&
-    canRenderSmartlink() &&
-    sponsorAttemptJobId !== result.jobId &&
-    !hasDownloadedOnce;
-
   React.useEffect(() => {
     markFileReady({
       transactionId: result.jobId,
@@ -107,62 +83,18 @@ export function DownloadAdControllerView({
     );
   }
 
-  function handlePrimaryClick() {
-    if (!ready || expired) return;
-    if (Date.now() >= result.expiresAt) {
-      setExpiredJobId(result.jobId);
-      return;
-    }
-
-    if (consentRequiredForDownload && !consentGranted) {
-      setConsentBlockedJobId(result.jobId);
-      openConsentPrompt();
-      return;
-    }
-
-    if (!offerSponsor || sponsorAttempt.current === result.jobId) {
-      downloadFile();
-      return;
-    }
-
-    // Record the attempt before opening a tab. A blocked popup still leaves
-    // the same button available for the file, and no focus tracking is needed.
-    sponsorAttempt.current = result.jobId;
-    setSponsorAttemptJobId(result.jobId);
-    try {
-      window.open(ADSTERRA_SMARTLINK.url, "_blank", "noopener,noreferrer");
-    } catch {
-      downloadFile();
-    }
-  }
-
-  let statusMessage = errorMessage ?? undefined;
-  if (expired) {
-    statusMessage =
-      "This file has expired. Start again to generate a new copy.";
-  } else if (registered && !result.objectUrl) {
-    statusMessage =
-      "This file is unavailable. Start again to generate a new copy.";
-  } else if (consentRequiredForDownload && !consentGranted && consentBlockedJobId === result.jobId) {
-    statusMessage =
-      "Please accept advertising cookies in the privacy prompt to download your file.";
-  } else if (!statusMessage && hasDownloadedOnce) {
-    statusMessage = "Download started. Check your downloads.";
-  } else if (!statusMessage && sponsorAttemptJobId === result.jobId) {
-    statusMessage = "Click the button again to save your file.";
-  }
-
-  const sponsorNotice = offerSponsor
-    ? "The first click opens a sponsor in a new tab. Click again to save your file."
-    : undefined;
+  const unavailable = registered && !result.objectUrl;
+  const issue = expired || unavailable
+    ? formatProcessingError("DOWNLOAD_EXPIRED")
+    : errorMessage ? formatProcessingError("DOWNLOAD_FAILED") : undefined;
 
   return (
     <ProcessingSuccessCard
       result={result}
       downloadDisabled={!ready || expired}
-      onPrimaryDownloadClick={handlePrimaryClick}
-      sponsorNotice={sponsorNotice}
-      statusMessage={statusMessage}
+      onPrimaryDownloadClick={downloadFile}
+      downloadIssue={issue}
+      statusMessage={hasDownloadedOnce && !issue ? "Download requested. Check your browser’s downloads." : undefined}
       onProcessAnother={() => {
         resetDownload(result.objectUrl);
         onProcessAnother();
@@ -170,6 +102,10 @@ export function DownloadAdControllerView({
       onDeleteFile={() => {
         resetDownload(result.objectUrl);
         onCleanup();
+      }}
+      onChangeSettings={() => {
+        resetDownload(result.objectUrl);
+        onChangeSettings?.();
       }}
       relatedTools={relatedTools}
     />

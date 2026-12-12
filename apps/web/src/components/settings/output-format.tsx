@@ -23,7 +23,7 @@ export function OutputFormatSelector({
         id="output-format-select"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 text-sm font-medium uppercase text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+        className="min-h-11 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 text-base font-medium uppercase text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
       >
         {options.map((fmt) => (
           <option key={fmt} value={fmt}>
@@ -54,7 +54,7 @@ export function DPISelector({
         id="dpi-select"
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+        className="min-h-11 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 text-base text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
       >
         <option value={72}>72 DPI (Screen / Web)</option>
         <option value={150}>150 DPI (Standard)</option>
@@ -128,7 +128,7 @@ export function OutputFilenameInput({
         htmlFor="output-filename-input"
         className="block text-xs font-semibold text-[var(--color-heading)]"
       >
-        Output Filename
+        Name your file (optional)
       </label>
       <input
         id="output-filename-input"
@@ -138,7 +138,7 @@ export function OutputFilenameInput({
         value={value}
         placeholder={placeholder ?? "output"}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+        className="min-h-11 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 text-base text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
       />
       {error && (
         <p role="alert" className="text-xs font-medium text-[var(--color-error)]">

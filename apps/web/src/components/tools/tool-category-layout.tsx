@@ -50,7 +50,7 @@ export function ToolCategoryLayout({ categorySlug }: ToolCategoryLayoutProps) {
 
   return (
     <>
-      <section className="border-b border-[var(--color-border)] bg-[var(--color-surface)] py-10">
+      <section className="border-b border-[var(--color-border)] bg-[var(--color-surface)] py-6 sm:py-10">
         <div className="container-pdftoolkit">
           <nav aria-label="Breadcrumb" className="text-xs text-[var(--color-muted)]">
             <ol className="flex items-center gap-1.5">
@@ -90,14 +90,14 @@ export function ToolCategoryLayout({ categorySlug }: ToolCategoryLayoutProps) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={`Filter ${category.title.toLowerCase()}...`}
-                className="h-11 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] pl-10 pr-10 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
+                className="h-11 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] pl-10 pr-10 text-base sm:text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Clear filter"
-                  className="absolute right-2.5 p-1 text-[var(--color-muted)] hover:text-[var(--color-heading)] cursor-pointer"
+                  className="absolute right-0 flex size-11 items-center justify-center text-[var(--color-muted)] hover:text-[var(--color-heading)] cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -148,7 +148,7 @@ export function ToolCategoryLayout({ categorySlug }: ToolCategoryLayoutProps) {
       </div>
 
       {/* Related Categories */}
-      <section className="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-10">
+      <section className="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-6 sm:py-10">
         <div className="container-pdftoolkit">
           <h2 className="text-xl font-bold text-[var(--color-heading)]">
             Related Categories

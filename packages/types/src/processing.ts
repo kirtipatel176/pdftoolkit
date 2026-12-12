@@ -150,7 +150,15 @@ export type ProcessingErrorCode =
   | "INVALID_FILE_SIGNATURE"
   | "MALFORMED_PDF"
   | "UNSUPPORTED_ACTIVE_CONTENT"
-  | "FILE_COUNT_EXCEEDED";
+  | "FILE_COUNT_EXCEEDED"
+  | "BATCH_LIMIT_EXCEEDED"
+  | "INVALID_IMAGE_DIMENSIONS"
+  | "MALFORMED_FILE"
+  | "FILE_READ_FAILED"
+  | "MINIMUM_FILES_REQUIRED"
+  | "INVALID_TARGET_SIZE"
+  | "INVALID_OUTPUT_FILENAME"
+  | "DOWNLOAD_EXPIRED";
 
 export interface WorkspaceFile {
   id: string;
@@ -174,6 +182,9 @@ export interface ProcessingErrorInfo {
   title: string;
   message: string;
   recoverable: boolean;
+  severity?: "error" | "warning" | "info" | "success";
+  hint?: string;
+  details?: readonly { label: string; value: string }[];
 }
 
 export interface ProcessingResult {

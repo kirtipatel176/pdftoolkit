@@ -2,6 +2,7 @@ import type {
   ActiveContentFinding,
   PDFActiveContentReport,
 } from "@pdftoolkit/types";
+import { stripPdfStreamData } from "@pdftoolkit/validation-engine";
 
 const INSPECTED_TOKENS: readonly {
   token: string;
@@ -87,7 +88,7 @@ const INSPECTED_TOKENS: readonly {
  */
 export class PDFActiveContentInspector {
   static inspect(bytes: Uint8Array): PDFActiveContentReport {
-    const text = new TextDecoder("latin1").decode(bytes);
+    const text = stripPdfStreamData(bytes);
     const findings: ActiveContentFinding[] = [];
     const rejectedReasons: string[] = [];
     const warnings: string[] = [];

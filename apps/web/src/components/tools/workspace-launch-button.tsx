@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight } from "lucide-react";
+import { Upload } from "lucide-react";
 
 const noopSubscribe = () => () => {};
 
@@ -22,9 +22,13 @@ export function parseCompressTargetQuery(
 
 interface WorkspaceLaunchButtonProps {
   slug: string;
+  label: string;
 }
 
-export function WorkspaceLaunchButton({ slug }: WorkspaceLaunchButtonProps) {
+export function WorkspaceLaunchButton({
+  slug,
+  label,
+}: WorkspaceLaunchButtonProps) {
   const search = React.useSyncExternalStore(
     noopSubscribe,
     () => window.location.search,
@@ -41,10 +45,10 @@ export function WorkspaceLaunchButton({ slug }: WorkspaceLaunchButtonProps) {
     // Load a new document so the workspace response's CSP takes effect.
     <a
       href={href}
-      className="inline-flex h-12 items-center justify-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-primary)] px-6 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
+      className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--color-action)] px-6 text-base font-semibold text-white hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-action)] sm:w-auto sm:min-w-[232px]"
     >
-      <span>Select Files in Workspace</span>
-      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      <Upload className="size-[18px] shrink-0" aria-hidden="true" />
+      <span>{label}</span>
     </a>
   );
 }

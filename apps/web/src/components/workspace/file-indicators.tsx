@@ -36,7 +36,7 @@ export function FilePreviewPlaceholder({
   return (
     <div
       aria-hidden="true"
-      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-button)] ${
+      className={`flex h-8 w-8 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-[var(--radius-button)] ${
         isPdf
           ? "bg-[var(--color-primary-light)] text-[var(--color-primary)]"
           : "bg-[#EFF6FF] text-[#2563EB]"
@@ -63,7 +63,7 @@ export function RemoveFileButton({
       type="button"
       onClick={onRemove}
       aria-label={`Remove ${fileName}`}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-button)] text-[var(--color-muted)] hover:bg-[#FEF3F2] hover:text-[var(--color-error)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer"
+      className="inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-button)] text-[var(--color-muted)] hover:bg-[#FEF3F2] hover:text-[var(--color-error)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer"
     >
       <Trash2 className="h-4 w-4" aria-hidden="true" />
     </button>

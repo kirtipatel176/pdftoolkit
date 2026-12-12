@@ -313,6 +313,20 @@ describe("Phase 3 Security Validation Pipeline", () => {
       }).valid
     ).toBe(true);
 
+    // PDF markers embedded in image/content streams are binary data, not PDF
+    // dictionaries. These sequences can occur naturally in encoded images.
+    const binaryPayload = "/Length 999999999 /JavaScript /JS /AA /URI";
+    const pdfWithMarkerLikeImageData = makeMinimalValidPdf(
+      `3 0 obj\n<< /Length ${binaryPayload.length} >>\nstream\n${binaryPayload}\nendstream\nendobj\n`
+    );
+    const markerOutputCheck = OutputValidationEngine.validate({
+        bytes: pdfWithMarkerLikeImageData,
+        expectedFormat: "pdf",
+        expectedFilename: "image-data.pdf",
+      });
+    expect(markerOutputCheck.valid).toBe(true);
+    expect(PDFActiveContentInspector.inspect(pdfWithMarkerLikeImageData).safeToProcess).toBe(true);
+
     // Binary stream containing >50 '[' bytes must NOT trigger false nesting limit
     const streamPayload = "[".repeat(80);
     const pdfWithBinaryStream = asciiBytes(

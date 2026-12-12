@@ -85,10 +85,10 @@ export function HeroSearch() {
   }, [searchQuery]);
 
   return (
-    <section className="bg-[var(--color-background)] pt-10 pb-6 sm:pt-12 sm:pb-8">
+    <section className="bg-[var(--color-background)] pt-7 pb-5 sm:pt-12 sm:pb-8">
       <div className="container-pdftoolkit">
         <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-[32px] leading-[40px] font-semibold tracking-normal text-[var(--color-heading)] sm:text-[42px] sm:leading-[52px]">
+          <h1 className="text-[30px] leading-[36px] font-semibold tracking-normal text-[var(--color-heading)] sm:text-[42px] sm:leading-[52px]">
             Free Online{" "}
             <span className="text-[var(--color-primary)]">
               PDF Tools &amp; Converters
@@ -123,14 +123,14 @@ export function HeroSearch() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search for a PDF tool (e.g. merge PDF, compress, PDF to JPG)"
-                className="h-10 w-full bg-transparent px-3 text-sm text-[var(--color-heading)] placeholder:text-[var(--color-muted)] focus:outline-none"
+                className="h-11 w-full min-w-0 bg-transparent px-2 text-base sm:h-10 sm:px-3 sm:text-sm text-[var(--color-heading)] placeholder:text-[var(--color-muted)] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
                   aria-label="Clear search"
-                  className="mr-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[var(--color-muted)] hover:bg-[var(--color-background)] hover:text-[var(--color-heading)] cursor-pointer"
+                  className="mr-1 inline-flex h-11 w-11 shrink-0 sm:h-8 sm:w-8 items-center justify-center rounded-[6px] text-[var(--color-muted)] hover:bg-[var(--color-background)] hover:text-[var(--color-heading)] cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -138,7 +138,7 @@ export function HeroSearch() {
               <button
                 type="submit"
                 aria-label="Search PDF tools"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary)] text-white transition-colors hover:bg-[var(--color-primary-hover)] cursor-pointer"
+                className="inline-flex h-11 w-11 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary)] text-white transition-colors hover:bg-[var(--color-primary-hover)] cursor-pointer"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
               </button>

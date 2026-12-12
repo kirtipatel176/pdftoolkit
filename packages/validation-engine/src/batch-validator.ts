@@ -1,4 +1,4 @@
-import { TOOL_SPECIFIC_LIMITS } from "@pdftoolkit/config";
+import { GLOBAL_PROCESSING_LIMITS, TOOL_SPECIFIC_LIMITS } from "@pdftoolkit/config";
 import type { DeviceProcessingLimits, SecurityErrorCode } from "@pdftoolkit/types";
 
 export interface BatchCheckResult {
@@ -53,7 +53,7 @@ export class BatchValidator {
       }
 
       const combinedPages = params.pdfPageCounts.reduce((s, p) => s + p, 0);
-      const maxCombined = toolLimit?.maxCombinedPages ?? 300;
+      const maxCombined = toolLimit?.maxCombinedPages ?? GLOBAL_PROCESSING_LIMITS.maxCombinedPdfPages;
       if (combinedPages > maxCombined) {
         return {
           valid: false,

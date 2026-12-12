@@ -40,11 +40,23 @@ export function AdvertisementConsentBanner() {
   return (
     <aside
       aria-label="Advertisement privacy consent"
-      className="fixed bottom-4 right-4 z-50 w-[min(400px,calc(100vw-2rem))] rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 shadow-md"
+      className="fixed bottom-2 left-2 right-2 z-50 sm:left-auto sm:bottom-4 sm:right-4 sm:w-[400px] rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3.5 sm:p-4 shadow-md"
     >
-      <p className="text-sm font-semibold text-[var(--color-heading)]">
-        Privacy &amp; Cookie Preferences
-      </p>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-sm font-semibold text-[var(--color-heading)]">
+          Privacy &amp; Cookie Preferences
+        </p>
+        {consentPromptOpen && (
+          <button
+            type="button"
+            aria-label="Close privacy prompt"
+            onClick={closeConsentPrompt}
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs text-[var(--color-muted)] hover:text-[var(--color-heading)] cursor-pointer"
+          >
+            ✕
+          </button>
+        )}
+      </div>
       <p className="mt-1 text-xs leading-5 text-[var(--color-muted)]">
         All PDF tools work without accepting optional cookies. Your PDF files,
         filenames, and passwords never leave your device.

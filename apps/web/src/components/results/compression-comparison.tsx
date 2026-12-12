@@ -3,12 +3,14 @@
 import * as React from "react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { formatDecimalBytes } from "@pdftoolkit/config";
+import { Button } from "@/components/ui/button";
 
 interface CompressionComparisonCardProps {
   originalBytes: number;
   generatedBytes: number;
   targetSizeBytes?: number;
   targetAchieved?: boolean;
+  onChangeSettings?: () => void;
 }
 
 export function CompressionComparisonCard({
@@ -16,6 +18,7 @@ export function CompressionComparisonCard({
   generatedBytes,
   targetSizeBytes,
   targetAchieved,
+  onChangeSettings,
 }: CompressionComparisonCardProps) {
   const bytesDiff = originalBytes - generatedBytes;
   const rawPercent =
@@ -104,6 +107,16 @@ export function CompressionComparisonCard({
               ? `Requested target size (${formatDecimalBytes(targetSizeBytes)}) achieved.`
               : `Requested target size (${formatDecimalBytes(targetSizeBytes)}) could not be reached without unacceptable quality loss. Closest optimized output is ready.`}
           </span>
+        </div>
+      )}
+      {targetAchieved === false && onChangeSettings && (
+        <div className="space-y-2">
+          <p className="text-sm text-[var(--color-body)]">
+            You can keep this file or adjust the target and compression settings, then try again.
+          </p>
+          <Button type="button" variant="secondary" className="min-h-11" onClick={onChangeSettings}>
+            Change compression settings
+          </Button>
         </div>
       )}
     </div>
