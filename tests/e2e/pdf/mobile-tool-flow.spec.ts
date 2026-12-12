@@ -89,14 +89,14 @@ test("mobile Merge PDF chooses files, reorders, removes, names, downloads and st
   await expect(
     page.getByRole("heading", { name: "Arrange files (3)" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Remove extra.pdf" }).tap();
+  await page.getByRole("button", { name: "Remove extra.pdf" }).click();
   await expect(
     page.getByRole("heading", { name: "Arrange files (2)" }),
   ).toBeVisible();
 
   await page.getByLabel("Name your file (optional)").fill("ordered");
   await page.getByLabel("Name your file (optional)").blur();
-  await page.getByRole("button", { name: "Merge PDF", exact: true }).tap();
+  await page.getByRole("button", { name: "Merge PDF", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Your PDF is ready!" }),
   ).toBeVisible();
