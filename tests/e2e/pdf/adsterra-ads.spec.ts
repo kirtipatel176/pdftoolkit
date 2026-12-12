@@ -136,40 +136,69 @@ test.describe("Configured advertising", () => {
     await expect(analytics).toHaveCount(0);
   });
 
-  test("keeps SmartLink on the public page and downloads directly in the workspace", async ({ page }) => {
-    await page.goto("/merge-pdf/");
-    await expect(page.getByRole("link", { name: /Visit sponsor/ })).toHaveCount(0);
-    await page.getByRole("button", { name: "Accept All" }).click();
-    const popup = page.waitForEvent("popup");
-    await page.getByRole("link", { name: /Visit sponsor/ }).click();
-    const sponsor = await popup;
-    await expect(sponsor.getByRole("heading", { name: "Test advertiser" })).toBeVisible();
-    await sponsor.close();
-    await page.getByRole("link", { name: "Select PDF files" }).click();
+  for (const mode of ["sponsor", "blocked"] as const) {
+    test(`keeps the PDF ready in ${mode} mode`, async ({ page }) => {
+      if (mode === "blocked") {
+        await page.addInitScript(() => { window.open = () => null; });
+      }
+      await page.goto("/");
+      await page.getByRole("button", { name: "Accept All" }).click();
+      await page.goto("/workspace/merge-pdf/");
+      await expect(page.locator("[data-ad-placement]")).toHaveCount(0);
 
-    await expect(page.locator("[data-ad-placement]")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /Visit sponsor/ })).toHaveCount(0);
+      const pdf = await makeTextHeavyPdf(1);
+      await page.locator('input[type="file"]').setInputFiles(
+        ["one.pdf", "two.pdf"].map((name) => ({
+          name,
+          mimeType: "application/pdf",
+          buffer: Buffer.from(pdf),
+        }))
+      );
+      await page.getByRole("button", { name: "Merge PDF", exact: true }).click();
+      const result = page.getByRole("region", { name: "Processing result" });
+      const primary = result.getByRole("button", { name: "Download PDF", exact: true });
+      await expect(result.getByRole("button", { name: "Download directly" })).toHaveCount(0);
+      const popups: string[] = [];
+      page.on("popup", (popup) => popups.push(popup.url()));
 
-    const pdf = await makeTextHeavyPdf(1);
-    await page.locator('input[type="file"]').setInputFiles(
-      ["one.pdf", "two.pdf"].map((name) => ({
-        name,
-        mimeType: "application/pdf",
-        buffer: Buffer.from(pdf),
-      }))
-    );
-    await page.getByRole("button", { name: "Merge PDF", exact: true }).click();
-    const result = page.getByRole("region", { name: "Processing result" });
-    const popups: unknown[] = [];
-    page.on("popup", (popup) => popups.push(popup));
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const download = page.waitForEvent("download");
-      await result.getByRole("button", { name: "Download PDF", exact: true }).click();
-      expect((await download).suggestedFilename()).toBe("merged-document.pdf");
-    }
-    expect(popups).toHaveLength(0);
-  });
-  test("retains the configured download consent prompt", async ({ page }) => {
+      if (mode === "sponsor") {
+        const sponsorTab = page.waitForEvent("popup");
+        await primary.click();
+        const sponsor = await sponsorTab;
+        await expect(sponsor.getByRole("heading", { name: "Test advertiser" })).toBeVisible();
+        await sponsor.close();
+        await expect(page).toHaveURL(/\/workspace\/merge-pdf\/$/);
+        await expect(result.getByText("Click the button again to save your file.")).toBeVisible();
+      } else if (mode === "blocked") {
+        await primary.click();
+      }
+
+      for (const button of [primary, primary]) {
+        const download = page.waitForEvent("download", { timeout: 10_000 });
+        await button.click();
+        expect((await download).suggestedFilename()).toBe("merged-document.pdf");
+      }
+      expect(popups).toHaveLength(mode === "sponsor" ? 1 : 0);
+
+      await result.getByRole("button", { name: "Merge another PDF" }).click();
+      await expect(result).toHaveCount(0);
+      if (mode === "sponsor") {
+        await page.locator('input[type="file"]').setInputFiles(
+          ["three.pdf", "four.pdf"].map((name) => ({
+            name,
+            mimeType: "application/pdf",
+            buffer: Buffer.from(pdf),
+          }))
+        );
+        await page.getByRole("button", { name: "Merge PDF", exact: true }).click();
+        await expect(
+          result.getByText("The first click opens a sponsor in a new tab. Click again to save your file.")
+        ).toBeVisible();
+      }
+    });
+  }
+
+  test("retains the configured download consent prompt before Smartlink and PDF download", async ({ page }) => {
     await page.goto("/workspace/merge-pdf/");
     const pdf = Buffer.from(await makeTextHeavyPdf(1));
     await page.locator('input[type="file"]').setInputFiles(
@@ -183,6 +212,13 @@ test.describe("Configured advertising", () => {
     const prompt = page.getByRole("complementary", { name: "Advertisement privacy consent" });
     await expect(prompt).toBeVisible();
     await prompt.getByRole("button", { name: "Accept All" }).click();
+
+    const sponsorTab = page.waitForEvent("popup");
+    await downloadButton.click();
+    const sponsor = await sponsorTab;
+    await expect(sponsor.getByRole("heading", { name: "Test advertiser" })).toBeVisible();
+    await sponsor.close();
+
     const download = page.waitForEvent("download");
     await downloadButton.click();
     expect((await download).suggestedFilename()).toBe("merged-document.pdf");
