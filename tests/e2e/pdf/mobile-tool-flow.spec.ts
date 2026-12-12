@@ -63,11 +63,18 @@ test("mobile Merge PDF chooses files, reorders, removes, names, downloads and st
       touchPoints: [],
     });
     await expect(rows.first()).toContainText("second.pdf");
-    await page.getByRole("button", { name: "Move second.pdf down" }).tap();
+    // A CDP touch drag can leave Chromium's emulated touch sequence active on
+    // Linux runners. Use the button's click action after the drag so the test
+    // verifies the reorder control without sending a second synthetic touch.
+    const moveSecondDown = page.getByRole("button", {
+      name: "Move second.pdf down",
+    });
+    await expect(moveSecondDown).toBeEnabled();
+    await moveSecondDown.click();
     await expect(rows.first()).toContainText("first.pdf");
   }
 
-  await page.getByRole("button", { name: "Move second.pdf up" }).tap();
+  await page.getByRole("button", { name: "Move second.pdf up" }).click();
   await expect(list.getByRole("listitem").first()).toContainText("second.pdf");
 
   const addMore = page.waitForEvent("filechooser");
