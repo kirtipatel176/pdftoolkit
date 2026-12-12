@@ -108,14 +108,14 @@ test("mobile Merge PDF chooses files, reorders, removes, names, downloads and st
       exact: true,
     });
     await expect(downloadButton).toBeInViewport();
-    await downloadButton.tap();
+    await downloadButton.click();
     const file = await downloaded;
     expect(file.suggestedFilename()).toBe("ordered.pdf");
     const pdf = await PDFDocument.load(await readFile((await file.path())!));
     expect(pdf.getPages().map((p) => p.getWidth())).toEqual([350, 250]);
   }
 
-  await page.getByRole("button", { name: "Merge another PDF" }).tap();
+  await page.getByRole("button", { name: "Merge another PDF" }).click();
   await expect(pick).toBeVisible();
 });
 
