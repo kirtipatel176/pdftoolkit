@@ -64,22 +64,13 @@ export function ImageToolsHomeSection() {
   return (
     <section id="image-tools" className="scroll-mt-20 py-10">
       <div className="container-pdftoolkit">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-normal text-[var(--color-heading)] sm:text-[32px] sm:leading-[40px]">
-              Image Tools
-            </h2>
-            <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-              Compress, resize, crop, and convert JPG, PNG, and WebP images right in your browser.
-            </p>
-          </div>
-          <Link
-            href="/image-tools"
-            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-[var(--color-primary)] hover:underline"
-          >
-            View all {imageTools.length} image tools
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+        <div className="max-w-2xl">
+          <h2 className="text-2xl font-semibold tracking-normal text-[var(--color-heading)] sm:text-[32px] sm:leading-[40px]">
+            Image Tools
+          </h2>
+          <p className="mt-1.5 text-sm text-[var(--color-muted)]">
+            Compress, resize, crop, and convert JPG, PNG, and WebP images right in your browser.
+          </p>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-[var(--grid-gap)] sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">

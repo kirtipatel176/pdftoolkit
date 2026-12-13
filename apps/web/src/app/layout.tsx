@@ -89,6 +89,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={inter.variable}>
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4477770967729392"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-[var(--color-background)] text-[var(--color-body)]">
         <GoogleTagManagerNoScript />
         <GoogleAnalytics />
