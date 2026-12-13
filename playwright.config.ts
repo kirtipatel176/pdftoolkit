@@ -7,6 +7,13 @@ const cachedExecutable = path.join(
   os.homedir(),
   "Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell"
 );
+const systemChromeExecutable =
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const resolvedChromiumExecutable = fs.existsSync(cachedExecutable)
+  ? cachedExecutable
+  : fs.existsSync(systemChromeExecutable)
+    ? systemChromeExecutable
+    : undefined;
 
 const browserName = process.env.E2E_BROWSER === "webkit" ? "webkit"
   : process.env.E2E_BROWSER === "firefox" ? "firefox" : "chromium";
@@ -35,7 +42,7 @@ export default defineConfig({
     } : {}),
     acceptDownloads: true,
     launchOptions: browserName === "chromium" ? {
-      ...(fs.existsSync(cachedExecutable) ? { executablePath: cachedExecutable } : {}),
+      ...(resolvedChromiumExecutable ? { executablePath: resolvedChromiumExecutable } : {}),
       args: ["--no-sandbox"],
     } : undefined,
   },

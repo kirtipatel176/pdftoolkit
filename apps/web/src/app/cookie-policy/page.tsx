@@ -1,20 +1,33 @@
 import type { Metadata } from "next";
-import { DOMAIN_CONFIG } from "@pdftoolkit/config";
-import { buildBreadcrumbJsonLd } from "@pdftoolkit/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildInfoPageMetadata,
+  buildWebPageJsonLd,
+} from "@pdftoolkit/seo";
 import { InfoPageLayout } from "@/components/layout/info-page-layout";
 
-export const metadata: Metadata = {
-  title: "Cookie Policy | PDFToolkit",
-  description:
-    "How PDFToolkit handles cookies, consent preferences, and privacy-isolated workspaces.",
-  alternates: { canonical: `${DOMAIN_CONFIG.canonicalOrigin}/cookie-policy/` },
-};
+const COOKIE_TITLE = "Cookie Policy | PDFToolkit";
+const COOKIE_DESCRIPTION =
+  "How PDFToolkit handles cookies, consent preferences, and privacy-isolated workspaces.";
+
+export const metadata: Metadata = buildInfoPageMetadata({
+  title: COOKIE_TITLE,
+  description: COOKIE_DESCRIPTION,
+  path: "/cookie-policy",
+});
 
 export default function CookiePolicyPage() {
-  const jsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", path: "/" },
-    { name: "Cookie Policy", path: "/cookie-policy" },
-  ]);
+  const jsonLd = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Cookie Policy", path: "/cookie-policy" },
+    ]),
+    buildWebPageJsonLd({
+      title: COOKIE_TITLE,
+      description: COOKIE_DESCRIPTION,
+      path: "/cookie-policy",
+    }),
+  ];
 
   return (
     <>

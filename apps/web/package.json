@@ -16,6 +16,7 @@
     "@pdftoolkit/cleanup-manager": "workspace:*",
     "@pdftoolkit/config": "workspace:*",
     "@pdftoolkit/download-manager": "workspace:*",
+    "@pdftoolkit/image-engine": "workspace:*",
     "@pdftoolkit/pdf-engine": "workspace:*",
     "@pdftoolkit/security-engine": "workspace:*",
     "@pdftoolkit/seo": "workspace:*",

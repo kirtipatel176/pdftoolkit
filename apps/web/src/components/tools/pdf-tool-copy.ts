@@ -122,6 +122,87 @@ export const PDF_TOOL_COPY: Partial<Record<string, PdfToolCopy>> = {
     action: "Unlock PDF",
     related: "merge-pdf",
   },
+  "compress-image": {
+    heading: "Compress Image",
+    description:
+      "Reduce JPG, PNG, and WebP image file sizes online with quality controls or KB/MB targets.",
+    configure: "Choose compression",
+    instruction: "Pick Recommended, Custom Quality, or a Target File Size preset.",
+    action: "Compress Image",
+    related: "resize-image",
+  },
+  "resize-image": {
+    heading: "Resize Image",
+    description:
+      "Change image dimensions by pixels, percentage, or fit presets while preserving aspect ratio.",
+    configure: "Set dimensions",
+    instruction: "Enter width/height, pick a preset, or resize by percentage.",
+    action: "Resize Image",
+    related: "compress-image",
+  },
+  "crop-image": {
+    heading: "Crop Image",
+    description:
+      "Crop JPG, PNG, and WebP photos interactively with aspect ratio presets and pixel precision.",
+    configure: "Adjust crop area",
+    instruction: "Drag or resize the crop frame, or pick an aspect ratio preset.",
+    action: "Crop Image",
+    related: "resize-image",
+  },
+  "jpg-to-png": {
+    heading: "JPG to PNG Converter",
+    description:
+      "Convert JPG and JPEG photos into lossless PNG files in your browser.",
+    configure: "Configure PNG export",
+    instruction: "Optionally adjust dimensions or strip metadata before converting.",
+    action: "Convert to PNG",
+    related: "png-to-jpg",
+  },
+  "png-to-jpg": {
+    heading: "PNG to JPG Converter",
+    description:
+      "Convert PNG graphics into JPG files with configurable quality and background fill.",
+    configure: "Set quality & background",
+    instruction: "Choose JPG quality and a background color for transparent areas.",
+    action: "Convert to JPG",
+    related: "jpg-to-png",
+  },
+  "webp-to-jpg": {
+    heading: "WebP to JPG Converter",
+    description:
+      "Convert WebP images into universally compatible JPG files online.",
+    configure: "Set JPG quality",
+    instruction: "Adjust output quality and background fill for transparent WebP pixels.",
+    action: "Convert to JPG",
+    related: "webp-to-png",
+  },
+  "webp-to-png": {
+    heading: "WebP to PNG Converter",
+    description:
+      "Convert WebP images into lossless PNG files while preserving transparency.",
+    configure: "Configure PNG output",
+    instruction: "Optionally resize dimensions or strip metadata before exporting.",
+    action: "Convert to PNG",
+    related: "webp-to-jpg",
+  },
+  "jpg-to-webp": {
+    heading: "JPG to WebP Converter",
+    description:
+      "Convert JPG photos into compact, web-optimized WebP images.",
+    configure: "Set WebP quality",
+    instruction: "Choose WebP quality and optional dimensions for smaller web assets.",
+    action: "Convert to WebP",
+    related: "compress-image",
+  },
+  "png-to-webp": {
+    heading: "PNG to WebP Converter",
+    description:
+      "Convert PNG graphics into WebP format while preserving alpha transparency.",
+    configure: "Set WebP quality",
+    instruction: "Choose WebP quality while keeping transparent backgrounds intact.",
+    action: "Convert to WebP",
+    related: "webp-to-png",
+  },
 };
 
 export function getFileSelectionLabel(

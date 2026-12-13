@@ -158,7 +158,13 @@ export type ProcessingErrorCode =
   | "MINIMUM_FILES_REQUIRED"
   | "INVALID_TARGET_SIZE"
   | "INVALID_OUTPUT_FILENAME"
-  | "DOWNLOAD_EXPIRED";
+  | "DOWNLOAD_EXPIRED"
+  | "IMAGE_LOAD_FAILED"
+  | "IMAGE_COMPRESSION_FAILED"
+  | "IMAGE_RESIZE_FAILED"
+  | "IMAGE_CROP_FAILED"
+  | "IMAGE_CONVERSION_FAILED"
+  | "INVALID_CROP_AREA";
 
 export interface WorkspaceFile {
   id: string;
@@ -208,6 +214,9 @@ export interface ProcessingResult {
   fileCount?: number;
   completedFileCount?: number;
   failedFileCount?: number;
+  inputDimensions?: { width: number; height: number };
+  outputDimensions?: { width: number; height: number };
+  appliedQuality?: number;
 }
 
 export interface ProcessingEngineContract<TSettings = Record<string, unknown>> {

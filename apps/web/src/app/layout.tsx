@@ -70,9 +70,16 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-  verification: process.env.NEXT_PUBLIC_GSC_VERIFICATION
-    ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }
-    : undefined,
+  verification: {
+    ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
+      ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }
+      : {}),
+    other: {
+      "msvalidate.01":
+        process.env.NEXT_PUBLIC_BING_VERIFICATION ||
+        "4B2C023DCFC92A660C61218203F6DC38",
+    },
+  },
 };
 
 export default function RootLayout({

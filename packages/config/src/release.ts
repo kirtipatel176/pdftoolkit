@@ -9,7 +9,7 @@ declare const process: {
   };
 };
 
-export type ReleaseScope = "pdf-only" | "full";
+export type ReleaseScope = "pdf-only" | "pdf-and-image" | "full";
 
 function parseBooleanFlag(
   envValue: string | undefined,
@@ -23,14 +23,19 @@ function parseBooleanFlag(
 }
 
 const rawScope = process.env.NEXT_PUBLIC_RELEASE_SCOPE?.trim().toLowerCase();
-const releaseScope: ReleaseScope = rawScope === "full" ? "full" : "pdf-only";
+const releaseScope: ReleaseScope =
+  rawScope === "pdf-only"
+    ? "pdf-only"
+    : rawScope === "full"
+      ? "full"
+      : "pdf-and-image";
 
 export const RELEASE_CONFIG = {
   RELEASE_SCOPE: releaseScope,
   ENABLE_PDF_TOOLS: true,
   ENABLE_IMAGE_TOOLS:
-    releaseScope === "full" &&
-    parseBooleanFlag(process.env.NEXT_PUBLIC_ENABLE_IMAGE_TOOLS, false),
+    releaseScope !== "pdf-only" &&
+    parseBooleanFlag(process.env.NEXT_PUBLIC_ENABLE_IMAGE_TOOLS, true),
   ENABLE_APPLICATION_TOOLS:
     releaseScope === "full" &&
     parseBooleanFlag(process.env.NEXT_PUBLIC_ENABLE_APPLICATION_TOOLS, false),

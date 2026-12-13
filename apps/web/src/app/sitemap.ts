@@ -2,8 +2,10 @@ import type { MetadataRoute } from "next";
 import { DOMAIN_CONFIG } from "@pdftoolkit/config";
 import { getEnabledCategories } from "@pdftoolkit/tool-registry";
 import {
+  COMPRESSION_TARGET_PAGES,
   LAST_MEANINGFUL_SEO_UPDATE,
   getIndexableToolSeoEntries,
+  getPublishedGuides,
 } from "@pdftoolkit/seo";
 
 export const dynamic = "force-static";
@@ -21,7 +23,11 @@ const STATIC_INFO_ROUTES = [
 export default function sitemap(): MetadataRoute.Sitemap {
   const defaultLastModified = new Date(LAST_MEANINGFUL_SEO_UPDATE);
   const indexableTools = getIndexableToolSeoEntries();
-  const enabledCategories = getEnabledCategories();
+  const indexableToolIds = new Set(indexableTools.map((t) => t.toolId));
+  const enabledCategories = getEnabledCategories().filter(
+    (cat) => cat.slug !== "image-tools" || indexableToolIds.has("compress-image")
+  );
+  const publishedGuides = getPublishedGuides();
 
   return [
     {
@@ -41,6 +47,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(tool.lastModified),
       changeFrequency: "weekly" as const,
       priority: 0.9,
+    })),
+    ...COMPRESSION_TARGET_PAGES.map((preset) => ({
+      url: `${DOMAIN_CONFIG.canonicalOrigin}/${preset.slug}/`,
+      lastModified: defaultLastModified,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+    {
+      url: `${DOMAIN_CONFIG.canonicalOrigin}/guides/`,
+      lastModified: defaultLastModified,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    ...publishedGuides.map((guide) => ({
+      url: `${DOMAIN_CONFIG.canonicalOrigin}/guides/${guide.slug}/`,
+      lastModified: new Date(guide.modifiedDate),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
     ...STATIC_INFO_ROUTES.map((route) => ({
       url: `${DOMAIN_CONFIG.canonicalOrigin}${route}/`,

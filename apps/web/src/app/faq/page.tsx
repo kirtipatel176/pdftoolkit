@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
-import { DOMAIN_CONFIG } from "@pdftoolkit/config";
-import { buildBreadcrumbJsonLd, buildFaqJsonLd } from "@pdftoolkit/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildInfoPageMetadata,
+  buildWebPageJsonLd,
+} from "@pdftoolkit/seo";
 import { InfoPageLayout } from "@/components/layout/info-page-layout";
 import { FAQ_ITEMS } from "@/components/home/faq-section";
 
-export const metadata: Metadata = {
-  title: "Frequently Asked Questions | PDFToolkit",
-  description:
-    "Answers to common questions about PDFToolkit browser-first PDF tools, file limits, privacy, and encryption.",
-  alternates: { canonical: `${DOMAIN_CONFIG.canonicalOrigin}/faq/` },
-};
+const FAQ_TITLE = "Frequently Asked Questions | PDFToolkit";
+const FAQ_DESCRIPTION =
+  "Answers to common questions about PDFToolkit browser-first PDF tools, file limits, privacy, and encryption.";
+
+export const metadata: Metadata = buildInfoPageMetadata({
+  title: FAQ_TITLE,
+  description: FAQ_DESCRIPTION,
+  path: "/faq",
+});
 
 export default function FaqPage() {
   const jsonLd = [
@@ -17,6 +24,11 @@ export default function FaqPage() {
       { name: "Home", path: "/" },
       { name: "FAQ", path: "/faq" },
     ]),
+    buildWebPageJsonLd({
+      title: FAQ_TITLE,
+      description: FAQ_DESCRIPTION,
+      path: "/faq",
+    }),
     buildFaqJsonLd(FAQ_ITEMS),
   ];
 

@@ -131,7 +131,9 @@ test.describe("E2E: All 14 PDF Tools, Encryption, Compression & Responsive UI", 
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
     await page.getByRole("link", { name: "Browse PDF tools" }).click();
     await expect(page).toHaveURL(/\/tools\/$/);
-    await expect(page.getByRole("heading", { name: "All Online PDF Tools" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "All Free Online PDF & Image Tools" })
+    ).toBeVisible();
   });
 
   test("responsive viewports 320..1920 have zero horizontal overflow", async ({

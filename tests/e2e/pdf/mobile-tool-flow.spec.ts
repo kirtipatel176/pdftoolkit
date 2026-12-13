@@ -26,7 +26,7 @@ test("mobile Merge PDF chooses files, reorders, removes, names, downloads and st
 }) => {
   await page.goto("/merge-pdf/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Merge PDF files" }),
+    page.getByRole("heading", { level: 1, name: "Merge PDF Files Online Free" }),
   ).toBeVisible();
   const launch = page.getByRole("link", { name: "Select PDF files" });
   await expect(launch).toBeInViewport();
@@ -124,10 +124,10 @@ test("mobile menu and search can reach a tool without scrolling the background",
 }) => {
   await page.goto("/merge-pdf/");
   await page.getByRole("button", { name: "Open menu" }).tap();
-  const menu = page.getByRole("dialog", { name: "PDF tools" });
+  const menu = page.getByRole("dialog", { name: "PDF & Image tools" });
   await expect(menu).toBeVisible();
   await expect(
-    menu.getByRole("heading", { name: "Popular tools" }),
+    menu.getByRole("heading", { name: "Popular Tools" }),
   ).toBeVisible();
   expect(
     await page
@@ -137,8 +137,8 @@ test("mobile menu and search can reach a tool without scrolling the background",
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
 
-  await page.getByRole("button", { name: "Search PDF tools" }).tap();
-  const search = page.getByRole("dialog", { name: "Search PDF tools" });
+  await page.getByRole("button", { name: "Search PDF and image tools" }).tap();
+  const search = page.getByRole("dialog", { name: "Search all tools" });
   await expect(search.getByRole("searchbox")).toBeFocused();
   await search.getByRole("searchbox").fill("rotate");
   await search.getByRole("link", { name: "Rotate PDF" }).tap();

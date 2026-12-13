@@ -1,21 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DOMAIN_CONFIG } from "@pdftoolkit/config";
-import { buildBreadcrumbJsonLd } from "@pdftoolkit/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildInfoPageMetadata,
+  buildWebPageJsonLd,
+} from "@pdftoolkit/seo";
 import { InfoPageLayout } from "@/components/layout/info-page-layout";
 
-export const metadata: Metadata = {
-  title: "About PDFToolkit – Free Browser-First PDF Tools",
-  description:
-    "Learn about PDFToolkit, our browser-first PDF processing architecture, and why we offer free PDF tools with no registration.",
-  alternates: { canonical: `${DOMAIN_CONFIG.canonicalOrigin}/about/` },
-};
+const ABOUT_TITLE = "About PDFToolkit – Free Browser-First PDF Tools";
+const ABOUT_DESCRIPTION =
+  "Learn about PDFToolkit, our browser-first PDF processing architecture, and why we offer free PDF tools with no registration.";
+
+export const metadata: Metadata = buildInfoPageMetadata({
+  title: ABOUT_TITLE,
+  description: ABOUT_DESCRIPTION,
+  path: "/about",
+});
 
 export default function AboutPage() {
-  const jsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", path: "/" },
-    { name: "About Us", path: "/about" },
-  ]);
+  const jsonLd = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "About Us", path: "/about" },
+    ]),
+    buildWebPageJsonLd({
+      title: ABOUT_TITLE,
+      description: ABOUT_DESCRIPTION,
+      path: "/about",
+    }),
+  ];
 
   return (
     <>

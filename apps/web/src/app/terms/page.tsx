@@ -1,20 +1,33 @@
 import type { Metadata } from "next";
-import { DOMAIN_CONFIG } from "@pdftoolkit/config";
-import { buildBreadcrumbJsonLd } from "@pdftoolkit/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildInfoPageMetadata,
+  buildWebPageJsonLd,
+} from "@pdftoolkit/seo";
 import { InfoPageLayout } from "@/components/layout/info-page-layout";
 
-export const metadata: Metadata = {
-  title: "Terms of Use | PDFToolkit",
-  description:
-    "Terms governing free use of PDFToolkit online PDF utilities, authorized decryption, and service limitations.",
-  alternates: { canonical: `${DOMAIN_CONFIG.canonicalOrigin}/terms/` },
-};
+const TERMS_TITLE = "Terms of Use | PDFToolkit";
+const TERMS_DESCRIPTION =
+  "Terms governing free use of PDFToolkit online PDF utilities, authorized decryption, and service limitations.";
+
+export const metadata: Metadata = buildInfoPageMetadata({
+  title: TERMS_TITLE,
+  description: TERMS_DESCRIPTION,
+  path: "/terms",
+});
 
 export default function TermsPage() {
-  const jsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", path: "/" },
-    { name: "Terms of Use", path: "/terms" },
-  ]);
+  const jsonLd = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Terms of Use", path: "/terms" },
+    ]),
+    buildWebPageJsonLd({
+      title: TERMS_TITLE,
+      description: TERMS_DESCRIPTION,
+      path: "/terms",
+    }),
+  ];
 
   return (
     <>

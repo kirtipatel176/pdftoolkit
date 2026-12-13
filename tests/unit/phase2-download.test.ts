@@ -41,7 +41,7 @@ describe("Basic file validation", () => {
 });
 
 describe("Category pages registry", () => {
-  it("enables only the 6 PDF-only category pages while preserving future category configs", () => {
+  it("enables the 6 PDF category pages and image-tools while keeping application-tools disabled", () => {
     expect(getEnabledCategories().map((c) => c.path)).toEqual([
       "/tools",
       "/pdf-tools",
@@ -49,8 +49,9 @@ describe("Category pages registry", () => {
       "/compress-pdf-tools",
       "/convert-pdf",
       "/pdf-security",
+      "/image-tools",
     ]);
-    expect(CATEGORY_PAGES.some((c) => c.path === "/image-tools" && !c.enabled)).toBe(true);
+    expect(CATEGORY_PAGES.some((c) => c.path === "/image-tools" && c.enabled)).toBe(true);
     expect(CATEGORY_PAGES.some((c) => c.path === "/application-tools" && !c.enabled)).toBe(true);
   });
 });

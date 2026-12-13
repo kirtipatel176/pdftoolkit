@@ -24,6 +24,15 @@ const TOOL_ICON_TILE_COLORS: Record<string, string> = {
   "add-page-numbers": "bg-[#2563EB]",
   "unlock-pdf": "bg-[#22C55E]",
   "protect-pdf": "bg-[#2563EB]",
+  "compress-image": "bg-[#E50909]",
+  "resize-image": "bg-[#2563EB]",
+  "crop-image": "bg-[#7C3AED]",
+  "jpg-to-png": "bg-[#0369A1]",
+  "png-to-jpg": "bg-[#F97316]",
+  "webp-to-jpg": "bg-[#15803D]",
+  "webp-to-png": "bg-[#06B6D4]",
+  "jpg-to-webp": "bg-[#7C3AED]",
+  "png-to-webp": "bg-[#2563EB]",
 };
 
 interface ToolCardProps {

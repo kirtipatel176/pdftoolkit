@@ -234,6 +234,17 @@ export const useProcessingStore = create<ProcessingStoreState>((set, get) => ({
         item.pageCount = validation.pdfStructure.pageCount;
       }
 
+      if (
+        validation.imageInfo &&
+        validation.imageInfo.width > 0 &&
+        validation.imageInfo.height > 0
+      ) {
+        item.dimensions = {
+          width: validation.imageInfo.width,
+          height: validation.imageInfo.height,
+        };
+      }
+
       return { item, validation };
     })).then((entries) => {
       if (version !== selectionVersion) return;

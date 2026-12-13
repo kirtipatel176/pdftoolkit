@@ -2,7 +2,11 @@ import * as React from "react";
 import type { Metadata } from "next";
 import { DOMAIN_CONFIG } from "@pdftoolkit/config";
 import { getCategoryBySlug } from "@pdftoolkit/tool-registry";
-import { buildBreadcrumbJsonLd, buildFaqJsonLd } from "@pdftoolkit/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildWebPageJsonLd,
+} from "@pdftoolkit/seo";
 import { ToolCategoryLayout } from "@/components/tools/tool-category-layout";
 
 export function getCategoryMetadata(slug: string): Metadata {
@@ -47,6 +51,11 @@ export function CategoryPageView({ slug }: { slug: string }) {
       { name: "Home", path: "/" },
       { name: category.title, path: category.path },
     ]),
+    buildWebPageJsonLd({
+      title: category.seoTitle,
+      description: category.seoDescription,
+      path: category.path,
+    }),
     buildFaqJsonLd(category.faqs),
   ];
 

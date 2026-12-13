@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   ArrowDownToLine,
   ArrowUpRight,
+  BookOpen,
   Check,
   ChevronRight,
   ListOrdered,
@@ -9,11 +10,16 @@ import {
   Minus,
   Plus,
   Settings2,
+  ShieldCheck,
   Upload,
 } from "lucide-react";
 import { DEVICE_PROCESSING_LIMITS } from "@pdftoolkit/config";
 import { getEnabledToolById } from "@pdftoolkit/tool-registry";
-import { getVerifiedToolSeoContent } from "@pdftoolkit/seo";
+import {
+  COMPRESSION_TARGET_PAGES,
+  getPublishedGuides,
+  getVerifiedToolSeoContent,
+} from "@pdftoolkit/seo";
 import type { ToolDefinition, ToolFaqItem } from "@pdftoolkit/types";
 import { SponsoredToolLink } from "@/components/ads/sponsored-tool-link";
 import { AdvertisementSlot } from "@/components/ads/advertisement-slot";
@@ -93,38 +99,45 @@ export function PdfToolLanding({
     {
       icon: Upload,
       title: merge ? "Select files" : label,
-      text: merge
+      text: content?.steps[0] ?? (merge
         ? "Choose two or more PDFs."
-        : "Choose files from your device.",
+        : "Choose files from your device."),
     },
     {
       icon: merge ? ListOrdered : Settings2,
       title: copy.configure,
-      text: copy.instruction,
+      text: content?.steps[1] ?? copy.instruction,
     },
     {
       icon: ArrowDownToLine,
       title: "Download",
-      text: merge
+      text: content?.steps[2] ?? (merge
         ? "Merge and save your combined PDF."
-        : `${copy.action} and save your files.`,
+        : `${copy.action} and save your files.`),
     },
   ];
-  const related = [
-    ...tool.relatedTools,
-    ...(copy.related ? [copy.related] : []),
-  ].flatMap((id) => {
+  const relatedIds = Array.from(
+    new Set([
+      ...tool.relatedTools,
+      ...(copy.related ? [copy.related] : []),
+    ])
+  );
+  const related = relatedIds.flatMap((id) => {
     const item = getEnabledToolById(id);
     return item ? [item] : [];
   });
-  const features = merge
-    ? [
-        "Change the order before merging.",
-        "Choose pages from each PDF.",
-        "Give your merged PDF a name.",
-        "Keep the original page clarity.",
-      ]
-    : (content?.settingsInfo ?? []).slice(0, 4);
+  const matchingGuides = getPublishedGuides()
+    .filter((guide) => guide.targetToolIds.includes(tool.id))
+    .slice(0, 3);
+  const features = (content?.settingsInfo ?? []).slice(0, 4);
+  const benefits = (content?.benefits ?? [
+    "Free to use",
+    "No registration required",
+    "Mobile-friendly",
+    "Private browser processing",
+  ]).slice(0, 4);
+  const inputLabel = tool.inputFormats.map((f) => f.toUpperCase()).join(", ");
+  const outputLabel = tool.outputFormats.map((f) => f.toUpperCase()).join(", ");
 
   return (
     <div className="pdf-tool-page">
@@ -151,10 +164,10 @@ export function PdfToolLanding({
             </li>
             <li>
               <Link
-                href="/pdf-tools/"
+                href={tool.category === "image" ? "/image-tools/" : "/pdf-tools/"}
                 className="inline-flex min-h-8 items-center hover:underline"
               >
-                PDF tools
+                {tool.category === "image" ? "Image tools" : "PDF tools"}
               </Link>
             </li>
             <li aria-hidden="true">
@@ -175,12 +188,12 @@ export function PdfToolLanding({
         >
           <h1
             id="tool-title"
-            className="text-[30px] leading-tight font-bold tracking-tight sm:text-[40px]"
+            className="text-[28px] leading-tight font-bold tracking-tight sm:text-[40px]"
           >
-            {copy.heading}
+            {content?.h1 ?? copy.heading}
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-[15px] leading-relaxed sm:text-base">
-            {copy.description}
+            {content?.shortDescription ?? copy.description}
           </p>
           <div className="mt-5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-5 sm:px-8 sm:py-7">
             {merge ? (
@@ -199,6 +212,8 @@ export function PdfToolLanding({
               </p>
             )}
             <p className="mt-2 text-xs leading-relaxed text-[var(--color-body)]">
+              <span className="font-semibold">Supported: {inputLabel}</span> →{" "}
+              <span>{outputLabel}</span> ·{" "}
               <span className="font-semibold">Desktop limits</span> ·{" "}
               {limits.text}
               <span className="mt-0.5 block">
@@ -213,6 +228,17 @@ export function PdfToolLanding({
             />
             100% Free · Private Processing · No Watermark
           </p>
+          <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-[var(--color-heading)] sm:text-sm">
+            {benefits.map((benefit) => (
+              <li key={benefit} className="inline-flex items-center gap-1.5">
+                <Check
+                  className="size-4 shrink-0 text-[var(--color-success)]"
+                  aria-hidden="true"
+                />
+                <span>{benefit}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
 
@@ -270,7 +296,7 @@ export function PdfToolLanding({
 
       {!!content?.useCases.length && (
         <section className="pdf-tool-section" aria-labelledby="tool-use-cases">
-          <h2 id="tool-use-cases">When to use this tool</h2>
+          <h2 id="tool-use-cases">Practical use cases</h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] marker:text-[var(--color-muted)]">
             {content.useCases.map((item) => (
               <li key={item}>{item}</li>
@@ -279,9 +305,107 @@ export function PdfToolLanding({
         </section>
       )}
 
+      {content && (
+        <section className="pdf-tool-section" aria-labelledby="tool-quality-limits">
+          <h2 id="tool-quality-limits">File quality and limitations</h2>
+          <div className="mt-3 space-y-2.5 text-[15px] leading-relaxed text-[var(--color-body)]">
+            <p>{content.outputQualityInfo}</p>
+            <p>{content.limitationsInfo}</p>
+          </div>
+        </section>
+      )}
+
+      {content && (
+        <section className="pdf-tool-section" aria-labelledby="tool-privacy">
+          <h2 id="tool-privacy" className="flex items-center gap-2">
+            <ShieldCheck
+              className="size-5 shrink-0 text-[var(--color-success)]"
+              aria-hidden="true"
+            />
+            <span>Privacy and security</span>
+          </h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-body)]">
+            {content.securityPrivacyInfo}
+          </p>
+        </section>
+      )}
+
+      {tool.id === "compress-pdf" && (
+        <section className="pdf-tool-section" aria-labelledby="tool-target-sizes">
+          <h2 id="tool-target-sizes">Target file size presets</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-body)]">
+            Need to meet an exact portal or email upload limit? Open a pre-configured compression target:
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {COMPRESSION_TARGET_PAGES.map((preset) => (
+              <Link
+                key={preset.slug}
+                href={`/${preset.slug}/`}
+                className="inline-flex min-h-10 items-center rounded-[var(--radius-button)] border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 py-1.5 text-sm font-medium text-[var(--color-heading)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+              >
+                Compress PDF to {preset.label}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {tool.id === "compress-image" && (
+        <section className="pdf-tool-section" aria-labelledby="image-target-sizes">
+          <h2 id="image-target-sizes">Target file size presets</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-body)]">
+            Need to meet an exact form or upload limit? Launch Compress Image with a pre-filled target size:
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[
+              { label: "10 KB", target: 10, unit: "kb" },
+              { label: "20 KB", target: 20, unit: "kb" },
+              { label: "30 KB", target: 30, unit: "kb" },
+              { label: "50 KB", target: 50, unit: "kb" },
+              { label: "100 KB", target: 100, unit: "kb" },
+              { label: "150 KB", target: 150, unit: "kb" },
+              { label: "200 KB", target: 200, unit: "kb" },
+              { label: "300 KB", target: 300, unit: "kb" },
+              { label: "500 KB", target: 500, unit: "kb" },
+              { label: "1 MB", target: 1, unit: "mb" },
+              { label: "2 MB", target: 2, unit: "mb" },
+            ].map((preset) => (
+              <Link
+                key={preset.label}
+                href={`/workspace/compress-image/?target=${preset.target}&unit=${preset.unit}`}
+                className="inline-flex min-h-10 items-center rounded-[var(--radius-button)] border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 py-1.5 text-sm font-medium text-[var(--color-heading)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+              >
+                Compress to {preset.label}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {matchingGuides.length > 0 && (
+        <section className="pdf-tool-section" aria-labelledby="tool-guides">
+          <h2 id="tool-guides">Helpful guides</h2>
+          <ul className="mt-3 space-y-2">
+            {matchingGuides.map((guide) => (
+              <li key={guide.slug}>
+                <Link
+                  href={`/guides/${guide.slug}/`}
+                  className="inline-flex items-center gap-2 text-[15px] font-medium text-[var(--color-primary-hover)] hover:underline"
+                >
+                  <BookOpen className="size-4 shrink-0" aria-hidden="true" />
+                  <span>{guide.h1}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {related.length > 0 && (
         <section className="pdf-tool-section" aria-labelledby="tool-related">
-          <h2 id="tool-related">Related PDF tools</h2>
+          <h2 id="tool-related">
+            {tool.category === "image" ? "Related tools" : "Related PDF tools"}
+          </h2>
           <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
             {related.map((item) => (
               <Link

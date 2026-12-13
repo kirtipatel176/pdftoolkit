@@ -57,21 +57,21 @@ export function WorkspaceLayout({
   return (
     <div className="pdf-tool-workspace flex min-h-dvh flex-col bg-[var(--color-background)]">
       <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
-        <div className="container-pdftoolkit flex min-h-14 items-center gap-3">
+        <div className="container-pdftoolkit flex h-14 items-center gap-2 sm:gap-3">
           {/* A document navigation applies the public route's security headers. */}
           <a
             href={`/${toolSlug}/`}
             aria-label={`Back to ${toolName} information`}
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--color-heading)] hover:bg-[var(--color-background)]"
+            className="-ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--color-heading)] hover:bg-[var(--color-background)]"
           >
             <ArrowLeft className="size-[19px]" aria-hidden="true" />
           </a>
-          <h1 className="min-w-0 flex-1 text-lg font-semibold sm:text-xl">
+          <h1 className="min-w-0 flex-1 truncate text-base leading-tight font-semibold text-[var(--color-heading)] sm:text-xl">
             {toolName}
           </h1>
-          <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-body)]">
+          <p className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[var(--color-body)]">
             <LockKeyhole
-              className="size-4 text-[var(--color-success)]"
+              className="size-4 shrink-0 text-[var(--color-success)]"
               aria-hidden="true"
             />
             <span className="hidden min-[360px]:inline">

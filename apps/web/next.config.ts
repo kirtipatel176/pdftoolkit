@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
     "@pdftoolkit/worker-manager",
     "@pdftoolkit/cleanup-manager",
     "@pdftoolkit/download-manager",
+    "@pdftoolkit/image-engine",
     "@pdftoolkit/pdf-engine",
     "@pdftoolkit/ui",
     "@pdftoolkit/utils",

@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: `${DOMAIN_CONFIG.brandName} — ${DOMAIN_CONFIG.tagline}`,
     short_name: DOMAIN_CONFIG.brandName,
     description:
-      "Fast, free, privacy-first online PDF, image, compression, and application utility tools. No login or watermark.",
+      "Free, fast, browser-first online PDF tools to merge, split, compress, convert, rotate, organize, and protect PDFs.",
     start_url: "/",
     display: "standalone",
     background_color: "#FAFAFA",

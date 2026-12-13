@@ -32,6 +32,14 @@ export function getPdfToolInputLimits(
       device.maxPdfPagesPerFile,
     );
     limits.push(`${maxPages} pages per file`);
+  } else if (tool.category === "image") {
+    const maxMp = Math.min(
+      tool.limits.maxMegapixels ?? Infinity,
+      device.maxImageMegapixels,
+    );
+    if (Number.isFinite(maxMp)) {
+      limits.push(`Up to ${maxMp} MP (${GLOBAL_PROCESSING_LIMITS.maxImageWidthPx.toLocaleString()}×${GLOBAL_PROCESSING_LIMITS.maxImageHeightPx.toLocaleString()} px max)`);
+    }
   }
   if (tool.id === "merge-pdf") {
     limits.push(

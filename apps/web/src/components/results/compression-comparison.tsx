@@ -10,6 +10,13 @@ interface CompressionComparisonCardProps {
   generatedBytes: number;
   targetSizeBytes?: number;
   targetAchieved?: boolean;
+  inputDimensions?: { width: number; height: number };
+  outputDimensions?: { width: number; height: number };
+  outputFormat?: string;
+  appliedQuality?: number;
+  durationMs?: number;
+  originalPreviewUrl?: string;
+  generatedPreviewUrl?: string;
   onChangeSettings?: () => void;
 }
 
@@ -18,6 +25,13 @@ export function CompressionComparisonCard({
   generatedBytes,
   targetSizeBytes,
   targetAchieved,
+  inputDimensions,
+  outputDimensions,
+  outputFormat,
+  appliedQuality,
+  durationMs,
+  originalPreviewUrl,
+  generatedPreviewUrl,
   onChangeSettings,
 }: CompressionComparisonCardProps) {
   const bytesDiff = originalBytes - generatedBytes;
@@ -82,6 +96,75 @@ export function CompressionComparisonCard({
           </div>
         </div>
       </div>
+
+      {(inputDimensions || outputDimensions || outputFormat || appliedQuality || typeof durationMs === "number") && (
+        <dl className="grid grid-cols-2 gap-2 border-t border-[var(--color-border)] pt-2.5 text-[11px] sm:grid-cols-4">
+          {inputDimensions && (
+            <div>
+              <dt className="text-[var(--color-muted)]">Original dimensions</dt>
+              <dd className="font-semibold text-[var(--color-heading)] tabular-nums">
+                {inputDimensions.width} × {inputDimensions.height}
+              </dd>
+            </div>
+          )}
+          {outputDimensions && (
+            <div>
+              <dt className="text-[var(--color-muted)]">Output dimensions</dt>
+              <dd className="font-semibold text-[var(--color-heading)] tabular-nums">
+                {outputDimensions.width} × {outputDimensions.height}
+              </dd>
+            </div>
+          )}
+          {outputFormat && (
+            <div>
+              <dt className="text-[var(--color-muted)]">Output format</dt>
+              <dd className="font-semibold uppercase text-[var(--color-heading)]">
+                {outputFormat}
+                {typeof appliedQuality === "number" ? ` (${appliedQuality}%)` : ""}
+              </dd>
+            </div>
+          )}
+          {typeof durationMs === "number" && (
+            <div>
+              <dt className="text-[var(--color-muted)]">Duration</dt>
+              <dd className="font-semibold text-[var(--color-heading)] tabular-nums">
+                {durationMs < 1000 ? `${durationMs} ms` : `${(durationMs / 1000).toFixed(2)} s`}
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {originalPreviewUrl && generatedPreviewUrl && (
+        <div className="grid grid-cols-2 gap-3 border-t border-[var(--color-border)] pt-3">
+          <div className="space-y-1">
+            <p className="text-[11px] font-semibold text-[var(--color-muted)]">
+              Before ({formatDecimalBytes(originalBytes)})
+            </p>
+            <div className="flex h-36 items-center justify-center overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-white p-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={originalPreviewUrl}
+                alt="Original image preview"
+                className="max-h-full max-w-full object-contain"
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <p className="text-[11px] font-semibold text-[var(--color-muted)]">
+              After ({formatDecimalBytes(generatedBytes)})
+            </p>
+            <div className="flex h-36 items-center justify-center overflow-hidden rounded-[6px] border border-[var(--color-border)] bg-white p-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={generatedPreviewUrl}
+                alt="Compressed image preview"
+                className="max-h-full max-w-full object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {typeof targetSizeBytes === "number" && targetSizeBytes > 0 && (
         <div

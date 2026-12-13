@@ -5,6 +5,7 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildSoftwareAppJsonLd,
+  buildWebPageJsonLd,
   getToolSeoEntry,
   getVerifiedToolSeoContent,
 } from "@pdftoolkit/seo";
@@ -52,12 +53,22 @@ export function Phase4ToolLandingPage({ toolId }: { toolId: string }) {
   if (!tool) return null;
 
   const resolvedFaqs = getVerifiedToolSeoContent(toolId)?.faqs ?? [];
+  const seoEntry = getToolSeoEntry(toolId);
+  const parentCategory =
+    tool.category === "image"
+      ? { name: "Image Tools", path: "/image-tools/" }
+      : { name: "PDF Tools", path: "/pdf-tools/" };
   const jsonLd = [
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "PDF Tools", path: "/pdf-tools/" },
+      parentCategory,
       { name: tool.name, path: `/${tool.slug}/` },
     ]),
+    buildWebPageJsonLd({
+      title: seoEntry?.seoTitle ?? tool.seoTitle,
+      description: seoEntry?.metaDescription ?? tool.seoDescription,
+      path: `/${tool.slug}/`,
+    }),
     buildSoftwareAppJsonLd(tool),
     ...(resolvedFaqs.length > 0 ? [buildFaqJsonLd(resolvedFaqs)] : []),
   ];

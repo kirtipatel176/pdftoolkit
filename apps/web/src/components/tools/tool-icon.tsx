@@ -1,8 +1,11 @@
 import * as React from "react";
 import {
   ArrowLeftRight,
+  Binary,
   Crop,
+  Eraser,
   FileCheck2,
+  FileCode2,
   FileImage,
   FileMinus2,
   FileOutput,
@@ -23,9 +26,12 @@ import {
   RotateCw,
   Scaling,
   ScanLine,
+  ScanText,
   Scissors,
+  Shield,
   SlidersHorizontal,
   Smartphone,
+  Stamp,
   Unlock,
   UserCheck,
   FileText,
@@ -60,6 +66,12 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   IdCard,
   ScanLine,
   SlidersHorizontal,
+  Shield,
+  Stamp,
+  ScanText,
+  Eraser,
+  FileCode2,
+  Binary,
 };
 
 interface ToolIconProps {

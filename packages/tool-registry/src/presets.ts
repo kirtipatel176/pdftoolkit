@@ -11,10 +11,11 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     label: "50 KB",
     title: "Compress PDF to 50 KB",
     description: "Ultra-compact PDF preset for strict portal upload caps.",
-    seoTitle: "Compress PDF to 50 KB Online Free | PDFToolkit",
-    seoDescription: "Target a 50 KB PDF output size for lightweight forms and uploads.",
+    seoTitle: "Compress PDF to 50KB Online Free – PDFToolkit",
+    seoDescription:
+      "Reduce your PDF file size toward 50KB using our online PDF compressor. Adjust compression settings and download your optimized document.",
     relatedToolId: "compress-pdf",
-    status: "planned",
+    status: "available",
   },
   {
     id: "compress-pdf-to-100kb",
@@ -24,10 +25,11 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     label: "100 KB",
     title: "Compress PDF to 100 KB",
     description: "Popular target for government and university application forms.",
-    seoTitle: "Compress PDF to 100 KB Online Free | PDFToolkit",
-    seoDescription: "Reduce PDF files toward 100 KB while keeping text legible.",
+    seoTitle: "Compress PDF to 100KB Online Free – PDFToolkit",
+    seoDescription:
+      "Reduce your PDF file size toward 100KB using our online PDF compressor. Adjust compression settings and download your optimized document.",
     relatedToolId: "compress-pdf",
-    status: "planned",
+    status: "available",
   },
   {
     id: "compress-pdf-to-200kb",
@@ -37,10 +39,11 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     label: "200 KB",
     title: "Compress PDF to 200 KB",
     description: "Balanced size and readability for multi-page documents.",
-    seoTitle: "Compress PDF to 200 KB Online Free | PDFToolkit",
-    seoDescription: "Compress PDF documents toward a 200 KB target size.",
+    seoTitle: "Compress PDF to 200KB Online Free – PDFToolkit",
+    seoDescription:
+      "Reduce your PDF file size toward 200KB using our online PDF compressor. Adjust compression settings and download your optimized document.",
     relatedToolId: "compress-pdf",
-    status: "planned",
+    status: "available",
   },
   {
     id: "compress-pdf-to-300kb",
@@ -50,10 +53,11 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     label: "300 KB",
     title: "Compress PDF to 300 KB",
     description: "Ideal for scanned certificates and academic transcripts.",
-    seoTitle: "Compress PDF to 300 KB Online Free | PDFToolkit",
-    seoDescription: "Optimize scanned PDF certificates to around 300 KB.",
+    seoTitle: "Compress PDF to 300KB Online Free – PDFToolkit",
+    seoDescription:
+      "Reduce your PDF file size toward 300KB using our online PDF compressor. Adjust compression settings and download your optimized document.",
     relatedToolId: "compress-pdf",
-    status: "planned",
+    status: "available",
   },
   {
     id: "compress-pdf-to-500kb",
@@ -63,10 +67,11 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     label: "500 KB",
     title: "Compress PDF to 500 KB",
     description: "Standard threshold for resumes, invoices, and reports.",
-    seoTitle: "Compress PDF to 500 KB Online Free | PDFToolkit",
-    seoDescription: "Reduce PDF resumes and reports to under 500 KB.",
+    seoTitle: "Compress PDF to 500KB Online Free – PDFToolkit",
+    seoDescription:
+      "Reduce your PDF file size toward 500KB using our online PDF compressor. Adjust compression settings and download your optimized document.",
     relatedToolId: "compress-pdf",
-    status: "planned",
+    status: "available",
   },
   {
     id: "compress-pdf-to-1mb",
@@ -76,10 +81,11 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     label: "1 MB",
     title: "Compress PDF to 1 MB",
     description: "High-clarity compression for image-rich PDFs.",
-    seoTitle: "Compress PDF to 1 MB Online Free | PDFToolkit",
-    seoDescription: "Compress large PDFs to 1 MB without sacrificing visual clarity.",
+    seoTitle: "Compress PDF to 1MB Online Free – PDFToolkit",
+    seoDescription:
+      "Reduce your PDF file size toward 1MB using our online PDF compressor. Adjust compression settings and download your optimized document.",
     relatedToolId: "compress-pdf",
-    status: "planned",
+    status: "available",
   },
   {
     id: "compress-pdf-to-2mb",
@@ -89,10 +95,11 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     label: "2 MB",
     title: "Compress PDF to 2 MB",
     description: "Great for portfolios, brochures, and presentation decks.",
-    seoTitle: "Compress PDF to 2 MB Online Free | PDFToolkit",
-    seoDescription: "Shrink PDF portfolios and decks toward 2 MB.",
+    seoTitle: "Compress PDF to 2MB Online Free – PDFToolkit",
+    seoDescription:
+      "Reduce your PDF file size toward 2MB using our online PDF compressor. Adjust compression settings and download your optimized document.",
     relatedToolId: "compress-pdf",
-    status: "planned",
+    status: "available",
   },
   {
     id: "compress-pdf-to-5mb",
@@ -102,13 +109,14 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     label: "5 MB",
     title: "Compress PDF to 5 MB",
     description: "Light optimization for large print-ready or multi-chapter PDFs.",
-    seoTitle: "Compress PDF to 5 MB Online Free | PDFToolkit",
-    seoDescription: "Optimize large PDFs to fit 5 MB email or portal attachments.",
+    seoTitle: "Compress PDF to 5MB Online Free – PDFToolkit",
+    seoDescription:
+      "Reduce your PDF file size toward 5MB using our online PDF compressor. Adjust compression settings and download your optimized document.",
     relatedToolId: "compress-pdf",
-    status: "planned",
+    status: "available",
   },
 
-  // 8 Image presets: 10 KB, 20 KB, 30 KB, 50 KB, 100 KB, 200 KB, 500 KB, 1 MB
+  // 11 Image presets: 10 KB, 20 KB, 30 KB, 50 KB, 100 KB, 150 KB, 200 KB, 300 KB, 500 KB, 1 MB, 2 MB
   {
     id: "compress-image-to-10kb",
     slug: "compress-image-to-10kb",
@@ -120,7 +128,7 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     seoTitle: "Compress Image to 10 KB Online Free | PDFToolkit",
     seoDescription: "Compress signature or thumbnail images toward 10 KB.",
     relatedToolId: "compress-image",
-    status: "planned",
+    status: "available",
   },
   {
     id: "compress-image-to-20kb",
@@ -133,7 +141,7 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     seoTitle: "Compress Image to 20 KB Online Free | PDFToolkit",
     seoDescription: "Resize and compress application photos toward 20 KB.",
     relatedToolId: "compress-image",
-    status: "planned",
+    status: "available",
   },
   {
     id: "compress-image-to-30kb",
@@ -146,7 +154,7 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     seoTitle: "Compress Image to 30 KB Online Free | PDFToolkit",
     seoDescription: "Compress JPG and PNG photos toward 30 KB.",
     relatedToolId: "compress-image",
-    status: "planned",
+    status: "available",
   },
   {
     id: "compress-image-to-50kb",
@@ -159,7 +167,7 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     seoTitle: "Compress Image to 50 KB Online Free | PDFToolkit",
     seoDescription: "Compress photos to 50 KB quickly in your browser.",
     relatedToolId: "compress-image",
-    status: "planned",
+    status: "available",
   },
   {
     id: "compress-image-to-100kb",
@@ -172,7 +180,20 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     seoTitle: "Compress Image to 100 KB Online Free | PDFToolkit",
     seoDescription: "Reduce image sizes toward 100 KB with crisp detail.",
     relatedToolId: "compress-image",
-    status: "planned",
+    status: "available",
+  },
+  {
+    id: "compress-image-to-150kb",
+    slug: "compress-image-to-150kb",
+    targetType: "image",
+    targetSizeBytes: kbToBytes(150),
+    label: "150 KB",
+    title: "Compress Image to 150 KB",
+    description: "Balanced file size for e-commerce product thumbnails and resumes.",
+    seoTitle: "Compress Image to 150 KB Online Free | PDFToolkit",
+    seoDescription: "Compress images toward 150 KB for fast web uploads.",
+    relatedToolId: "compress-image",
+    status: "available",
   },
   {
     id: "compress-image-to-200kb",
@@ -185,7 +206,20 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     seoTitle: "Compress Image to 200 KB Online Free | PDFToolkit",
     seoDescription: "Optimize product and web images to 200 KB.",
     relatedToolId: "compress-image",
-    status: "planned",
+    status: "available",
+  },
+  {
+    id: "compress-image-to-300kb",
+    slug: "compress-image-to-300kb",
+    targetType: "image",
+    targetSizeBytes: kbToBytes(300),
+    label: "300 KB",
+    title: "Compress Image to 300 KB",
+    description: "Clean resolution for document scans and social uploads.",
+    seoTitle: "Compress Image to 300 KB Online Free | PDFToolkit",
+    seoDescription: "Compress scanned documents and photos toward 300 KB.",
+    relatedToolId: "compress-image",
+    status: "available",
   },
   {
     id: "compress-image-to-500kb",
@@ -198,7 +232,7 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     seoTitle: "Compress Image to 500 KB Online Free | PDFToolkit",
     seoDescription: "Compress high-res images toward 500 KB.",
     relatedToolId: "compress-image",
-    status: "planned",
+    status: "available",
   },
   {
     id: "compress-image-to-1mb",
@@ -211,6 +245,19 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     seoTitle: "Compress Image to 1 MB Online Free | PDFToolkit",
     seoDescription: "Shrink large camera photos under 1 MB.",
     relatedToolId: "compress-image",
-    status: "planned",
+    status: "available",
+  },
+  {
+    id: "compress-image-to-2mb",
+    slug: "compress-image-to-2mb",
+    targetType: "image",
+    targetSizeBytes: mbToBytes(2),
+    label: "2 MB",
+    title: "Compress Image to 2 MB",
+    description: "Preserve maximum detail for high-resolution photography.",
+    seoTitle: "Compress Image to 2 MB Online Free | PDFToolkit",
+    seoDescription: "Reduce oversized photos below 2 MB while preserving detail.",
+    relatedToolId: "compress-image",
+    status: "available",
   },
 ];

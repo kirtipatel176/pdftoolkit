@@ -12,715 +12,1364 @@ export interface VerifiedToolSeoContent {
   readonly settingsInfo: readonly string[];
   readonly useCases: readonly string[];
   readonly outputQualityInfo: string;
+  readonly limitationsInfo: string;
   readonly securityPrivacyInfo: string;
   readonly benefits: readonly string[];
   readonly faqs: readonly ToolFaqItem[];
 }
 
-export const LAST_MEANINGFUL_SEO_UPDATE = "2026-12-10";
+export const LAST_MEANINGFUL_SEO_UPDATE = "2026-12-13";
 
 export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> = {
   "merge-pdf": {
-    h1: "Merge PDF files",
-    primaryKeyword: "merge PDF",
-    secondaryKeywords: ["combine PDF", "PDF merger free", "join PDF files"],
-    longTailKeywords: ["merge multiple PDFs into one", "merge PDF files in order"],
-    shortDescription: "Combine multiple PDFs into one document. Free, fast and easy.",
+    h1: "Merge PDF Files Online Free",
+    primaryKeyword: "merge pdf",
+    secondaryKeywords: ["merge pdf online", "merge pdf free", "combine pdf files"],
+    longTailKeywords: [
+      "combine multiple pdf files into one",
+      "join pdf files online",
+      "merge two pdf files",
+      "combine pdf pages",
+      "pdf merger online free",
+      "merge pdf without registration",
+      "merge pdf on mobile",
+    ],
+    shortDescription:
+      "Combine multiple PDF files into one ordered document in seconds without registration or watermarks.",
     steps: [
-      "Select two or more PDFs.",
-      "Put the files in the order you want.",
-      "Merge and download your combined PDF.",
+      "Select two or more PDF files from your device or drag them into the merge workspace.",
+      "Drag and drop files into the exact order you want, or pick specific page ranges per file.",
+      "Click Merge PDF and download your combined document immediately.",
     ],
     settingsInfo: [
-      "Choose which pages to include from each file.",
-      "Change the order or name your merged PDF before saving.",
+      "Reorder PDF files visually by dragging or using keyboard move buttons.",
+      "Choose custom page ranges from individual documents before combining.",
+      "Set a custom output filename for your merged PDF.",
+      "Preserves existing page dimensions, vector text, and embedded links where supported.",
     ],
     useCases: [
-      "Combine a cover letter and certificates for an application.",
-      "Send related contracts or invoices as one attachment.",
+      "Combine a resume, cover letter, and scanned certificates into one application PDF.",
+      "Merge monthly invoices, receipts, and expense reports into a single accounting file.",
+      "Join separate chapters, lecture notes, or handouts into one study packet.",
+      "Organize signed contract pages and appendices into one shareable document.",
     ],
-    outputQualityInfo: "Merging preserves the original pages without converting them to images.",
-    securityPrivacyInfo: "Your browser combines the files on your device.",
-    benefits: ["Change the order before merging.", "Keep the original page clarity."],
+    outputQualityInfo:
+      "Merging copies pages structurally into a new PDF container using pdf-lib without converting vector text to raster images, preserving original clarity and fonts.",
+    limitationsInfo: `Supports PDF inputs up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} and ${GLOBAL_PROCESSING_LIMITS.maxPdfPagesPerFile} pages per file on desktop (${GLOBAL_PROCESSING_LIMITS.maxFilesPerBatch} files, ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxBatchSizeBytes)} batch, and ${GLOBAL_PROCESSING_LIMITS.maxCombinedPdfPages} combined pages max; stricter limits apply on mobile). Password-protected PDFs require unlocking with the authorized password before merging. Editing or combining signed PDFs invalidates prior cryptographic signatures.`,
+    securityPrivacyInfo:
+      "All file selection and PDF merging happen locally in your browser inside an ad-free isolated workspace. No documents are uploaded to external servers.",
+    benefits: [
+      "Free to use with no watermarks",
+      "No registration or account needed",
+      "Mobile-friendly file reordering",
+      "Local browser processing for privacy",
+    ],
     faqs: [
       {
-        question: "How do I merge multiple PDF files?",
-        answer: "Select two or more PDFs, arrange them, then select Merge PDF and download the combined file.",
+        question: "How do I merge multiple PDF files online?",
+        answer:
+          "Open the Merge PDF workspace, select two or more PDF documents, drag them into the order you want, and click Merge PDF to download the combined file.",
       },
       {
-        question: "Is merging PDF files free?",
-        answer: "Yes. You can merge and download PDFs for free without an account or watermark.",
+        question: "Is merging PDF files free and without watermarks?",
+        answer:
+          "Yes. You can combine PDF files for free with no registration, no file count paywalls, and no added watermarks.",
       },
       {
-        question: "How many files can I merge?",
-        answer: `Desktop limits allow up to ${GLOBAL_PROCESSING_LIMITS.maxFilesPerBatch} files, ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} and ${GLOBAL_PROCESSING_LIMITS.maxPdfPagesPerFile} pages per file, and ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxBatchSizeBytes)} total. The merged PDF can contain up to ${GLOBAL_PROCESSING_LIMITS.maxCombinedPdfPages} pages. The file picker shows the limits for your device.`,
+        question: "How many PDF files can I combine at once?",
+        answer: `Desktop limits support up to ${GLOBAL_PROCESSING_LIMITS.maxFilesPerBatch} PDF files, ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} and ${GLOBAL_PROCESSING_LIMITS.maxPdfPagesPerFile} pages per file, ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxBatchSizeBytes)} total, and up to ${GLOBAL_PROCESSING_LIMITS.maxCombinedPdfPages} combined pages. Mobile devices use conservative limits to prevent browser memory crashes.`,
       },
       {
-        question: "Can I change the order of PDF files?",
-        answer: "Yes. Drag files into order or use the move-up and move-down buttons beside each file.",
+        question: "Can I change the order or select specific pages from each PDF?",
+        answer:
+          "Yes. Drag files into your preferred sequence or use the move controls, and optionally specify page ranges to include from each document.",
       },
       {
-        question: "Are my files uploaded to a server?",
-        answer: "Your files are processed on your device in your browser.",
-      },
-      {
-        question: "Does merging reduce PDF quality?",
-        answer: "Merging copies the selected pages without recompressing their images or turning their text into images.",
+        question: "Does merging PDFs reduce text or image quality?",
+        answer:
+          "No. Pages are copied structurally with their original vector text, fonts, and embedded image resolution intact.",
       },
     ],
   },
   "split-pdf": {
-    h1: "Split PDF Files Online for Free",
-    primaryKeyword: "split PDF",
-    secondaryKeywords: ["PDF splitter", "separate PDF pages", "divide PDF"],
+    h1: "Split PDF Online Free",
+    primaryKeyword: "split pdf",
+    secondaryKeywords: ["split pdf online", "split pdf free", "separate pdf pages"],
     longTailKeywords: [
-      "split PDF by page range",
-      "split PDF into individual pages",
-      "separate PDF pages online free without registration",
+      "divide pdf file",
+      "split pdf into multiple files",
+      "split pdf by page range",
+      "split pdf into individual pages",
+      "pdf splitter online",
+      "separate pages from pdf",
     ],
     shortDescription:
-      "Split PDF documents into separate files or custom page ranges online for free. Extract individual pages and download them as PDFs or a ZIP bundle.",
+      "Split a PDF into separate files or custom page ranges. Pick the pages you need and download them free online.",
     steps: [
-      "Open the isolated Split PDF workspace.",
-      "Select a PDF document up to 20 MB (200 pages max on desktop).",
-      "Choose custom page ranges (such as 1-5, 6-10), split every N pages, or split into individual pages.",
-      "Click Split PDF and download individual files or a bundled ZIP archive.",
+      "Select a PDF file from your device inside the isolated Split PDF workspace.",
+      "Choose a split mode: custom page ranges (such as 1-3, 4-6), split every N pages, or every page as a separate PDF.",
+      "Click Split PDF and download individual PDFs or a single bundled ZIP file.",
     ],
     settingsInfo: [
-      "Enter a range such as 1–3 or pick individual pages.",
-      "Split every few pages or save each page separately.",
-      "Download several PDFs together as a ZIP.",
+      "Enter custom page ranges like 1-4, 5-8, or individual pages.",
+      "Split a long PDF automatically at fixed page intervals.",
+      "Export every single page as its own standalone PDF document.",
+      "Download multiple output PDFs together in one ZIP archive.",
     ],
     useCases: [
-      "Separating multi-invoice PDFs into individual billing files.",
-      "Dividing large e-books, manuals, or reports into smaller chapter PDFs.",
-      "Pulling specific sections from legal or academic documents for sharing.",
+      "Separate a multi-invoice PDF export into individual billing documents.",
+      "Divide a large manual, textbook, or report into smaller chapter files.",
+      "Split scanned multi-document packets back into separate records.",
+      "Stay under page or upload limits by breaking a long PDF into smaller parts.",
     ],
     outputQualityInfo:
-      "Each split PDF retains the original vector text, fonts, and embedded image resolution of the source pages.",
+      "Each generated PDF preserves the original vector text, fonts, page dimensions, and image quality from the source document.",
+    limitationsInfo: `Supports 1 PDF file at a time up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} and ${GLOBAL_PROCESSING_LIMITS.maxPdfPagesPerFile} pages on desktop (lower limits apply automatically on mobile). Encrypted PDFs require the authorized document password before splitting.`,
     securityPrivacyInfo:
-      "All page parsing and splitting execute locally inside your browser workspace with zero server upload or permanent file retention.",
+      "Splitting runs completely in your browser using pdf-lib and PDF.js inside the ad-free workspace. Your document never leaves your device.",
     benefits: [
-      "Flexible range syntax (1-5, 6-10, or 1,3,5) plus fixed-interval splitting.",
-      "Lazy-rendered page thumbnails for fast visual verification.",
-      "Validates every generated PDF output before download.",
+      "Custom ranges and every-page splitting",
+      "One-click ZIP bundle for multi-file output",
+      "Zero registration or watermarks",
+      "Runs locally on desktop and mobile",
     ],
     faqs: [
       {
-        question: "Can I download all split PDFs at once?",
+        question: "Can I split a PDF into individual pages and download them all at once?",
         answer:
-          "Yes. When multiple PDFs are created, PDFToolkit packages them into a single ZIP archive for one-click download alongside individual file links.",
+          "Yes. Choose the every-page split option and PDFToolkit packages all separated PDFs into a single ZIP archive for easy download.",
       },
       {
-        question: "Can I split a PDF by custom page ranges?",
+        question: "How do I split a PDF by custom page ranges?",
         answer:
-          "Yes. Enter custom ranges like 1-4, 5-8, or single pages like 2, 7 to create separate PDF files for each range.",
+          "Select custom range mode and enter ranges such as 1-3, 4-7, or single pages like 10 to generate a separate PDF for each range.",
+      },
+      {
+        question: "Does splitting a PDF reduce quality?",
+        answer:
+          "No. Split PDF copies pages structurally without rasterizing text or recompressing embedded images.",
+      },
+      {
+        question: "Can I split a password-protected PDF?",
+        answer:
+          "Yes, if you enter the authorized open password when prompted in the workspace. Unauthorized password bypassing is not supported.",
       },
     ],
   },
   "compress-pdf": {
-    h1: "Free Online PDF Compressor",
-    primaryKeyword: "compress PDF",
-    secondaryKeywords: [
-      "PDF compressor free",
-      "reduce PDF size",
-      "PDF size reducer",
-    ],
+    h1: "Compress PDF Online Free",
+    primaryKeyword: "compress pdf",
+    secondaryKeywords: ["compress pdf online", "compress pdf free", "reduce pdf file size"],
     longTailKeywords: [
-      "compress PDF to KB",
-      "compress PDF to MB",
-      "reduce PDF size for email",
-      "compress PDF to 200 KB online free",
+      "make pdf smaller",
+      "pdf size reducer",
+      "pdf file compressor",
+      "shrink pdf online",
+      "compress large pdf files",
+      "compress pdf for email",
+      "compress pdf for online application",
     ],
     shortDescription:
-      "Reduce PDF file size online for free. Choose Recommended, Maximum Quality, or Maximum Compression, or set a custom KB or MB target size.",
+      "Make your PDF smaller while keeping it clear and readable. Choose a quality preset or set a custom KB or MB target size.",
     steps: [
-      "Open the isolated Compress PDF workspace.",
-      "Select up to 5 PDF documents (up to 20 MB each, 200 combined pages on desktop).",
-      "Choose Recommended, Maximum Quality, Maximum Compression, or enter a custom KB/MB target size.",
-      "Click Compress PDF and download your optimized PDF or ZIP archive.",
+      "Select up to 5 PDF files in the Compress PDF workspace.",
+      "Pick Recommended, Maximum Quality, or Maximum Compression—or enter a custom KB or MB target size.",
+      "Click Compress PDF, review the before-and-after size savings, and download your file.",
     ],
     settingsInfo: [
-      "Choose a preset based on size or image quality.",
-      "Set a target size in KB or MB and see whether the result meets it.",
-      "Adjust image quality and resolution when you need more control.",
+      "Choose Recommended, Maximum Quality, or Maximum Compression presets.",
+      "Enter a custom KB or MB target size (such as 100 KB, 200 KB, or 1 MB).",
+      "Adjust image DPI and quality controls for scanned or photo-heavy PDFs.",
+      "Review original size, compressed size, and reduction percentage before downloading.",
     ],
     useCases: [
-      "Shrinking scanned certificates, resumes, and forms to meet 100 KB, 200 KB, or 500 KB portal limits.",
-      "Reducing large PDF reports and slide decks so they fit email attachment limits.",
-      "Optimizing multi-page documents for faster sharing on messaging apps and web uploads.",
+      "Reduce scanned certificates, forms, and resumes to fit 100 KB, 200 KB, or 500 KB upload limits.",
+      "Shrink multi-page PDF reports and brochures for email attachments.",
+      "Optimize large documents for faster sharing over messaging apps and slow connections.",
+      "Trim redundant streams and metadata from exported office documents.",
     ],
     outputQualityInfo:
-      "Structural stream optimization and QPDF WebAssembly compression preserve selectable text and page dimensions. When aggressive KB targets require image downsampling, PDFToolkit targets the closest valid output without promising impossible ratios on already-dense files.",
+      "QPDF WebAssembly structural compression and stream optimization preserve crisp vector text. For image-heavy or scanned PDFs, target-size optimization may downsample embedded images to approach smaller KB limits while reporting honestly if an exact target cannot be reached.",
+    limitationsInfo: `Desktop limits allow up to 5 PDFs per batch (${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} per file, ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxBatchSizeBytes)} total, 200 combined pages). Custom targets range from 10 KB to 20 MB and are best-effort goals—already-compressed text-only PDFs or high-page-count scans may not reach extreme low-KB limits without splitting pages first.`,
     securityPrivacyInfo:
-      "Compression runs locally in your browser using WebAssembly (QPDF) and Web Workers. Confidential resumes, tax forms, and IDs never leave your device.",
+      "Compression executes locally inside your browser using QPDF WebAssembly and Web Workers. Sensitive resumes, IDs, and financial documents stay on your device.",
     benefits: [
-      "Structural stream compression and embedded image optimization in-browser.",
-      "Custom KB/MB target-size optimizer with quick presets from 50 KB to 5 MB.",
-      "Before-and-after file size comparison with percentage savings.",
+      "Presets plus custom KB/MB target sizing",
+      "QPDF WebAssembly local compression",
+      "Clear before-and-after size breakdown",
+      "Free with no watermarks or sign-up",
     ],
     faqs: [
       {
-        question: "Can I compress a PDF to an exact KB target like 100 KB or 200 KB?",
+        question: "Can I compress a PDF to an exact size like 100 KB or 200 KB?",
         answer:
-          "Yes, you can select presets from 50 KB to 5 MB or enter a custom KB/MB target. Target sizes are best-effort goals; if an exact size cannot be reached cleanly, PDFToolkit provides the closest valid output.",
+          "You can pick quick presets from 50 KB to 5 MB or enter any custom KB/MB target between 10 KB and 20 MB. Target sizes are best-effort goals; if a file cannot reach the exact limit cleanly, PDFToolkit gives you the closest valid compressed PDF and shows a clear notice.",
       },
       {
-        question: "Will compressing a PDF blur my text?",
+        question: "Will compressing a PDF make my text blurry?",
         answer:
-          "Recommended and Maximum Quality modes prioritize sharp vector text. Heavy image-only scans may be downsampled when targeting very small KB limits.",
+          "Recommended and Maximum Quality modes preserve sharp vector text and fonts. Only embedded raster images are downsampled when aggressive size reduction is required.",
+      },
+      {
+        question: "Are my PDFs uploaded to a server for compression?",
+        answer:
+          "No. Compression runs inside your browser using WebAssembly (QPDF) and dedicated Web Workers with zero permanent server storage.",
+      },
+      {
+        question: "What should I do if my PDF is still larger than the portal limit?",
+        answer:
+          "Try Maximum Compression, remove unnecessary blank or appendix pages with Remove PDF Pages, or split a large packet into smaller documents with Split PDF.",
       },
     ],
   },
   "pdf-to-jpg": {
-    h1: "Free PDF to JPG Converter",
-    primaryKeyword: "PDF to JPG",
-    secondaryKeywords: [
-      "PDF to JPEG",
-      "PDF to image converter",
-      "convert PDF pages to JPG",
-    ],
+    h1: "PDF to JPG Converter Online Free",
+    primaryKeyword: "pdf to jpg",
+    secondaryKeywords: ["pdf to jpg online", "pdf to jpg free", "pdf to jpeg"],
     longTailKeywords: [
-      "high-resolution PDF to JPG",
-      "convert PDF pages to JPG online free",
-      "extract pages from PDF as JPG images",
+      "convert pdf to image",
+      "pdf pages to jpg",
+      "pdf to high quality jpg",
+      "convert pdf to photo",
+      "pdf image converter",
+      "save pdf as jpg",
     ],
     shortDescription:
-      "Convert PDF pages into JPG images online for free. Choose individual pages or convert your entire PDF document with configurable DPI and quality.",
+      "Convert every PDF page into a high-quality JPG image. Adjust resolution, quality, and page range free online.",
     steps: [
-      "Open the isolated PDF to JPG workspace.",
-      "Select a PDF document up to 20 MB.",
-      "Choose your DPI resolution (72–300 DPI), JPG quality (10–100%), and optional page range.",
-      "Convert and download individual JPG images or a ZIP archive.",
+      "Select a PDF file inside the PDF to JPG workspace.",
+      "Choose DPI resolution (72–300 DPI), JPG quality (10–100%), and all pages or a custom range.",
+      "Click Convert to JPG and save a single JPG or a ZIP archive of all rendered pages.",
     ],
     settingsInfo: [
-      "Choose an image resolution from 72 to 300 DPI.",
-      "Adjust JPG quality from 10% to 100%.",
-      "Export all pages or a range you choose.",
+      "Select resolution from 72 DPI up to 300 DPI.",
+      "Fine-tune JPG compression quality between 10% and 100%.",
+      "Export every page or specify exact pages/ranges.",
+      "Download single images directly or all pages in a ZIP file.",
     ],
     useCases: [
-      "Sharing individual PDF pages as images in presentations, social posts, or messaging apps.",
-      "Converting PDF flyers, brochures, or certificates into web-ready JPG files.",
-      "Previewing or embedding document pages in tools that only accept image uploads.",
+      "Share PDF certificates, flyers, or slides as standard JPG photos.",
+      "Embed document pages into websites, social posts, or slide decks.",
+      "Upload PDF pages to portals that only accept JPG/JPEG image files.",
+      "Preview multi-page brochures as lightweight gallery images.",
     ],
     outputQualityInfo:
-      "Pages are rendered sequentially using PDF.js with pixel-budget guards to keep text crisp while preventing browser memory crashes.",
+      "Pages are rendered sequentially using PDF.js with configurable DPI and JPG quality (defaulting to 150 DPI and 85% quality) while enforcing pixel budgets to prevent browser memory crashes.",
+    limitationsInfo: `Supports 1 PDF up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} on desktop (with device-aware page export limits and pixel caps per page). Very dense vector or text-heavy pages may look sharper when exported as lossless PNG using PDF to PNG.`,
     securityPrivacyInfo:
-      "Conversion runs locally inside your browser workspace—no document pages are uploaded to external rendering servers.",
+      "All PDF page rendering runs locally in your browser. No document pages are uploaded to external image rendering servers.",
     benefits: [
-      "Sequential rendering prevents browser memory exhaustion on multi-page PDFs.",
-      "Enforces pixel limits before canvas allocation for stability.",
-      "Supports single-image download or one-click ZIP archive.",
+      "Adjustable DPI up to 300 DPI",
+      "Single-page or full-PDF ZIP export",
+      "Memory-safe sequential rendering",
+      "Free with no watermarks",
     ],
     faqs: [
       {
-        question: "What is the default DPI and JPG quality?",
+        question: "How do I convert a PDF to JPG without losing readability?",
         answer:
-          "PDF to JPG defaults to 150 DPI and 85% JPG quality, and you can adjust resolution up to 300 DPI for sharper output.",
+          "Increase the resolution setting to 200 or 300 DPI and keep JPG quality at 85%–95% in the PDF to JPG workspace.",
       },
       {
-        question: "Can I convert only specific PDF pages to JPG?",
+        question: "Can I convert only specific pages of a PDF to JPG?",
         answer:
-          "Yes. You can specify a custom page range or convert every page in the document.",
+          "Yes. Enter the specific page numbers or range you want before converting, or export every page at once.",
+      },
+      {
+        question: "How are multiple JPG pages downloaded?",
+        answer:
+          "When converting a single page, you download a `.jpg` file directly. When converting multiple pages, PDFToolkit bundles them into a single `.zip` file.",
+      },
+      {
+        question: "Should I use PDF to JPG or PDF to PNG?",
+        answer:
+          "Use JPG for smaller files on photo-heavy pages and presentations. Use PDF to PNG for lossless sharpness on thin text, tables, and diagrams.",
       },
     ],
   },
   "jpg-to-pdf": {
-    h1: "Free JPG to PDF Converter",
-    primaryKeyword: "JPG to PDF",
-    secondaryKeywords: ["JPEG to PDF", "photo to PDF", "image to PDF"],
+    h1: "JPG to PDF Converter Online Free",
+    primaryKeyword: "jpg to pdf",
+    secondaryKeywords: ["jpg to pdf online", "jpg to pdf free", "jpeg to pdf"],
     longTailKeywords: [
-      "multiple JPG to PDF",
-      "combine images into PDF",
-      "convert JPG photos to PDF online free",
+      "image to pdf converter",
+      "photo to pdf",
+      "convert multiple images to pdf",
+      "combine jpg into pdf",
+      "convert photo to pdf on mobile",
+      "picture to pdf converter",
     ],
     shortDescription:
-      "Convert JPG and JPEG images into PDF files for free. Combine multiple photos, adjust page orientation and margins, and download your PDF.",
+      "Convert JPG and JPEG photos into one clean PDF. Set page order, size, orientation, and margins free online.",
     steps: [
-      "Open the isolated JPG to PDF workspace.",
-      "Select and reorder one or more JPG or JPEG images (up to 15 MB each on desktop).",
-      "Choose page size (A4, Letter, Fit-to-image, and more), orientation, and margin presets.",
-      "Click Convert to PDF and download your combined document.",
+      "Select one or more JPG/JPEG photos from your phone or computer.",
+      "Drag images into your preferred page order and pick page size, orientation, and margins.",
+      "Click Convert to PDF and download your finished PDF document.",
     ],
     settingsInfo: [
-      "Page size options: A3, A4, A5, Letter, Legal, and Fit-to-image.",
-      "Portrait, landscape, or auto orientation.",
-      "Adjust margins and put images in order.",
+      "Reorder multiple JPG images before building the PDF.",
+      "Choose page sizes: A3, A4, A5, Letter, Legal, or Fit-to-image.",
+      "Select Portrait, Landscape, or Auto page orientation.",
+      "Adjust page margins and preserve EXIF orientation automatically.",
     ],
     useCases: [
-      "Turning smartphone photos of receipts, IDs, or handwritten notes into one PDF.",
-      "Compiling scanned application documents into a single A4 or Letter PDF.",
-      "Creating printable photo sheets or portfolios from JPEG images.",
+      "Combine mobile photos of receipts, forms, or handwritten notes into one PDF.",
+      "Prepare scanned ID cards and certificates on standard A4 or Letter pages.",
+      "Turn photo collections or product shots into a printable PDF catalog.",
+      "Convert JPEG camera images into PDF for official portal uploads.",
     ],
     outputQualityInfo:
-      "JPEG bytes are embedded directly into the PDF container without unnecessary re-encoding, preserving your original photo quality and aspect ratio.",
+      "Compatible JPEG images are embedded cleanly into PDF pages with EXIF orientation respected and aspect ratios preserved without stretching.",
+    limitationsInfo: `Desktop limits support up to ${GLOBAL_PROCESSING_LIMITS.maxFilesPerBatch} images per batch (${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxImageFileSizeBytes)} per image, ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxBatchSizeBytes)} total, up to 20 MP per image; lower caps apply on mobile).`,
     securityPrivacyInfo:
-      "Processing happens 100% in your browser. Personal photos and scanned documents never leave your device.",
+      "Images are assembled into a PDF strictly inside your browser. Personal photos and scanned documents never leave your device.",
     benefits: [
-      "Direct JPEG embedding avoids quality loss from double compression.",
-      "Supports standard print sizes plus Fit-to-image.",
-      "Free, fast, and no watermark.",
+      "Combines multiple JPGs in custom order",
+      "Standard A4, Letter, and Fit-to-image sizes",
+      "Works smoothly on mobile and desktop",
+      "Zero upload, zero watermarks",
     ],
     faqs: [
       {
-        question: "How many JPG images can I combine into one PDF?",
+        question: "Can I combine multiple JPG photos into one PDF on mobile?",
         answer:
-          "Desktop limits support up to 10 images per batch (up to 15 MB per image and 50 MB total per batch).",
+          "Yes. Select multiple JPG/JPEG photos from your mobile gallery, arrange their order, choose your page layout, and download the single PDF.",
       },
       {
-        question: "Will my JPG photos be stretched or cropped?",
+        question: "Will my JPG images be cropped or stretched?",
         answer:
-          "No. PDFToolkit preserves the original aspect ratio of every image within your chosen page size and margins.",
-      },
-    ],
-  },
-  "png-to-pdf": {
-    h1: "Free PNG to PDF Converter",
-    primaryKeyword: "PNG to PDF",
-    secondaryKeywords: [
-      "PNG image to PDF",
-      "multiple PNG to PDF",
-      "convert PNG to PDF free",
-    ],
-    longTailKeywords: [
-      "combine PNG files into PDF",
-      "convert transparent PNG to PDF online",
-      "screenshots to PDF free",
-    ],
-    shortDescription:
-      "Convert PNG images into a PDF document online for free. Arrange multiple images and customize page size, margins, and orientation.",
-    steps: [
-      "Open the isolated PNG to PDF workspace.",
-      "Select and reorder one or more PNG images.",
-      "Choose page size, orientation, and margin settings.",
-      "Click Convert to PDF and download your finished PDF.",
-    ],
-    settingsInfo: [
-      "Page size options: A3, A4, A5, Letter, Legal, and Fit-to-image.",
-      "Portrait, landscape, or auto orientation.",
-      "Put images in order before saving the PDF.",
-    ],
-    useCases: [
-      "Combining UI screenshots, diagrams, or design mockups into a single PDF.",
-      "Converting scanned PNG documents into a standard printable PDF.",
-      "Packaging lossless PNG graphics for client review.",
-    ],
-    outputQualityInfo:
-      "PNG images are embedded losslessly with alpha transparency preserved, avoiding JPEG compression artifacts around sharp text and line art.",
-    securityPrivacyInfo:
-      "100% browser-based processing inside the isolated workspace; no files are uploaded or stored on any server.",
-    benefits: [
-      "Preserves lossless PNG sharpness and transparency.",
-      "Supports multi-image ordering and standard print page sizes.",
-      "No registration or watermarks.",
-    ],
-    faqs: [
-      {
-        question: "Are transparent PNGs supported?",
-        answer:
-          "Yes. PNG alpha channels are preserved cleanly when embedded into PDF pages.",
+          "No. PDFToolkit preserves each photo's original aspect ratio and honors EXIF camera rotation automatically.",
       },
       {
-        question: "Can I combine multiple PNG screenshots into one PDF?",
+        question: "Which page size should I pick for documents vs photos?",
         answer:
-          "Yes. You can select up to 10 PNG files per batch on desktop, reorder them, and export a single PDF.",
+          "Choose A4 or Letter for printable documents and forms, or choose Fit-to-image so each PDF page matches the exact dimensions of the photo.",
+      },
+      {
+        question: "How many JPG files can I convert at one time?",
+        answer: `Desktop browsers support up to ${GLOBAL_PROCESSING_LIMITS.maxFilesPerBatch} images (${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxImageFileSizeBytes)} each, ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxBatchSizeBytes)} batch total).`,
       },
     ],
   },
   "pdf-to-png": {
-    h1: "Free PDF to PNG Converter",
-    primaryKeyword: "PDF to PNG",
-    secondaryKeywords: [
-      "PDF pages to PNG",
-      "PDF to PNG converter free",
-      "high-resolution PDF to PNG",
-    ],
+    h1: "PDF to PNG Converter Online Free",
+    primaryKeyword: "pdf to png",
+    secondaryKeywords: ["pdf to png online", "pdf to png free", "convert pdf to png image"],
     longTailKeywords: [
-      "PDF to PNG 300 DPI",
-      "convert PDF to lossless PNG online",
-      "save PDF pages as PNG images",
+      "pdf pages to png",
+      "high resolution pdf to png",
+      "save pdf as png",
     ],
     shortDescription:
-      "Convert PDF pages to lossless PNG images online for free. Select your preferred pages and resolution settings (up to 300 DPI) before downloading.",
+      "Convert PDF pages into sharp, lossless PNG images at up to 300 DPI and download them free online.",
     steps: [
-      "Open the isolated PDF to PNG workspace.",
-      "Select your PDF document (up to 20 MB on desktop).",
-      "Choose your target DPI (72–300 DPI) and optional page range.",
-      "Convert and download individual PNG files or a bundled ZIP archive.",
+      "Select a PDF file inside the PDF to PNG workspace.",
+      "Choose your target DPI (72–300 DPI) and select all pages or specific page ranges.",
+      "Click Convert to PNG and save individual PNG files or a ZIP archive.",
     ],
     settingsInfo: [
-      "Choose an image resolution from 72 to 300 DPI.",
-      "Save all pages or just the ones you need.",
-      "Download PNGs separately or together in a ZIP.",
+      "Pick output resolution from 72 DPI up to 300 DPI.",
+      "Convert every page or a custom page range.",
+      "Lossless PNG encoding preserves crisp edges on text and line art.",
+      "Bundles multi-page results into a convenient ZIP archive.",
     ],
     useCases: [
-      "Exporting PDF charts, CAD drawings, or text-heavy pages without JPEG compression blur.",
-      "Creating crisp image assets from PDF slides or forms for web or design tools.",
-      "Extracting high-DPI page previews for documentation.",
+      "Export engineering drawings, charts, and text-heavy PDF pages without JPG artifacts.",
+      "Create crisp UI or documentation screenshots from PDF manuals.",
+      "Prepare high-resolution PNG graphics from PDF slide decks.",
+      "Save individual certificate or diagram pages for design software.",
     ],
     outputQualityInfo:
-      "PNG output is lossless, keeping thin lines, small text, and flat graphics crisp—especially at 150–300 DPI.",
+      "Uses lossless PNG compression via PDF.js rendering, keeping small text, thin borders, and flat vector graphics sharp without compression halos.",
+    limitationsInfo: `Supports 1 PDF up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} on desktop with safe browser pixel-budget caps. Lossless PNG files are typically larger than JPGs on photo-heavy pages.`,
     securityPrivacyInfo:
-      "All PDF rendering happens locally in your browser workspace using PDF.js; files are never sent to external servers.",
+      "PDF rendering and PNG encoding execute locally in your browser inside the ad-free workspace.",
     benefits: [
-      "Lossless PNG output with sharp text and graphics.",
-      "Supports up to 300 DPI with pixel-budget memory protection.",
-      "Free and watermark-free.",
+      "Lossless PNG sharpness for text and graphics",
+      "Up to 300 DPI export resolution",
+      "Single page or ZIP multi-page download",
+      "No registration or watermarks",
     ],
     faqs: [
       {
-        question: "When should I choose PDF to PNG instead of PDF to JPG?",
+        question: "Why convert PDF to PNG instead of JPG?",
         answer:
-          "Choose PNG when you need lossless clarity for text, diagrams, tables, or UI screenshots. Choose JPG for smaller file sizes on photo-heavy pages.",
+          "PNG is lossless, so text, tables, diagrams, and sharp lines stay completely free of compression blur or artifacts.",
       },
       {
-        question: "Does PDF to PNG support 300 DPI?",
+        question: "Can I export high-resolution 300 DPI PNG images?",
         answer:
-          "Yes, you can select up to 300 DPI within safe browser pixel limits.",
+          "Yes. Choose 300 DPI in the resolution selector, subject to safe browser pixel limits per page.",
+      },
+      {
+        question: "Can I extract only selected pages as PNG?",
+        answer:
+          "Yes. Enter a custom page range (such as 1-3, 5) to export only the pages you need.",
+      },
+      {
+        question: "Does PDF to PNG work without uploading my file?",
+        answer:
+          "Yes. All rendering happens locally on your device inside your browser.",
+      },
+    ],
+  },
+  "png-to-pdf": {
+    h1: "PNG to PDF Converter Online Free",
+    primaryKeyword: "png to pdf",
+    secondaryKeywords: ["png to pdf online", "png to pdf free", "convert png images to pdf"],
+    longTailKeywords: [
+      "combine png files into pdf",
+      "multiple png to pdf",
+      "png image to pdf converter",
+    ],
+    shortDescription:
+      "Combine PNG images and screenshots into a single ordered PDF with custom page sizes and margins.",
+    steps: [
+      "Select one or more PNG images inside the PNG to PDF workspace.",
+      "Arrange your PNG files in order and choose page size, orientation, and margins.",
+      "Click Convert to PDF and download your clean PDF document.",
+    ],
+    settingsInfo: [
+      "Drag and drop PNG files into the desired sequence.",
+      "Choose A3, A4, A5, Letter, Legal, or Fit-to-image sizing.",
+      "Select Portrait, Landscape, or Auto page orientation.",
+      "Preserves lossless PNG crispness and alpha transparency.",
+    ],
+    useCases: [
+      "Compile app or web screenshots into a single shareable PDF report.",
+      "Combine exported design mockups, charts, or wireframes for review.",
+      "Turn scanned PNG pages into a standard A4 or Letter PDF document.",
+      "Create printable handouts from lossless PNG diagrams.",
+    ],
+    outputQualityInfo:
+      "PNG images are embedded losslessly with alpha transparency preserved, avoiding JPEG re-encoding blur around text and UI lines.",
+    limitationsInfo: `Desktop limits support up to ${GLOBAL_PROCESSING_LIMITS.maxFilesPerBatch} PNGs per batch (${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxImageFileSizeBytes)} per file, ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxBatchSizeBytes)} total, up to 20 MP per image).`,
+    securityPrivacyInfo:
+      "Your PNG screenshots and graphics are converted locally in your browser without server uploads.",
+    benefits: [
+      "Preserves lossless PNG clarity and alpha",
+      "Multi-image ordering before export",
+      "Standard print page sizes and margins",
+      "Free with no watermarks",
+    ],
+    faqs: [
+      {
+        question: "Are transparent PNG backgrounds preserved in the PDF?",
+        answer:
+          "Yes. PNG transparency is preserved cleanly when embedded into PDF pages.",
+      },
+      {
+        question: "Can I combine multiple PNG screenshots into one PDF?",
+        answer:
+          "Yes. Select multiple PNG files, reorder them in the workspace, and export them together as a single PDF.",
+      },
+      {
+        question: "Will converting PNG to PDF blur text in screenshots?",
+        answer:
+          "No. PNGs are embedded losslessly so sharp screenshot text remains crisp.",
+      },
+      {
+        question: "Can I mix different PNG dimensions in one PDF?",
+        answer:
+          "Yes. Pick Fit-to-image to preserve each image's native page proportions, or pick A4/Letter to standardize all pages.",
       },
     ],
   },
   "rotate-pdf": {
-    h1: "Rotate PDF Pages Online for Free",
-    primaryKeyword: "rotate PDF",
-    secondaryKeywords: [
-      "rotate PDF online free",
-      "change PDF orientation",
-      "fix sideways PDF",
-    ],
+    h1: "Rotate PDF Pages Online Free",
+    primaryKeyword: "rotate pdf",
+    secondaryKeywords: ["rotate pdf online", "rotate pdf free", "rotate pdf pages"],
     longTailKeywords: [
-      "rotate PDF 90 degrees",
-      "rotate PDF 180 degrees",
-      "rotate individual PDF pages online free",
+      "change pdf orientation",
+      "rotate pdf 90 degrees",
+      "rotate pdf 180 degrees",
+      "rotate and save pdf permanently",
     ],
     shortDescription:
-      "Rotate PDF pages online for free. Change the orientation of individual pages or your entire document by 90°, 180°, or 270° and download the corrected PDF.",
+      "Rotate one page or the whole PDF by 90°, 180°, or 270° and save the new orientation permanently.",
     steps: [
-      "Open the isolated Rotate PDF workspace.",
-      "Select a PDF file up to 20 MB.",
-      "Rotate all pages together or adjust individual page thumbnails by 90°, 180°, or 270°.",
-      "Click Rotate PDF and download your permanently oriented document.",
+      "Select a PDF file inside the Rotate PDF workspace.",
+      "Rotate all pages together or rotate individual page thumbnails by 90°, 180°, or 270°.",
+      "Click Rotate PDF and save your permanently oriented document.",
     ],
     settingsInfo: [
-      "Rotate all pages or a selection by 90°, 180°, or 270°.",
-      "Use thumbnails to select the pages you want to rotate.",
+      "Rotate all pages simultaneously or adjust individual pages independently.",
+      "Preview live page thumbnails before saving.",
+      "Turn pages 90° clockwise, 90° counter-clockwise, or 180°.",
     ],
     useCases: [
-      "Fixing scanned documents or forms that were saved upside down or sideways.",
-      "Correcting mixed portrait and landscape pages in a single report.",
-      "Preparing presentation handouts or blueprints for proper viewing.",
+      "Fix scanned contracts or certificates saved sideways or upside down.",
+      "Standardize mixed portrait and landscape pages in a combined report.",
+      "Correct mobile scan orientations before sharing or printing.",
+      "Prepare wide spreadsheets or diagrams exported to PDF.",
     ],
     outputQualityInfo:
-      "Page rotation updates the PDF page rotation metadata cleanly without re-rendering or degrading text and image quality.",
+      "Rotation updates PDF page rotation metadata structurally without re-rendering pages, preserving 100% of original text and image sharpness.",
+    limitationsInfo: `Supports PDF files up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} and ${GLOBAL_PROCESSING_LIMITS.maxPdfPagesPerFile} pages per file on desktop. Encrypted PDFs require entering the authorized password first.`,
     securityPrivacyInfo:
-      "All page inspection and rotation happen locally in your browser; your documents never leave your device.",
+      "Thumbnail previews and page rotations run strictly on your device in your browser workspace.",
     benefits: [
-      "Rotate individual pages or the entire document in one pass.",
-      "Zero quality loss—text and vectors remain untouched.",
-      "No registration or watermarks.",
+      "Rotate single pages or entire PDFs",
+      "Saves orientation permanently",
+      "Zero quality loss",
+      "Free, private, and mobile-ready",
     ],
     faqs: [
       {
-        question: "Are the page rotations permanent in the downloaded PDF?",
+        question: "Is the new page rotation saved permanently?",
         answer:
-          "Yes. The exported PDF saves the updated page orientation so it opens correctly in every PDF viewer.",
+          "Yes. When you download the rotated PDF, the updated page orientation is written into the PDF so every PDF viewer displays it upright.",
       },
       {
-        question: "Can I rotate only one page instead of the whole PDF?",
+        question: "Can I rotate just one sideways page without rotating the rest?",
         answer:
-          "Yes. You can rotate individual pages independently or apply a rotation to all pages at once.",
+          "Yes. Click the rotation control on any individual page thumbnail or apply a global rotation to all pages at once.",
+      },
+      {
+        question: "Does rotating a PDF reduce resolution or file quality?",
+        answer:
+          "No. Rotating updates page orientation metadata without touching text streams or recompressing embedded images.",
+      },
+      {
+        question: "Can I rotate a password-protected PDF?",
+        answer:
+          "Yes, as long as you provide the authorized password when prompted in the workspace.",
       },
     ],
   },
   "remove-pdf-pages": {
-    h1: "Remove Pages from PDF Online for Free",
-    primaryKeyword: "remove PDF pages",
-    secondaryKeywords: [
-      "delete PDF pages",
-      "PDF page remover",
-      "remove unwanted PDF pages",
-    ],
+    h1: "Delete Pages from PDF Online Free",
+    primaryKeyword: "delete pages from pdf",
+    secondaryKeywords: ["remove pdf pages", "delete pdf pages online", "remove unwanted pdf pages"],
     longTailKeywords: [
-      "delete specific pages from PDF",
-      "remove blank pages from PDF online free",
-      "delete pages from PDF without registration",
+      "remove blank pages from pdf",
+      "delete selected pdf pages",
+      "remove pages from pdf online free",
     ],
     shortDescription:
-      "Delete unwanted pages from PDF documents online for free. Select the pages you want to remove visually or by page number and download your updated PDF.",
+      "Remove unwanted pages from a PDF. Select pages visually or by range, delete them, and download in seconds.",
     steps: [
-      "Open the isolated Remove PDF Pages workspace.",
-      "Select a PDF document up to 20 MB.",
-      "Click page thumbnails or enter page numbers/ranges to mark pages for deletion.",
-      "Click Remove Pages and download your updated PDF.",
+      "Select a PDF document inside the Remove PDF Pages workspace.",
+      "Click page thumbnails or enter page numbers/ranges (such as 2, 5-7) to mark pages for deletion.",
+      "Click Remove pages and download your clean updated PDF.",
     ],
     settingsInfo: [
-      "Choose pages by thumbnail or enter a page range.",
-      "See which pages are selected before saving.",
+      "Select unwanted pages visually via page thumbnails.",
+      "Enter comma-separated pages or ranges to delete quickly.",
+      "Preview exactly which pages remain before saving.",
     ],
     useCases: [
-      "Deleting blank, cover, or appendix pages from exported reports.",
-      "Removing confidential or irrelevant pages before sharing a PDF externally.",
-      "Trimming scanned packets down to only the required pages.",
+      "Delete accidental blank pages from scanned PDF documents.",
+      "Remove internal cover sheets or confidential pages before sharing externally.",
+      "Trim multi-page receipts or statements down to essential pages.",
+      "Clean up exported reports with extra trailing pages.",
     ],
     outputQualityInfo:
-      "Remaining pages are copied intact without recompression, preserving original text, links, and resolution.",
+      "Kept pages are copied structurally without re-rendering or compression, preserving original text, hyperlinks, and image detail.",
+    limitationsInfo: `Supports 1 PDF up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} and ${GLOBAL_PROCESSING_LIMITS.maxPdfPagesPerFile} pages on desktop. At least one page must remain in the final PDF.`,
     securityPrivacyInfo:
-      "Page removal runs locally in your browser workspace. Sensitive pages you delete are never transmitted to any server.",
+      "Page deletion runs locally inside your browser. Sensitive pages you remove are never transmitted to any server.",
     benefits: [
-      "Visual thumbnail selection makes it easy to spot blank or unwanted pages.",
-      "Preserves original formatting on all kept pages.",
-      "Free, fast, and private.",
+      "Visual thumbnail selection",
+      "Fast page-range deletion",
+      "Preserves quality of kept pages",
+      "Zero server upload or registration",
     ],
     faqs: [
       {
-        question: "Can I remove multiple non-consecutive pages at once?",
+        question: "Can I delete multiple non-consecutive pages from a PDF at once?",
         answer:
-          "Yes. Select any combination of individual pages or ranges (such as 2, 5-7, 10) to remove them in a single pass.",
+          "Yes. Select any mix of thumbnails or enter ranges like 1, 4-6, 9 to remove all unwanted pages in one step.",
+      },
+      {
+        question: "Does deleting pages modify my original PDF file?",
+        answer:
+          "No. Your original file on disk stays untouched, and you download a new PDF copy with the selected pages removed.",
+      },
+      {
+        question: "Can I remove blank pages from a scanned PDF?",
+        answer:
+          "Yes. Page thumbnails let you spot blank pages visually and select them for deletion before saving.",
+      },
+      {
+        question: "Is there any watermark on the edited PDF?",
+        answer:
+          "No. PDFToolkit never adds watermarks to downloaded files.",
       },
     ],
   },
   "extract-pdf-pages": {
-    h1: "Extract Pages from PDF Online for Free",
-    primaryKeyword: "extract PDF pages",
+    h1: "Extract Pages from PDF Online Free",
+    primaryKeyword: "extract pages from pdf",
     secondaryKeywords: [
-      "extract pages from PDF",
-      "PDF page extractor",
-      "save selected PDF pages",
+      "extract pdf pages online",
+      "save selected pdf pages",
+      "extract single page from pdf",
     ],
     longTailKeywords: [
-      "extract specific pages from PDF online free",
-      "save one page of PDF as new PDF",
-      "extract PDF pages without registration",
+      "create pdf from selected pages",
+      "extract multiple pdf pages",
+      "extract pages from pdf without registration",
     ],
     shortDescription:
-      "Extract selected pages from a PDF document and save them as a new PDF file. Free online PDF page extraction without registration.",
+      "Pick the pages you need from any PDF and save them as a new PDF file or separate files free online.",
     steps: [
-      "Open the isolated Extract PDF Pages workspace.",
-      "Select a PDF document up to 20 MB.",
-      "Pick the exact pages or ranges you want to keep.",
-      "Click Extract Pages and download your new standalone PDF.",
+      "Select a PDF file inside the Extract PDF Pages workspace.",
+      "Click the page thumbnails or enter page numbers/ranges you want to keep.",
+      "Click Extract pages and download your new standalone PDF or ZIP bundle.",
     ],
     settingsInfo: [
-      "Pick pages in the preview or enter a range.",
-      "Save as one PDF or a ZIP of individual pages.",
+      "Select pages visually via thumbnails or enter custom ranges.",
+      "Save selected pages together into one new PDF or as separate files.",
+      "Preview selected page count before exporting.",
     ],
     useCases: [
-      "Saving a single signed page or invoice from a multi-page PDF packet.",
-      "Extracting one chapter or worksheet from a larger textbook or manual.",
-      "Sharing only relevant pages from a lengthy contract.",
+      "Save a single signed signature page or receipt from a large contract packet.",
+      "Extract one chapter or assignment sheet from a textbook PDF.",
+      "Share only relevant financial pages without exposing the entire statement.",
+      "Pull key slides from a presentation PDF into a compact handout.",
     ],
     outputQualityInfo:
-      "Extracted pages preserve 100% of their original vector text, fonts, and embedded images.",
+      "Extracted pages keep 100% of their original vector text, fonts, page sizing, and embedded image quality.",
+    limitationsInfo: `Supports 1 PDF up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} and ${GLOBAL_PROCESSING_LIMITS.maxPdfPagesPerFile} pages on desktop. Protected PDFs must be unlocked with the authorized password first.`,
     securityPrivacyInfo:
-      "Extraction runs completely inside your browser workspace with no server upload or storage.",
+      "Page extraction executes locally in your browser workspace without uploading documents to external servers.",
     benefits: [
-      "Quickly isolate the exact pages you need into a new PDF.",
-      "Zero quality degradation.",
-      "No account or watermark.",
+      "Single-PDF or separate-file ZIP output",
+      "Visual thumbnail picker + range input",
+      "Original page quality preserved",
+      "Free with no account required",
     ],
     faqs: [
       {
-        question: "Does extracting pages modify my original PDF file?",
+        question: "How is Extract PDF Pages different from Split PDF?",
         answer:
-          "No. Your original file stays untouched on your device, and PDFToolkit creates a brand-new PDF containing only the selected pages.",
+          "Extract PDF Pages lets you pick specific pages to save into a new PDF (or individual files), whereas Split PDF focuses on dividing an entire document into multiple parts or intervals.",
+      },
+      {
+        question: "Can I extract just one page from a multi-page PDF?",
+        answer:
+          "Yes. Click that single page thumbnail or enter its page number and download it as a clean 1-page PDF.",
+      },
+      {
+        question: "Does extracting pages affect my original file?",
+        answer:
+          "No. PDFToolkit creates a brand-new PDF from your selected pages while leaving your source file untouched.",
+      },
+      {
+        question: "Are fonts and text searchability preserved?",
+        answer:
+          "Yes. Pages are copied structurally with selectable text and original formatting intact.",
       },
     ],
   },
   "organize-pdf": {
-    h1: "Organize and Reorder PDF Pages Online",
-    primaryKeyword: "organize PDF",
-    secondaryKeywords: [
-      "reorder PDF pages",
-      "rearrange PDF pages",
-      "arrange PDF",
-    ],
+    h1: "Organize PDF Pages Online Free",
+    primaryKeyword: "rearrange pdf pages",
+    secondaryKeywords: ["organize pdf online", "reorder pdf pages", "sort pdf pages"],
     longTailKeywords: [
-      "change PDF page order",
-      "rearrange PDF pages online free",
-      "sort and rotate PDF pages in browser",
+      "change pdf page order",
+      "move pdf pages",
+      "pdf page organizer",
+      "reorder and rotate pdf pages",
     ],
     shortDescription:
-      "Reorder and organize PDF pages online for free. Arrange pages in your preferred order, rotate or remove extras, and download your updated PDF document.",
+      "Sort, move, rotate, duplicate, and arrange PDF pages by drag and drop, then download the updated file.",
     steps: [
-      "Open the isolated Organize PDF workspace.",
-      "Select a PDF file up to 20 MB.",
-      "Drag-and-drop page thumbnails (or use keyboard controls) to reorder, rotate, or delete pages.",
-      "Click Save Organized PDF to download the updated document.",
+      "Select a PDF document inside the Organize PDF workspace.",
+      "Drag and drop page thumbnails (or use keyboard/button controls) to reorder, rotate, duplicate, or remove pages.",
+      "Click Save PDF and download your newly arranged document.",
     ],
     settingsInfo: [
-      "Move pages with drag and drop or the arrow controls.",
-      "Rotate, duplicate, or remove individual pages.",
+      "Reorder pages smoothly via drag-and-drop or move controls.",
+      "Rotate individual pages 90°, 180°, or 270° while organizing.",
+      "Duplicate key pages or delete extras in the same pass.",
+      "Live thumbnail previews for accurate visual sorting.",
     ],
     useCases: [
-      "Fixing out-of-order scanned pages before submitting an application.",
-      "Reorganizing presentation handouts or multi-section portfolios.",
-      "Cleaning up a document by removing and rotating pages while reordering.",
+      "Fix out-of-order scanned application pages before submission.",
+      "Rearrange presentation slides or portfolio pages into a cleaner narrative.",
+      "Combine page deletion, duplication, and rotation in one workflow.",
+      "Re-sequence duplex-scanned documents quickly.",
     ],
     outputQualityInfo:
-      "Pages are reassembled structurally using pdf-lib, keeping all text selectable and images at original resolution.",
+      "Pages are reassembled structurally using pdf-lib, preserving selectable text, links, and original image clarity.",
+    limitationsInfo: `Supports 1 PDF up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} and ${GLOBAL_PROCESSING_LIMITS.maxPdfPagesPerFile} pages on desktop (conservative page limits apply on mobile for smooth thumbnail rendering).`,
     securityPrivacyInfo:
-      "All thumbnail rendering and page reordering occur locally in your browser without uploading files.",
+      "All thumbnail previews and structural page reordering run locally in your browser with zero server upload.",
     benefits: [
-      "All-in-one visual page organizer: reorder, rotate, and delete.",
-      "Accessible drag-and-drop and keyboard controls.",
-      "No watermarks or sign-up.",
+      "Reorder, rotate, duplicate, and delete in one view",
+      "Accessible drag-and-drop and keyboard controls",
+      "Preserves original text and image quality",
+      "Free with no sign-up or watermarks",
     ],
     faqs: [
       {
         question: "Can I reorder and rotate pages at the same time?",
         answer:
-          "Yes. Organize PDF lets you rearrange page order, rotate individual pages, and remove unwanted pages before exporting.",
+          "Yes. Organize PDF lets you drag pages into a new order, rotate individual pages, duplicate pages, and remove extras before saving.",
+      },
+      {
+        question: "Does Organize PDF work on mobile phones?",
+        answer:
+          "Yes. Both touch reordering and accessible page move buttons work on mobile and tablet browsers.",
+      },
+      {
+        question: "Will rearranging pages blur my PDF text?",
+        answer:
+          "No. Pages are copied structurally without rasterizing vector text or recompressing images.",
+      },
+      {
+        question: "Can I duplicate a page inside my PDF?",
+        answer:
+          "Yes. Each page card includes a duplicate control so you can repeat dividers, forms, or blank template pages.",
       },
     ],
   },
   "add-page-numbers": {
-    h1: "Add Page Numbers to PDF Online for Free",
-    primaryKeyword: "add page numbers to PDF",
-    secondaryKeywords: [
-      "number PDF pages",
-      "PDF pagination",
-      "insert page numbers in PDF",
-    ],
+    h1: "Add Page Numbers to PDF Online Free",
+    primaryKeyword: "add page numbers to pdf",
+    secondaryKeywords: ["number pdf pages", "insert page numbers in pdf", "pdf page numbering online"],
     longTailKeywords: [
-      "add page numbers to PDF online free",
-      "customize PDF page number position and format",
-      "number PDF pages without watermark",
+      "add page numbers to pdf free",
+      "number pdf pages header or footer",
+      "add page numbers starting from custom number",
     ],
     shortDescription:
-      "Add page numbers to PDF documents online for free. Customize numbering position, format, starting number, and font settings before downloading.",
+      "Number your PDF pages online for free. Choose header or footer position, style format, font size, and starting number.",
     steps: [
-      "Open the isolated Add Page Numbers workspace.",
-      "Select a PDF document up to 20 MB.",
-      "Choose position (header/footer, left/center/right), format (e.g., 1, Page 1, 1 of N), starting number, and font size.",
-      "Click Add Page Numbers and download your numbered PDF.",
+      "Select a PDF file inside the Add Page Numbers workspace.",
+      "Choose position (top/bottom, left/center/right), format (1, Page 1, or Page 1 of N), font size, margin, and starting number.",
+      "Click Add page numbers and download your numbered PDF.",
     ],
     settingsInfo: [
-      "Place numbers at the top or bottom of each page.",
-      "Choose a format such as “1”, “Page 1”, or “Page 1 of 10”.",
-      "Set the starting number, font size, and distance from the edge.",
+      "Place page numbers in header or footer (left, center, or right).",
+      "Choose clean numbering formats: 1, Page 1, or Page 1 of N.",
+      "Customize starting page number, font size, and edge margin.",
+      "Optionally skip numbering on the cover/first page.",
     ],
     useCases: [
-      "Numbering legal briefs, academic theses, and business proposals before printing.",
-      "Adding consistent pagination after merging multiple PDFs together.",
-      "Formatting multi-page manuals and handbooks for easy reference.",
+      "Add continuous page numbering after combining multiple PDFs with Merge PDF.",
+      "Format legal filings, academic theses, and research papers before submission.",
+      "Number multi-page employee handbooks, manuals, and catalogs for printing.",
+      "Prepare clean board packets and proposals for review meetings.",
     ],
     outputQualityInfo:
-      "Page numbers are drawn as crisp vector text directly onto each PDF page without altering existing page content.",
+      "Page numbers are rendered as crisp vector text directly onto each PDF page without altering existing text or images.",
+    limitationsInfo: `Supports 1 PDF up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} and ${GLOBAL_PROCESSING_LIMITS.maxPdfPagesPerFile} pages on desktop. Ensure existing document headers or footers have enough margin space so numbers do not overlap content.`,
     securityPrivacyInfo:
-      "Pagination runs locally inside your browser workspace with zero file upload.",
+      "Page numbering runs locally in your browser inside the ad-free workspace; documents stay on your device.",
     benefits: [
-      "Flexible header and footer positioning with clean vector typography.",
-      "Custom starting number and format options.",
-      "Free with no watermarks.",
+      "6 header/footer position options",
+      "Multiple clean numbering styles",
+      "Custom starting number and font sizing",
+      "Crisp vector text with no watermark",
     ],
     faqs: [
       {
-        question: "Can I start numbering from a number other than 1?",
+        question: "Can I start PDF page numbering from a number other than 1?",
         answer:
-          "Yes. You can set a custom starting page number and choose formats such as 1, Page 1, or 1 of N.",
+          "Yes. Set any custom starting number in the settings panel, and every subsequent page increments automatically.",
+      },
+      {
+        question: "What page number formats are available?",
+        answer:
+          "You can format numbers as plain digits (1), labeled (Page 1), or with totals (Page 1 of 10), and choose header or footer placement.",
+      },
+      {
+        question: "Can I adjust where the number sits near the page edge?",
+        answer:
+          "Yes. You can configure horizontal alignment (left, center, right), top or bottom placement, font size, and margin distance.",
+      },
+      {
+        question: "Does adding page numbers change existing PDF text?",
+        answer:
+          "No. Existing pages stay intact and page numbers are stamped cleanly as vector text on top.",
       },
     ],
   },
   "unlock-pdf": {
-    h1: "Unlock Password-Protected PDF Files",
-    primaryKeyword: "unlock PDF",
-    secondaryKeywords: [
-      "remove PDF password",
-      "PDF password remover",
-      "decrypt PDF with password",
-    ],
+    h1: "Unlock PDF Online Free",
+    primaryKeyword: "unlock pdf",
+    secondaryKeywords: ["remove pdf password", "unlock pdf online", "unlock pdf free"],
     longTailKeywords: [
-      "unlock protected PDF with password",
-      "remove known password from PDF online free",
-      "decrypt authorized PDF locally in browser",
+      "password remover pdf",
+      "decrypt pdf online",
+      "remove known password from pdf",
     ],
     shortDescription:
-      "Unlock PDF documents you are authorized to access. Enter the required password and download your decrypted PDF locally without registration.",
+      "Remove the password from a PDF you own or have permission to use, then download the unlocked copy locally.",
     steps: [
-      "Open the isolated Unlock PDF workspace.",
-      "Select a password-protected PDF document up to 20 MB.",
-      "Enter the authorized document password and confirm authorization.",
-      "Decrypt locally in your browser and download the unlocked PDF.",
+      "Select the password-protected PDF file inside the Unlock PDF workspace.",
+      "Enter the valid document password and confirm that you are authorized to unlock the file.",
+      "Click Unlock PDF to decrypt locally in your browser and download the unlocked PDF.",
     ],
     settingsInfo: [
-      "Remove protection from a supported PDF with the current password.",
-      "After five incorrect passwords, wait one minute to try again.",
+      "Decrypts standard password-protected PDFs when the authorized password is provided.",
+      "Enforces a 5-attempt limit with a 60-second cooldown on wrong passwords.",
+      "Verifies the output opens without a password before enabling download.",
     ],
     useCases: [
-      "Removing the open password from bank statements, tax forms, or payslips you own so you can print or archive them.",
-      "Unlocking authorized PDFs before merging, splitting, or compressing them.",
+      "Remove the open password from your own bank statements, payslips, or tax records for archiving.",
+      "Unlock authorized PDFs so you can merge, split, or compress them.",
+      "Prepare an accessible copy of an internal report you own before printing.",
     ],
     outputQualityInfo:
-      "Decryption removes encryption wrappers while keeping all pages, text, and graphics identical to the original document.",
+      "Decryption removes password encryption wrappers via QPDF WebAssembly without re-rendering pages or altering text and graphics.",
+    limitationsInfo: `Requires the valid authorized password—PDFToolkit does not crack or bypass unknown passwords. Certificate encryption, DRM-protected files, and XFA forms are not supported. Supports files up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} on desktop.`,
     securityPrivacyInfo:
-      "Decryption runs 100% locally in your browser via QPDF WebAssembly. Your password and document contents are never transmitted to any server or analytics tool.",
+      "Decryption executes 100% locally in your browser using QPDF WebAssembly. Your PDF and password stay in short-lived browser memory only and are never sent to servers, analytics, or storage.",
     benefits: [
-      "Client-side decryption ensures passwords never leave your device.",
-      "Verifies that the unlocked PDF opens cleanly without a password.",
-      "No registration and no server storage.",
+      "100% local QPDF WebAssembly decryption",
+      "Zero server transmission of passwords",
+      "Preserves original page fidelity",
+      "Verifies unlocked output before download",
     ],
     faqs: [
       {
-        question: "Can Unlock PDF bypass or crack an unknown password?",
+        question: "Can Unlock PDF remove an unknown password without knowing it?",
         answer:
-          "No. PDFToolkit only decrypts PDF documents when you provide the authorized password. It does not crack or bypass unknown passwords.",
+          "No. PDFToolkit only removes password protection from PDFs when you supply the valid authorized password. It does not crack or bypass unknown passwords.",
       },
       {
         question: "Is my PDF password sent to a server?",
         answer:
-          "Never. Decryption runs locally in your browser using QPDF WebAssembly, and passwords are never logged or transmitted.",
+          "Never. Decryption runs locally inside your browser using QPDF WebAssembly, and passwords are cleared from memory after processing.",
+      },
+      {
+        question: "Why is there a 5-attempt limit on incorrect passwords?",
+        answer:
+          "The workspace enforces up to 5 incorrect password attempts followed by a 60-second cooldown as a standard safety control.",
+      },
+      {
+        question: "Will unlocking a PDF preserve any digital signatures?",
+        answer:
+          "Removing encryption modifies the PDF structure and can invalidate existing cryptographic signatures or document certifications.",
       },
     ],
   },
   "protect-pdf": {
-    h1: "Password Protect PDF Files Online for Free",
-    primaryKeyword: "protect PDF",
-    secondaryKeywords: [
-      "password protect PDF",
-      "encrypt PDF online",
-      "add password to PDF",
-    ],
+    h1: "Protect PDF with Password Online Free",
+    primaryKeyword: "password protect pdf",
+    secondaryKeywords: ["protect pdf online", "encrypt pdf online", "add password to pdf"],
     longTailKeywords: [
-      "lock PDF with password online free",
-      "AES-256 PDF encryption in browser",
-      "encrypt sensitive PDF without uploading",
+      "secure pdf file",
+      "lock pdf online",
+      "pdf password protection free",
+      "aes-256 pdf encryption in browser",
     ],
     shortDescription:
-      "Protect your PDF documents with AES-256 password encryption. Choose a strong password and download your encrypted PDF online for free.",
+      "Lock your PDF with strong AES-256 password encryption in your browser to keep private documents safe before sharing.",
     steps: [
-      "Open the isolated Protect PDF workspace.",
-      "Select a PDF document up to 20 MB.",
-      "Enter and confirm a strong password (12–64 characters) and optional document permission controls.",
-      "Encrypt locally with AES-256 and download your protected PDF.",
+      "Select a PDF file inside the isolated Protect PDF workspace.",
+      "Enter and confirm a strong password (12–64 characters) or use the built-in generator, and choose optional permissions.",
+      "Click Protect PDF to encrypt locally with AES-256 and download your secured file.",
     ],
     settingsInfo: [
-      "Protect the file with AES-256 encryption on your device.",
-      "Generate a password or use your own.",
-      "Set optional permissions for printing, copying, and editing.",
+      "Applies AES-256 (PDF 2.0 / Revision 6) password encryption locally.",
+      "Includes a built-in strong password generator.",
+      "Supports optional permission restrictions for printing, copying, and modifying.",
+      "Verifies the encrypted output with your password before download.",
     ],
     useCases: [
-      "Securing contracts, financial statements, medical records, and IDs before emailing.",
-      "Restricting unauthorized copying or editing on distributed PDF reports.",
+      "Lock tax documents, financial statements, and payroll files before emailing.",
+      "Password-protect legal contracts, IDs, and medical records for client sharing.",
+      "Restrict copying or editing on distributed PDF proposals and training guides.",
     ],
     outputQualityInfo:
-      "Encryption secures the PDF container without altering page layout, text sharpness, or embedded images.",
+      "AES-256 encryption secures the PDF container structurally without altering page dimensions, selectable text, or embedded images.",
+    limitationsInfo: `Passwords must be 12–64 characters for strong protection. Supported on PDFs up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} on desktop. Remember to save your password safely—PDFToolkit never stores passwords and cannot recover forgotten ones.`,
     securityPrivacyInfo:
-      "AES-256 encryption executes locally in your browser inside the ad-free workspace. Neither your PDF nor your password ever leaves your device.",
+      "Encryption runs completely in your browser via QPDF WebAssembly inside the ad-free workspace. Neither your PDF nor your password ever leaves your device.",
     benefits: [
-      "Strong AES-256 Revision 6 encryption in-browser.",
-      "Built-in password generator and optional permission controls.",
-      "No account, no upload, and no watermarks.",
+      "AES-256 Revision 6 encryption",
+      "Passwords stay strictly in browser memory",
+      "Optional printing & copying permissions",
+      "Free with no account or upload",
     ],
     faqs: [
       {
-        question: "What encryption standard does Protect PDF use?",
+        question: "What encryption strength does Protect PDF use?",
         answer:
-          "Protect PDF uses AES-256 (PDF 2.0 / Revision 6) encryption locally in your browser via QPDF WebAssembly.",
+          "Protect PDF encrypts your document with AES-256 (PDF 2.0 / Revision 6) locally in your browser using QPDF WebAssembly.",
       },
       {
-        question: "Can PDFToolkit recover my password if I forget it?",
+        question: "Can PDFToolkit recover my password if I lose it?",
         answer:
-          "No. Because encryption runs locally and passwords are never stored or transmitted, you must save your password securely.",
+          "No. Because encryption runs locally in your browser and passwords are never saved or transmitted, keep a secure backup of your password.",
+      },
+      {
+        question: "Does Protect PDF upload my document or password anywhere?",
+        answer:
+          "Never. Both the PDF file and your password stay in temporary browser memory inside the ad-free workspace and are cleared when you reset or close the tab.",
+      },
+      {
+        question: "Can I also restrict printing or copying text?",
+        answer:
+          "Yes. Optional permission settings let you control printing, content copying, and document modification alongside the open password.",
+      },
+    ],
+  },
+  "compress-image": {
+    h1: "Compress Image Online Free",
+    primaryKeyword: "compress image",
+    secondaryKeywords: [
+      "image compressor",
+      "free online image compressor",
+      "no upload image compressor",
+      "reduce image size",
+      "compress jpg png webp",
+    ],
+    longTailKeywords: [
+      "compress image to 20kb",
+      "compress image to 50kb",
+      "compress image to 100kb",
+      "reduce photo size in kb online free",
+    ],
+    shortDescription:
+      "Free online image compressor with no server upload. Reduce JPG, JPEG, PNG and WebP file sizes in your browser using quality sliders or KB targets.",
+    steps: [
+      "Open the ad-free Compress Image workspace.",
+      "Select up to 10 JPG, PNG, or WebP images from your device.",
+      "Choose Recommended mode, Custom Quality (or PNG color reduction), or a Target File Size preset such as 20 KB, 50 KB, or 100 KB.",
+      "Review the before-and-after size comparison and download your optimized image or ZIP bundle.",
+    ],
+    settingsInfo: [
+      "Recommended mode balances file size reduction and visual clarity automatically.",
+      "Custom Quality mode provides a 10–100% quality slider for JPG and WebP, and lossless optimization or color-palette reduction for PNG.",
+      "Target File Size mode iteratively optimizes quality—and dimensions only when you enable it—toward 10 KB–2 MB targets.",
+      "Supports batch compression with individual downloads or a single ZIP archive.",
+    ],
+    useCases: [
+      "Shrinking passport photos, signatures, and ID scans to meet 20 KB, 50 KB, or 100 KB online application limits.",
+      "Optimizing product photos, blog banners, and portfolio images for faster page loads.",
+      "Reducing large camera photos before sharing over email or messaging apps.",
+    ],
+    outputQualityInfo:
+      "Lossy JPG and WebP compression reduces file size by trading imperceptible detail, while PNG compression supports both lossless metadata stripping and indexed color-palette reduction. Exact target KB sizes depend on image dimensions and visual complexity.",
+    limitationsInfo: `Supports JPG, JPEG, PNG, and WebP up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxImageFileSizeBytes)} per file, 12,000 × 12,000 px, 40 MP, and 10 files per batch on desktop (lower caps apply on mobile). Animated WebP or APNG files export as static single-frame images.`,
+    securityPrivacyInfo:
+      "All image decoding, compression, and ZIP bundling run locally inside your browser using Canvas and Web Workers. Your images never leave your device.",
+    benefits: [
+      "Recommended, custom quality, and KB/MB target modes",
+      "Honest PNG lossless and color-reduction controls",
+      "Before-and-after preview and byte savings summary",
+      "100% browser-based with zero watermarks",
+    ],
+    faqs: [
+      {
+        question: "How do I compress an image to 20 KB or 50 KB?",
+        answer:
+          "Choose Target File Size mode, click the 20 KB or 50 KB preset (or enter a custom KB value), and optionally enable dimension scaling if your photo has very high pixel resolution.",
+      },
+      {
+        question: "Why can't every image reach 10 KB without resizing?",
+        answer:
+          "A high-resolution photo contains millions of pixels; even at low encoding quality it may exceed 10 KB unless dimensions are also reduced. If a target cannot be reached cleanly, PDFToolkit returns the closest achievable result.",
+      },
+      {
+        question: "How does PNG compression differ from JPG compression?",
+        answer:
+          "PNG is natively lossless, so a standard JPEG quality slider does not apply. PDFToolkit lets you choose lossless metadata optimization or explicit color-palette reduction (16 to 256 colors) to shrink PNG files.",
+      },
+      {
+        question: "Are my photos uploaded to a server?",
+        answer:
+          "No. Compression runs completely inside your browser workspace with no permanent storage or external uploads.",
+      },
+    ],
+  },
+  "resize-image": {
+    h1: "Resize Image Online Free",
+    primaryKeyword: "resize image",
+    secondaryKeywords: [
+      "image resizer",
+      "free image resizer",
+      "image size changer",
+      "resize photo online",
+      "change image dimensions",
+    ],
+    longTailKeywords: [
+      "resize image in pixels",
+      "resize image by percentage",
+      "resize image without cropping",
+      "resize photo for application form",
+    ],
+    shortDescription:
+      "Free online image resizer to change photo dimensions in pixels or percentage without losing aspect ratio. Browser-only resizing for JPG, PNG and WebP.",
+    steps: [
+      "Open the Resize Image workspace and select one or more JPG, PNG, or WebP images.",
+      "Choose resize by pixels, percentage, fit within dimensions, or fill dimensions, or pick a social/web preset.",
+      "Toggle aspect ratio lock and optional upscaling protection, then click Resize Image to download.",
+    ],
+    settingsInfo: [
+      "Resize by exact pixel width/height, percentage (1–1000%), Fit-within, or Fill-cover modes.",
+      "Quick dimension presets including 1920×1080, 1280×720, 1080×1080, 1080×1350, 1080×1920, 800×600, and 512×512.",
+      "Lock or unlock aspect ratio and prevent accidental upscaling of smaller photos.",
+      "Supports batch resizing up to 10 images with ZIP archive download.",
+    ],
+    useCases: [
+      "Matching exact pixel dimensions required by university, visa, or job application portals.",
+      "Preparing consistent 1080×1080 or 1080×1920 graphics for social posts and stories.",
+      "Downscaling oversized camera photos into web-ready 1280×720 or 1920×1080 assets.",
+    ],
+    outputQualityInfo:
+      "Multi-step high-quality canvas resampling keeps downscaled images sharp. Note that enlarging an image beyond its original pixel dimensions does not automatically restore lost detail.",
+    limitationsInfo: `Supports JPG, JPEG, PNG, and WebP up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxImageFileSizeBytes)} per file and 12,000 × 12,000 px (40 MP) on desktop.`,
+    securityPrivacyInfo:
+      "All resizing and resampling execute locally in your browser inside the ad-free workspace.",
+    benefits: [
+      "Pixels, percentage, fit, and fill resize modes",
+      "Aspect ratio lock and upscaling guard",
+      "Multi-step high-quality downscaling",
+      "Batch resize with ZIP download",
+    ],
+    faqs: [
+      {
+        question: "How do I resize an image without distorting it?",
+        answer:
+          "Keep 'Aspect ratio locked' enabled and enter either the desired width or height; the other dimension adjusts proportionally.",
+      },
+      {
+        question: "Does making a small image larger improve its sharpness?",
+        answer:
+          "No. Upscaling interpolates new pixels from existing ones and cannot recover fine detail that was not captured in the original image.",
+      },
+      {
+        question: "Can I resize multiple photos to the same dimensions at once?",
+        answer:
+          "Yes. Upload up to 10 images on desktop, choose your target dimensions or percentage, and download them individually or as a ZIP bundle.",
+      },
+    ],
+  },
+  "crop-image": {
+    h1: "Crop Image Online Free",
+    primaryKeyword: "crop image",
+    secondaryKeywords: [
+      "crop image online",
+      "free photo cropper",
+      "image cropper with presets",
+      "photo crop online",
+      "crop picture",
+    ],
+    longTailKeywords: [
+      "crop image to 1:1 square",
+      "crop photo to 16:9 online free",
+      "crop image to exact pixels",
+    ],
+    shortDescription:
+      "Crop images and photos in seconds for free directly in your browser. Drag to crop, set custom pixel sizes, or use 1:1, 16:9, 4:3 and 4:5 presets.",
+    steps: [
+      "Open the Crop Image workspace and select a JPG, PNG, or WebP image.",
+      "Drag or resize the crop frame, pick an aspect ratio preset (Original, Freeform, 1:1, 4:3, 3:2, 16:9, 9:16, 4:5), or enter exact pixel coordinates.",
+      "Click Crop Image and download your trimmed photo.",
+    ],
+    settingsInfo: [
+      "Interactive drag-and-resize crop box with mouse, touch, and keyboard arrow support.",
+      "Aspect ratio presets: Original, Freeform, 1:1, 4:3, 3:2, 16:9, 9:16, and 4:5.",
+      "Direct pixel inputs for X, Y, width, and height plus zoom and reset controls.",
+      "Export in the original format or convert to JPG, PNG, or WebP.",
+    ],
+    useCases: [
+      "Trimming unwanted borders, screenshots, or background clutter from photos.",
+      "Framing profile avatars to 1:1 squares or widescreen banners to 16:9.",
+      "Preparing 4:5 portrait crops and 9:16 vertical mobile frames.",
+    ],
+    outputQualityInfo:
+      "Cropping extracts the exact pixel region you select without scaling unless you request custom output dimensions.",
+    limitationsInfo: `Processes 1 image at a time up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxImageFileSizeBytes)} and 12,000 × 12,000 px (40 MP) on desktop.`,
+    securityPrivacyInfo:
+      "Interactive cropping and image export happen entirely on your device in your browser.",
+    benefits: [
+      "Interactive drag, resize, zoom, and keyboard controls",
+      "8 standard aspect ratio presets plus freeform",
+      "Exact pixel coordinate precision",
+      "Works smoothly on desktop and mobile touchscreens",
+    ],
+    faqs: [
+      {
+        question: "Can I crop an image to exact pixel dimensions?",
+        answer:
+          "Yes. Use the custom width and height pixel fields alongside the visual crop box to lock in exact dimensions.",
+      },
+      {
+        question: "Does cropping reduce quality of the kept area?",
+        answer:
+          "Cropping keeps the pixels inside your selection intact. Choose PNG for lossless output or high quality (90–95%) for JPG and WebP.",
+      },
+    ],
+  },
+  "jpg-to-png": {
+    h1: "JPG to PNG Converter",
+    primaryKeyword: "jpg to png",
+    secondaryKeywords: ["jpeg to png", "jpg converter", "convert jpg to png online"],
+    longTailKeywords: [
+      "convert jpg to png online free",
+      "batch jpg to png converter",
+      "change jpeg photo to png",
+    ],
+    shortDescription:
+      "Convert JPG and JPEG images into PNG files online. Preview and download your converted images for free.",
+    steps: [
+      "Open the JPG to PNG workspace and select up to 10 JPG or JPEG files.",
+      "Optionally adjust dimensions or strip metadata.",
+      "Click Convert to PNG and download your lossless PNG file or ZIP archive.",
+    ],
+    settingsInfo: [
+      "Batch converts up to 10 JPG/JPEG files at once.",
+      "Preserves camera EXIF orientation automatically.",
+      "Optional dimension resizing and metadata removal.",
+    ],
+    useCases: [
+      "Converting JPG graphics into PNG before editing in design tools that prefer lossless raster layers.",
+      "Preparing PNG assets for workflows or portals that specifically require `.png` uploads.",
+    ],
+    outputQualityInfo:
+      "Outputs standard lossless PNG images at the original pixel resolution. Note that converting a previously compressed JPG into PNG prevents further compression loss, but does not restore detail already discarded by the original JPEG.",
+    limitationsInfo: `Accepts JPG and JPEG files up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxImageFileSizeBytes)} per image and 10 images per batch on desktop. PNG files are typically larger than the source JPGs.`,
+    securityPrivacyInfo:
+      "Conversion runs locally inside your browser workspace with zero server uploads.",
+    benefits: [
+      "Automatic EXIF orientation correction",
+      "Optional resize during conversion",
+      "Batch conversion with ZIP download",
+      "No registration or watermarks",
+    ],
+    faqs: [
+      {
+        question: "Does converting JPG to PNG improve image quality?",
+        answer:
+          "No. Converting JPG to PNG preserves the current visual quality without additional JPEG compression, but it cannot recover detail that was already lost when the JPG was created.",
+      },
+      {
+        question: "Why is the converted PNG larger than my JPG?",
+        answer:
+          "PNG uses lossless compression while JPG uses lossy compression, so photographic images almost always take more bytes in PNG format.",
+      },
+    ],
+  },
+  "png-to-jpg": {
+    h1: "PNG to JPG Converter",
+    primaryKeyword: "png to jpg",
+    secondaryKeywords: ["png to jpeg", "png converter", "convert png to jpg online"],
+    longTailKeywords: [
+      "convert transparent png to jpg",
+      "png to jpg with white background",
+      "reduce png size by converting to jpg",
+    ],
+    shortDescription:
+      "Convert PNG images into JPG files online. Choose image quality and a background color for transparent areas.",
+    steps: [
+      "Open the PNG to JPG workspace and select one or more PNG files.",
+      "Adjust JPG output quality (10–100%) and choose a background fill color (defaults to white) for transparent areas.",
+      "Click Convert to JPG and save your files individually or as a ZIP bundle.",
+    ],
+    settingsInfo: [
+      "Configurable JPG quality slider from 10% to 100%.",
+      "Customizable background fill color (defaulting to white #FFFFFF) for transparent PNG pixels.",
+      "Optional resize and metadata stripping during conversion.",
+    ],
+    useCases: [
+      "Turning large PNG screenshots and photos into compact JPGs for email or web upload.",
+      "Converting transparent PNG logos or signatures onto a clean white background for forms that only accept JPG.",
+    ],
+    outputQualityInfo:
+      "JPG does not support alpha transparency, so transparent regions are cleanly composited onto your chosen background color before JPEG encoding.",
+    limitationsInfo: `Accepts PNG files up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxImageFileSizeBytes)} each and 10 files per batch on desktop. Animated APNGs export as static single-frame JPGs.`,
+    securityPrivacyInfo:
+      "All PNG decoding, background compositing, and JPG encoding stay inside your browser.",
+    benefits: [
+      "Custom background fill for transparent PNGs",
+      "Adjustable JPG quality control",
+      "Batch conversion up to 10 PNGs",
+      "100% private browser execution",
+    ],
+    faqs: [
+      {
+        question: "What happens to transparent areas when converting PNG to JPG?",
+        answer:
+          "Because the JPG format does not support transparency, transparent pixels are filled with your selected background color (white by default).",
+      },
+      {
+        question: "Will converting PNG to JPG make the file smaller?",
+        answer:
+          "For photos and rich screenshots, JPG is usually significantly smaller than PNG at 80–90% quality.",
+      },
+    ],
+  },
+  "webp-to-jpg": {
+    h1: "WebP to JPG Converter",
+    primaryKeyword: "webp to jpg",
+    secondaryKeywords: ["webp converter", "convert webp to jpg", "webp to jpeg online"],
+    longTailKeywords: [
+      "convert webp to jpg free",
+      "save webp image as jpg",
+      "batch webp to jpg converter",
+    ],
+    shortDescription:
+      "Convert WebP images to JPG online using a free image converter with adjustable output quality.",
+    steps: [
+      "Open the WebP to JPG workspace and select up to 10 WebP files.",
+      "Set your preferred JPG quality and background color for any transparent pixels.",
+      "Click Convert to JPG and download your compatible JPG files.",
+    ],
+    settingsInfo: [
+      "Adjustable JPG quality from 10% to 100%.",
+      "Background color selector (default white) for transparent WebP images.",
+      "Batch conversion with ZIP archive support.",
+    ],
+    useCases: [
+      "Opening or editing images saved from the web in older software that does not accept `.webp`.",
+      "Uploading photos to application portals or printers that require `.jpg` files.",
+    ],
+    outputQualityInfo:
+      "Decodes WebP frames at full resolution and encodes standard baseline JPGs with configurable quality.",
+    limitationsInfo: `Supports WebP files up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxImageFileSizeBytes)} on desktop. Animated WebP files export as static single-frame JPGs.`,
+    securityPrivacyInfo:
+      "Runs locally in your browser with zero server transmission.",
+    benefits: [
+      "Universal JPG compatibility",
+      "Custom quality and transparency fill",
+      "Batch WebP conversion",
+      "Zero uploads or sign-up",
+    ],
+    faqs: [
+      {
+        question: "Can I convert animated WebP files to JPG?",
+        answer:
+          "JPG is a single-frame format, so animated WebP inputs export as a static JPG using the first frame, with a clear notice in the workspace.",
+      },
+    ],
+  },
+  "webp-to-png": {
+    h1: "WebP to PNG Converter",
+    primaryKeyword: "webp to png",
+    secondaryKeywords: ["convert webp to png", "webp converter", "webp to lossless png"],
+    longTailKeywords: [
+      "convert transparent webp to png",
+      "webp to png online free",
+      "batch webp to png converter",
+    ],
+    shortDescription:
+      "Convert WebP images into PNG files online. Download converted images with transparency where supported.",
+    steps: [
+      "Open the WebP to PNG workspace and choose one or more WebP images.",
+      "Optionally resize dimensions before exporting.",
+      "Click Convert to PNG and download your lossless PNG images.",
+    ],
+    settingsInfo: [
+      "Preserves alpha transparency from transparent WebP images.",
+      "Exports clean lossless PNG files without extra metadata.",
+      "Supports batch conversion up to 10 files.",
+    ],
+    useCases: [
+      "Converting transparent WebP stickers, icons, and graphics into PNG for editing apps.",
+      "Ensuring broad compatibility across legacy document and presentation editors.",
+    ],
+    outputQualityInfo:
+      "Decodes WebP images cleanly and exports lossless PNG with full alpha channel preservation.",
+    limitationsInfo: `Supports WebP files up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxImageFileSizeBytes)} on desktop. Animated WebP inputs produce a static single-frame PNG.`,
+    securityPrivacyInfo:
+      "All WebP decoding and PNG encoding execute inside your browser.",
+    benefits: [
+      "Preserves alpha transparency",
+      "Lossless PNG output",
+      "Batch ZIP download",
+      "Free and private",
+    ],
+    faqs: [
+      {
+        question: "Does WebP to PNG preserve transparency?",
+        answer:
+          "Yes. Alpha transparency in the source WebP image is preserved in the exported PNG.",
+      },
+    ],
+  },
+  "jpg-to-webp": {
+    h1: "JPG to WebP Converter",
+    primaryKeyword: "jpg to webp",
+    secondaryKeywords: ["convert jpg to webp", "jpeg to webp", "webp optimizer"],
+    longTailKeywords: [
+      "convert jpg to webp for website",
+      "reduce jpg size with webp",
+      "batch jpg to webp converter",
+    ],
+    shortDescription:
+      "Convert JPG images into WebP format online. Adjust output quality and optimize images for the web.",
+    steps: [
+      "Open the JPG to WebP workspace and select up to 10 JPG or JPEG photos.",
+      "Adjust the WebP quality slider (default 82%) and optional dimensions.",
+      "Click Convert to WebP and download your web-optimized WebP files.",
+    ],
+    settingsInfo: [
+      "WebP quality slider (10–100%) for balancing size and sharpness.",
+      "Preserves EXIF orientation automatically.",
+      "Optional dimension resizing and batch ZIP download.",
+    ],
+    useCases: [
+      "Speeding up website Core Web Vitals (LCP) by serving smaller WebP assets instead of large JPGs.",
+      "Optimizing blog graphics, hero banners, and e-commerce thumbnails.",
+    ],
+    outputQualityInfo:
+      "WebP typically achieves 20–35% smaller file sizes than equivalent-quality JPEG for web photos.",
+    limitationsInfo: `Supports JPG and JPEG files up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxImageFileSizeBytes)} on desktop.`,
+    securityPrivacyInfo:
+      "Conversion runs locally in your browser without uploading photos to any server.",
+    benefits: [
+      "Smaller web-ready image sizes",
+      "Configurable quality slider",
+      "Batch conversion and ZIP download",
+      "EXIF orientation preserved",
+    ],
+    faqs: [
+      {
+        question: "What quality setting is best for JPG to WebP?",
+        answer:
+          "75% to 85% quality usually gives sharp visual results at a substantially smaller file size than JPG.",
+      },
+    ],
+  },
+  "png-to-webp": {
+    h1: "PNG to WebP Converter",
+    primaryKeyword: "png to webp",
+    secondaryKeywords: ["convert png to webp", "transparent webp", "png optimizer"],
+    longTailKeywords: [
+      "convert transparent png to webp",
+      "png to webp online free",
+      "reduce png size with webp",
+    ],
+    shortDescription:
+      "Convert PNG images into WebP format online with supported transparency and quality settings.",
+    steps: [
+      "Open the PNG to WebP workspace and select up to 10 PNG files.",
+      "Adjust WebP output quality and optional resize settings.",
+      "Click Convert to WebP and download your lightweight WebP files.",
+    ],
+    settingsInfo: [
+      "Preserves full alpha channel transparency in WebP output.",
+      "Adjustable WebP quality control (10–100%).",
+      "Supports batch conversion up to 10 images.",
+    ],
+    useCases: [
+      "Shrinking transparent UI screenshots, logos, and product cutouts for faster websites.",
+      "Replacing heavy RGBA PNGs with compact WebP images while keeping transparent backgrounds.",
+    ],
+    outputQualityInfo:
+      "Encodes transparent WebP images using browser-native WebP support while keeping crisp edges.",
+    limitationsInfo: `Supports PNG files up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxImageFileSizeBytes)} on desktop. Animated APNGs export as static single-frame WebP.`,
+    securityPrivacyInfo:
+      "Processed locally on your device inside the isolated workspace.",
+    benefits: [
+      "Keeps transparent backgrounds intact",
+      "Dramatically smaller than RGBA PNGs",
+      "Batch conversion with ZIP download",
+      "Free with no watermarks",
+    ],
+    faqs: [
+      {
+        question: "Does PNG to WebP keep transparent backgrounds?",
+        answer:
+          "Yes. Transparent regions from your PNG are preserved cleanly in the WebP output.",
       },
     ],
   },
@@ -729,7 +1378,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
 export const TOOL_SEO_REGISTRY: readonly ToolSeoRegistryEntry[] = TOOL_REGISTRY.map(
   (tool) => {
     const content = VERIFIED_TOOL_SEO_CONTENT[tool.id];
-    const indexable = isToolEnabledForRelease(tool);
+    const indexable = isToolEnabledForRelease(tool) && Boolean(content);
     return {
       toolId: tool.id,
       slug: tool.slug,

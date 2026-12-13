@@ -42,10 +42,10 @@ function parsePng(bytes: Uint8Array): {
   const width = readUint32BE(bytes, 16);
   const height = readUint32BE(bytes, 20);
   const colorType = bytes[25] ?? 0;
-  const hasTransparency = colorType === 4 || colorType === 6;
 
-  // Check first 4 KB for APNG acTL chunk without scanning entire file
+  // Check early chunks for APNG (acTL) or indexed palette transparency (tRNS)
   let isAnimated = false;
+  let hasTrns = false;
   const scanLimit = Math.min(bytes.length - 4, 4096);
   for (let i = 24; i < scanLimit; i++) {
     if (
@@ -55,9 +55,19 @@ function parsePng(bytes: Uint8Array): {
       bytes[i + 3] === 0x4c
     ) {
       isAnimated = true;
-      break;
+    }
+    if (
+      bytes[i] === 0x74 &&
+      bytes[i + 1] === 0x52 &&
+      bytes[i + 2] === 0x4e &&
+      bytes[i + 3] === 0x53
+    ) {
+      hasTrns = true;
     }
   }
+
+  const hasTransparency =
+    colorType === 4 || colorType === 6 || (colorType === 3 && hasTrns);
 
   return { width, height, hasTransparency, isAnimated };
 }
@@ -72,8 +82,14 @@ function parseJpg(bytes: Uint8Array): { width: number; height: number } | null {
       offset++;
       continue;
     }
-    // SOF0, SOF1, SOF2
-    if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+    // SOF markers (baseline, extended sequential, progressive, lossless, differential)
+    const isSof =
+      marker >= 0xc0 &&
+      marker <= 0xcf &&
+      marker !== 0xc4 &&
+      marker !== 0xc8 &&
+      marker !== 0xcc;
+    if (isSof) {
       if (offset + 9 >= bytes.length) return null;
       const height = readUint16BE(bytes, offset + 5);
       const width = readUint16BE(bytes, offset + 7);

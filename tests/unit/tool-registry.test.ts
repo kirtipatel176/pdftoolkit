@@ -13,55 +13,75 @@ import {
   searchTools,
 } from "@pdftoolkit/tool-registry";
 
-describe("TOOL_REGISTRY & Phase 5 PDF-Only Release Gating", () => {
-  it("preserves all 32 tool definitions in source while enabling only the 14 PDF tools", () => {
-    expect(RELEASE_CONFIG.RELEASE_SCOPE).toBe("pdf-only");
+const EXPECTED_P0_IMAGE_IDS = [
+  "compress-image",
+  "resize-image",
+  "crop-image",
+  "jpg-to-png",
+  "png-to-jpg",
+  "webp-to-jpg",
+  "webp-to-png",
+  "jpg-to-webp",
+  "png-to-webp",
+] as const;
+
+describe("TOOL_REGISTRY & Phase 6 PDF + P0 Image Release Gating", () => {
+  it("enables all 14 PDF tools and the 9 verified P0 image tools while keeping P1/P2 and application tools planned", () => {
     expect(RELEASE_CONFIG.ENABLE_PDF_TOOLS).toBe(true);
-    expect(RELEASE_CONFIG.ENABLE_IMAGE_TOOLS).toBe(false);
+    expect(RELEASE_CONFIG.ENABLE_IMAGE_TOOLS).toBe(true);
     expect(RELEASE_CONFIG.ENABLE_APPLICATION_TOOLS).toBe(false);
 
-    expect(TOOL_REGISTRY).toHaveLength(32);
     expect(TOOL_REGISTRY.filter((t) => t.category === "pdf")).toHaveLength(14);
-    expect(TOOL_REGISTRY.filter((t) => t.category === "image")).toHaveLength(12);
     expect(TOOL_REGISTRY.filter((t) => t.category === "application")).toHaveLength(6);
 
-    expect(getEnabledTools()).toHaveLength(14);
+    const enabled = getEnabledTools();
+    expect(enabled).toHaveLength(23);
     expect(getToolsByCategory("pdf")).toHaveLength(14);
-    expect(getToolsByCategory("image")).toHaveLength(0);
+    expect(getToolsByCategory("image")).toHaveLength(9);
     expect(getToolsByCategory("application")).toHaveLength(0);
+
+    for (const id of EXPECTED_P0_IMAGE_IDS) {
+      expect(getEnabledToolById(id)).toBeDefined();
+    }
+    expect(getEnabledToolById("heic-to-jpg")).toBeUndefined();
+    expect(getEnabledToolById("remove-background")).toBeUndefined();
+    expect(getEnabledToolById("image-to-text")).toBeUndefined();
   });
 
-  it("has unique IDs, slugs, and PDF-only related tools for all enabled PDF tools", () => {
+  it("has unique IDs, slugs, and verified enabled related tools for all enabled tools", () => {
     const ids = new Set(TOOL_REGISTRY.map((t) => t.id));
     const slugs = new Set(TOOL_REGISTRY.map((t) => t.slug));
-    expect(ids.size).toBe(32);
-    expect(slugs.size).toBe(32);
+    expect(ids.size).toBe(TOOL_REGISTRY.length);
+    expect(slugs.size).toBe(TOOL_REGISTRY.length);
 
     for (const tool of getEnabledTools()) {
       expect(tool.verificationStatus).toBe("verified");
+      expect(tool.publicRoute).toBe(`/${tool.slug}`);
+      expect(tool.workspaceRoute).toBe(`/workspace/${tool.slug}`);
       for (const relId of tool.relatedTools) {
         expect(getEnabledToolById(relId)).toBeDefined();
       }
     }
   });
 
-  it("excludes disabled image/application tools from public search and categories", () => {
+  it("excludes planned P1/P2 and application tools from public search and categories", () => {
     expect(searchTools("heic")).toHaveLength(0);
     expect(searchTools("signature")).toHaveLength(0);
+    expect(searchTools("remove background")).toHaveLength(0);
+    expect(searchTools("compress image", "image").length).toBeGreaterThanOrEqual(1);
     expect(searchTools("compress pdf to 200 kb", "pdf").length).toBeGreaterThanOrEqual(1);
-    expect(getPopularTools().every((t) => t.category === "pdf")).toBe(true);
+    expect(getPopularTools().some((t) => t.category === "pdf")).toBe(true);
+    expect(getPopularTools().some((t) => t.category === "image")).toBe(true);
     expect(getToolById("merge-pdf")?.name).toBe("Merge PDF");
-    expect(getEnabledToolById("compress-image")).toBeUndefined();
-    expect(getEnabledCategories().every((c) => c.enabled)).toBe(true);
-    expect(getEnabledCategories().some((c) => c.slug === "image-tools")).toBe(false);
+    expect(getEnabledCategories().some((c) => c.slug === "image-tools")).toBe(true);
     expect(getEnabledCategories().some((c) => c.slug === "application-tools")).toBe(false);
   });
 });
 
 describe("COMPRESSION_PRESETS", () => {
-  it("preserves all 16 presets while gating image presets behind ENABLE_IMAGE_TOOLS", () => {
-    expect(COMPRESSION_PRESETS).toHaveLength(16);
+  it("enables PDF and P0 image target-size presets", () => {
     expect(getCompressionPresetsByType("pdf")).toHaveLength(8);
-    expect(getCompressionPresetsByType("image")).toHaveLength(0);
+    expect(getCompressionPresetsByType("image")).toHaveLength(11);
+    expect(COMPRESSION_PRESETS.filter((p) => p.targetType === "image")).toHaveLength(11);
   });
 });

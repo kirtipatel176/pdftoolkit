@@ -23,6 +23,8 @@ export type ProcessingStrategy =
   | "hybrid"
   | "server-required";
 
+export type ImageToolGroup = "optimize" | "convert" | "edit" | "advanced";
+
 export type SupportedFormat =
   | "pdf"
   | "jpg"
@@ -30,6 +32,13 @@ export type SupportedFormat =
   | "png"
   | "webp"
   | "heic"
+  | "heif"
+  | "bmp"
+  | "gif"
+  | "tiff"
+  | "avif"
+  | "svg"
+  | "txt"
   | "zip";
 
 export interface ToolFileLimits {
@@ -51,6 +60,7 @@ export interface ToolDefinition {
   slug: string;
   category: ToolCategory;
   accentCategory: ToolBadgeCategory;
+  imageGroup?: ImageToolGroup;
   description: string;
   icon: string;
   keywords: readonly string[];

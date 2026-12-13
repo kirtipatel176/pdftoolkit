@@ -20,31 +20,31 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
   {
     slug: "tools",
     path: "/tools",
-    title: "All PDF Tools",
-    heading: "All Online PDF Tools",
+    title: "All Tools",
+    heading: "All Free Online PDF & Image Tools",
     description:
-      "Browse all 14 verified browser-first PDF tools on PDFToolkit. Free, fast, and no registration required.",
-    seoTitle: "All 14 Free Online PDF Tools | PDFToolkit",
+      "Browse all verified PDF and image tools on PDFToolkit. Free, fast, private browser-based processing with no registration required.",
+    seoTitle: "All Free Online PDF & Image Tools | PDFToolkit",
     seoDescription:
-      "Explore all 14 verified PDF tools on PDFToolkit to merge, split, compress, convert, organize, and protect PDFs.",
+      "Explore all verified PDF and image tools on PDFToolkit to merge, split, compress, resize, crop, convert, and protect files.",
     enabled: RELEASE_CONFIG.ENABLE_PDF_TOOLS,
     filter: (tool) => isToolEnabledForRelease(tool),
     relatedCategories: [
+      "pdf-tools",
+      "image-tools",
       "organize-pdf-tools",
-      "compress-pdf-tools",
       "convert-pdf",
-      "pdf-security",
     ],
     faqs: [
       {
-        question: "Are all PDF tools free to use without registration?",
+        question: "Are all PDF and image tools free to use without registration?",
         answer:
-          "Yes. Every enabled PDF tool on PDFToolkit is free with no account, no subscription, and no watermarks.",
+          "Yes. Every enabled tool on PDFToolkit is free with no account, no subscription, and no watermarks.",
       },
       {
-        question: "Where are my PDF files processed?",
+        question: "Where are my PDF and image files processed?",
         answer:
-          "All 14 PDF tools process your documents locally in your browser inside the ad-free workspace.",
+          "All enabled PDF and image tools process your files locally in your browser inside the ad-free workspace.",
       },
     ],
   },
@@ -157,20 +157,36 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
       },
     ],
   },
-  // Postponed categories preserved for future releases
   {
     slug: "image-tools",
     path: "/image-tools",
     title: "Image Tools",
-    heading: "Online Image Tools",
+    heading: "Free Online Image Tools",
     description:
-      "Compress, resize, crop, rotate, flip, and convert JPG, PNG, WebP, and HEIC images.",
-    seoTitle: "Free Online Image Tools | PDFToolkit",
-    seoDescription: "Browser-first image tools (scheduled for a future release).",
+      "Compress, resize, crop, edit and convert images online using free image tools.",
+    seoTitle: "Free Online Image Tools – Compress, Resize & Convert | PDFToolkit",
+    seoDescription:
+      "Compress, resize, crop, edit and convert JPG, PNG, and WebP images online for free in your browser.",
     enabled: RELEASE_CONFIG.ENABLE_IMAGE_TOOLS,
     filter: (tool) => isToolEnabledForRelease(tool) && tool.category === "image",
-    relatedCategories: ["pdf-tools"],
-    faqs: [],
+    relatedCategories: ["pdf-tools", "convert-pdf", "compress-pdf-tools"],
+    faqs: [
+      {
+        question: "Are PDFToolkit image tools free and private?",
+        answer:
+          "Yes. All enabled image tools are 100% free with no login and process your images locally in your browser.",
+      },
+      {
+        question: "Which image formats are supported?",
+        answer:
+          "The current image tools support JPG/JPEG, PNG, and WebP formats, including batch processing for compression, resizing, and format conversions.",
+      },
+      {
+        question: "What are the image size and dimension limits?",
+        answer:
+          "Desktop limits support up to 20 MB per image, 12,000 × 12,000 pixels, 40 megapixels, and up to 10 images per batch, with conservative limits on mobile devices.",
+      },
+    ],
   },
   {
     slug: "application-tools",

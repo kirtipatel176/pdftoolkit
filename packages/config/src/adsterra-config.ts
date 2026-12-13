@@ -177,7 +177,7 @@ export const ADSTERRA_SOCIAL_BAR: AdsterraScriptUnitConfig = {
     cleanEnvUrl(process.env.NEXT_PUBLIC_ADSTERRA_SOCIAL_BAR_SCRIPT_URL) ||
     "https://bauval.org/14/5768e0c5d49d977ea8f5804c1d861db5",
   dataCfAsync: "false",
-  enabled: false,
+  enabled: true,
 };
 
 export const ADSTERRA_POPUNDER: AdsterraScriptUnitConfig = {
@@ -185,7 +185,7 @@ export const ADSTERRA_POPUNDER: AdsterraScriptUnitConfig = {
     cleanEnvUrl(process.env.NEXT_PUBLIC_ADSTERRA_POPUNDER_SCRIPT_URL) ||
     "https://abscloud.org/1/eaf72c967f47b1333b24cf8ea3bfa975",
   dataCfAsync: "false",
-  enabled: false,
+  enabled: true,
 };
 
 export const ADSTERRA_SMARTLINK: AdsterraSmartlinkConfig = {

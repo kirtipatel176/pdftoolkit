@@ -30,6 +30,8 @@ interface ProcessingSuccessCardProps {
   onDeleteFile: () => void;
   onChangeSettings?: () => void;
   relatedTools?: readonly { id: string; name: string; slug: string }[];
+  originalPreviewUrl?: string;
+  generatedPreviewUrl?: string;
 }
 
 export function ProcessingSuccessCard({
@@ -43,6 +45,8 @@ export function ProcessingSuccessCard({
   onDeleteFile,
   onChangeSettings,
   relatedTools = [],
+  originalPreviewUrl,
+  generatedPreviewUrl,
 }: ProcessingSuccessCardProps) {
   const isCompressionTool =
     result.toolId === "compress-pdf" ||
@@ -114,6 +118,13 @@ export function ProcessingSuccessCard({
           generatedBytes={result.generatedTotalBytes}
           targetSizeBytes={result.targetSizeBytes}
           targetAchieved={result.targetAchieved}
+          inputDimensions={result.inputDimensions}
+          outputDimensions={result.outputDimensions}
+          outputFormat={result.outputFormat}
+          appliedQuality={result.appliedQuality}
+          durationMs={result.durationMs}
+          originalPreviewUrl={originalPreviewUrl}
+          generatedPreviewUrl={generatedPreviewUrl}
           onChangeSettings={onChangeSettings}
         />
       )}

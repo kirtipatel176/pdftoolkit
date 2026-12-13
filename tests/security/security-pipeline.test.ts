@@ -233,13 +233,22 @@ describe("Phase 3 Security Validation Pipeline", () => {
 
   it("enforces page, dimension, stream, and batch resource limits", () => {
     const hugeDims = SecurityValidationPipeline.validateFileBytes({
-      bytes: makeMinimalPng(9000, 9000),
-      filename: "huge.png",
+      bytes: makeMinimalPng(13000, 100),
+      filename: "huge-width.png",
       allowedFormats: ["png"],
-      maxFileSizeBytes: mbToBytes(15),
+      maxFileSizeBytes: mbToBytes(20),
     });
     expect(hugeDims.accepted).toBe(false);
     expect(hugeDims.errorCode).toBe("INVALID_IMAGE_DIMENSIONS");
+
+    const hugeMp = SecurityValidationPipeline.validateFileBytes({
+      bytes: makeMinimalPng(9000, 9000),
+      filename: "huge-mp.png",
+      allowedFormats: ["png"],
+      maxFileSizeBytes: mbToBytes(20),
+    });
+    expect(hugeMp.accepted).toBe(false);
+    expect(hugeMp.errorCode).toBe("PIXEL_LIMIT_EXCEEDED");
 
     const hugeStream = SecurityValidationPipeline.validateFileBytes({
       bytes: makeMinimalValidPdf("3 0 obj\n<< /Length 40000000 >>\nendobj"),

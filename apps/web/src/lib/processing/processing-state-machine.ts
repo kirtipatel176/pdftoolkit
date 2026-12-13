@@ -161,6 +161,14 @@ export const TOOL_PROCESSING_HEADINGS: Record<string, string> = {
   "protect-pdf": "Protecting your PDF",
   "unlock-pdf": "Unlocking your PDF",
   "compress-image": "Compressing your image",
+  "resize-image": "Resizing your image",
+  "crop-image": "Cropping your image",
+  "jpg-to-png": "Converting JPG to PNG",
+  "png-to-jpg": "Converting PNG to JPG",
+  "webp-to-jpg": "Converting WebP to JPG",
+  "webp-to-png": "Converting WebP to PNG",
+  "jpg-to-webp": "Converting JPG to WebP",
+  "png-to-webp": "Converting PNG to WebP",
 };
 
 export const TOOL_SUCCESS_HEADINGS: Record<string, string> = {
@@ -179,6 +187,14 @@ export const TOOL_SUCCESS_HEADINGS: Record<string, string> = {
   "protect-pdf": "Your protected PDF is ready!",
   "unlock-pdf": "Your unlocked PDF is ready!",
   "compress-image": "Your compressed image is ready!",
+  "resize-image": "Your resized image is ready!",
+  "crop-image": "Your cropped image is ready!",
+  "jpg-to-png": "Your PNG image is ready!",
+  "png-to-jpg": "Your JPG image is ready!",
+  "webp-to-jpg": "Your JPG image is ready!",
+  "webp-to-png": "Your PNG image is ready!",
+  "jpg-to-webp": "Your WebP image is ready!",
+  "png-to-webp": "Your WebP image is ready!",
 };
 
 const ALL_STAGES: { id: ProcessingStageId; label: string }[] = [

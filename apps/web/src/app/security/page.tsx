@@ -1,20 +1,34 @@
 import type { Metadata } from "next";
 import { DOMAIN_CONFIG } from "@pdftoolkit/config";
-import { buildBreadcrumbJsonLd } from "@pdftoolkit/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildInfoPageMetadata,
+  buildWebPageJsonLd,
+} from "@pdftoolkit/seo";
 import { InfoPageLayout } from "@/components/layout/info-page-layout";
 
-export const metadata: Metadata = {
-  title: "Security Policy & Vulnerability Reporting | PDFToolkit",
-  description:
-    "PDFToolkit security controls, file validation limits, AES-256 PDF encryption, and vulnerability disclosure guidelines.",
-  alternates: { canonical: `${DOMAIN_CONFIG.canonicalOrigin}/security/` },
-};
+const SECURITY_TITLE = "Security Policy & Vulnerability Reporting | PDFToolkit";
+const SECURITY_DESCRIPTION =
+  "PDFToolkit security controls, file validation limits, AES-256 PDF encryption, and vulnerability disclosure guidelines.";
+
+export const metadata: Metadata = buildInfoPageMetadata({
+  title: SECURITY_TITLE,
+  description: SECURITY_DESCRIPTION,
+  path: "/security",
+});
 
 export default function SecurityPolicyPage() {
-  const jsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", path: "/" },
-    { name: "Security Policy", path: "/security" },
-  ]);
+  const jsonLd = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Security Policy", path: "/security" },
+    ]),
+    buildWebPageJsonLd({
+      title: SECURITY_TITLE,
+      description: SECURITY_DESCRIPTION,
+      path: "/security",
+    }),
+  ];
 
   return (
     <>

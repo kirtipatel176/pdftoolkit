@@ -1,20 +1,33 @@
 import type { Metadata } from "next";
-import { DOMAIN_CONFIG } from "@pdftoolkit/config";
-import { buildBreadcrumbJsonLd } from "@pdftoolkit/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildInfoPageMetadata,
+  buildWebPageJsonLd,
+} from "@pdftoolkit/seo";
 import { InfoPageLayout } from "@/components/layout/info-page-layout";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | PDFToolkit",
-  description:
-    "How PDFToolkit handles files, browser-local processing, temporary memory, analytics consent, and advertisements.",
-  alternates: { canonical: `${DOMAIN_CONFIG.canonicalOrigin}/privacy-policy/` },
-};
+const PRIVACY_TITLE = "Privacy Policy | PDFToolkit";
+const PRIVACY_DESCRIPTION =
+  "How PDFToolkit handles files, browser-local processing, temporary memory, analytics consent, and advertisements.";
+
+export const metadata: Metadata = buildInfoPageMetadata({
+  title: PRIVACY_TITLE,
+  description: PRIVACY_DESCRIPTION,
+  path: "/privacy-policy",
+});
 
 export default function PrivacyPolicyPage() {
-  const jsonLd = buildBreadcrumbJsonLd([
-    { name: "Home", path: "/" },
-    { name: "Privacy Policy", path: "/privacy-policy" },
-  ]);
+  const jsonLd = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Privacy Policy", path: "/privacy-policy" },
+    ]),
+    buildWebPageJsonLd({
+      title: PRIVACY_TITLE,
+      description: PRIVACY_DESCRIPTION,
+      path: "/privacy-policy",
+    }),
+  ];
 
   return (
     <>

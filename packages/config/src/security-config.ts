@@ -79,6 +79,14 @@ export const TOOL_SPECIFIC_LIMITS: Record<
   "protect-pdf": { maxFiles: 1 },
   "unlock-pdf": { maxFiles: 1 },
   "crop-image": { maxFiles: 1 },
+  "compress-image": { maxFiles: 10 },
+  "resize-image": { maxFiles: 10 },
+  "jpg-to-png": { maxFiles: 10 },
+  "png-to-jpg": { maxFiles: 10 },
+  "webp-to-jpg": { maxFiles: 10 },
+  "webp-to-png": { maxFiles: 10 },
+  "jpg-to-webp": { maxFiles: 10 },
+  "png-to-webp": { maxFiles: 10 },
   "heic-to-jpg": { maxFiles: 5 },
 };
 
@@ -123,7 +131,7 @@ export const SECURITY_ERROR_CATALOG: Record<
   INVALID_IMAGE_DIMENSIONS: {
     title: "Invalid image dimensions",
     message:
-      "Image width or height is invalid or exceeds the 8000px maximum dimension.",
+      "Image width or height is invalid or exceeds the 12,000px maximum dimension.",
   },
   MALFORMED_FILE: {
     title: "Malformed file",

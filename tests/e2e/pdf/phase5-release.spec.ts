@@ -2,17 +2,18 @@ import { makeTextHeavyPdf } from "../../fixtures/pdf-fixtures";
 import { test, expect } from "@playwright/test";
 
 const DISABLED_ROUTES = [
-  "/compress-image/",
-  "/workspace/compress-image/",
-  "/image-tools/",
+  "/heic-to-jpg/",
+  "/workspace/heic-to-jpg/",
+  "/remove-background/",
+  "/image-to-text/",
   "/application-tools/",
-  "/resize-image/",
   "/passport-photo-maker/",
 ];
 
 const ENABLED_CATEGORY_ROUTES = [
   "/tools/",
   "/pdf-tools/",
+  "/image-tools/",
   "/organize-pdf-tools/",
   "/compress-pdf-tools/",
   "/convert-pdf/",
@@ -29,8 +30,8 @@ const LEGAL_AND_INFO_ROUTES = [
   "/faq/",
 ];
 
-test.describe("Phase 5: PDF-Only Release Route Regression, Search & SEO", () => {
-  test("disabled image and application routes return HTTP 404", async ({
+test.describe("Phase 5/6 Regression: Route Gating, Search & SEO", () => {
+  test("disabled P1/P2 image and application routes return HTTP 404", async ({
     request,
   }) => {
     for (const route of DISABLED_ROUTES) {
@@ -67,7 +68,7 @@ test.describe("Phase 5: PDF-Only Release Route Regression, Search & SEO", () => 
     }
   });
 
-  test("homepage, navigation, universal search, and footer expose only PDF tools", async ({
+  test("homepage, navigation, universal search, and footer expose enabled PDF and P0 image tools only", async ({
     page,
   }) => {
     await page.goto("/");
@@ -76,16 +77,17 @@ test.describe("Phase 5: PDF-Only Release Route Regression, Search & SEO", () => 
     );
 
     const headerText = await page.locator("header").innerText();
-    expect(headerText).not.toContain("Image Tools");
+    expect(headerText).toContain("PDF TOOLS");
+    expect(headerText).toContain("IMAGE TOOLS");
     expect(headerText).not.toContain("Application");
 
     const footerText = await page.locator("footer").innerText();
-    expect(footerText).not.toContain("Image Tools (12)");
-    expect(footerText).not.toContain("Application Tools (6)");
+    expect(footerText).toContain("All Image Tools (9)");
+    expect(footerText).not.toContain("Application Tools");
 
     const searchInput = page.locator("#universal-tool-search");
     await searchInput.fill("heic");
-    await expect(page.getByText("Matching PDF Tools (0)")).toBeVisible();
+    await expect(page.getByText("Matching Tools (0)")).toBeVisible();
 
     await searchInput.fill("compress pdf to 200 kb");
     await expect(
@@ -93,7 +95,7 @@ test.describe("Phase 5: PDF-Only Release Route Regression, Search & SEO", () => 
     ).toBeVisible();
   });
 
-  test("sitemap.xml contains only enabled PDF, category, and legal routes", async ({
+  test("sitemap.xml contains only enabled PDF, P0 image, category, and legal routes", async ({
     request,
   }) => {
     const res = await request.get("/sitemap.xml");
@@ -101,9 +103,14 @@ test.describe("Phase 5: PDF-Only Release Route Regression, Search & SEO", () => 
     const xml = await res.text();
     expect(xml).toContain("https://pdftoolkit.in/merge-pdf/");
     expect(xml).toContain("https://pdftoolkit.in/protect-pdf/");
+    expect(xml).toContain("https://pdftoolkit.in/image-tools/");
+    expect(xml).toContain("https://pdftoolkit.in/compress-image/");
+    expect(xml).toContain("https://pdftoolkit.in/resize-image/");
+    expect(xml).toContain("https://pdftoolkit.in/crop-image/");
+    expect(xml).toContain("https://pdftoolkit.in/jpg-to-png/");
     expect(xml).toContain("https://pdftoolkit.in/privacy-policy/");
-    expect(xml).not.toContain("/compress-image");
-    expect(xml).not.toContain("/image-tools");
+    expect(xml).not.toContain("/heic-to-jpg");
+    expect(xml).not.toContain("/remove-background");
     expect(xml).not.toContain("/application-tools");
     expect(xml).not.toContain("/workspace/");
   });

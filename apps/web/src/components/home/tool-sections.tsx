@@ -1,7 +1,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Cpu, Shield, Zap } from "lucide-react";
-import { getEnabledTools, getPopularTools } from "@pdftoolkit/tool-registry";
+import {
+  getEnabledTools,
+  getPopularTools,
+  getToolsByCategory,
+} from "@pdftoolkit/tool-registry";
 import type { ToolDefinition } from "@pdftoolkit/types";
 import { ToolCard } from "@/components/tools/tool-card";
 
@@ -39,12 +43,47 @@ function ToolSectionBlock({ id, title, subtitle, tools }: SectionBlockProps) {
 }
 
 export function AllPdfToolsSection() {
-  const allEnabled = getEnabledTools();
+  const pdfTools = getToolsByCategory("pdf");
   return (
     <section id="pdf-tools" className="scroll-mt-20 pb-10 pt-2">
       <div className="container-pdftoolkit">
         <div className="grid grid-cols-1 gap-[var(--grid-gap)] sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {allEnabled.map((tool) => (
+          {pdfTools.map((tool) => (
+            <ToolCard key={tool.id} tool={tool} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ImageToolsHomeSection() {
+  const imageTools = getToolsByCategory("image");
+  if (imageTools.length === 0) return null;
+
+  return (
+    <section id="image-tools" className="scroll-mt-20 py-10">
+      <div className="container-pdftoolkit">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-normal text-[var(--color-heading)] sm:text-[32px] sm:leading-[40px]">
+              Image Tools
+            </h2>
+            <p className="mt-1.5 text-sm text-[var(--color-muted)]">
+              Compress, resize, crop, and convert JPG, PNG, and WebP images right in your browser.
+            </p>
+          </div>
+          <Link
+            href="/image-tools"
+            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-[var(--color-primary)] hover:underline"
+          >
+            View all {imageTools.length} image tools
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-[var(--grid-gap)] sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          {imageTools.map((tool) => (
             <ToolCard key={tool.id} tool={tool} />
           ))}
         </div>
@@ -58,8 +97,8 @@ export function PopularToolsSection() {
   return (
     <ToolSectionBlock
       id="popular"
-      title="Popular PDF Tools"
-      subtitle="Most-used PDF utilities for merging, splitting, compressing, and converting."
+      title="Popular Tools"
+      subtitle="Most-used utilities for merging, splitting, compressing, resizing, and converting."
       tools={popularTools}
     />
   );
@@ -73,7 +112,7 @@ export function RemainingPdfToolsSection() {
   return (
     <ToolSectionBlock
       id="more-pdf-tools"
-      title="More PDF Tools"
+      title="More Tools"
       subtitle="Organize pages, add page numbers, convert PNGs, and encrypt or unlock PDFs."
       tools={remaining}
     />
@@ -81,24 +120,24 @@ export function RemainingPdfToolsSection() {
 }
 
 export function HowItWorksSection() {
+  const totalTools = getEnabledTools().length;
   const steps = [
     {
       num: "1",
-      title: "Select your PDF files",
-      detail:
-        "Choose any of the 14 PDF tools and pick files directly from your device inside the isolated workspace.",
+      title: "Select your files",
+      detail: `Choose any of the ${totalTools} PDF and image tools and pick files directly from your device inside the isolated workspace.`,
     },
     {
       num: "2",
       title: "Configure and process locally",
       detail:
-        "Set page ranges, compression quality or target size, or AES-256 encryption — all processed in your browser.",
+        "Set page ranges, compression quality or target size, crop/resize dimensions, or format conversion — all processed in your browser.",
     },
     {
       num: "3",
       title: "Verify and download",
       detail:
-        "Every generated PDF, image, or ZIP bundle is structurally validated before your Download Now button unlocks.",
+        "Every generated PDF, image, or ZIP bundle is structurally validated before your Download button unlocks.",
     },
   ];
 
@@ -147,7 +186,7 @@ export function PlatformBenefitsSection() {
       bg: "bg-[#2563EB]",
       title: "WebAssembly & Worker Powered",
       detail:
-        "Compression and AES-256 encryption run in dedicated Web Workers so your browser stays responsive.",
+        "Compression, image processing, and AES-256 encryption run in dedicated Web Workers so your browser stays responsive.",
     },
     {
       Icon: Shield,
@@ -161,7 +200,7 @@ export function PlatformBenefitsSection() {
       bg: "bg-[#F97316]",
       title: "Instant Browser Execution",
       detail:
-        "Skip slow server upload queues for supported PDF workflows within device limits.",
+        "Skip slow server upload queues for supported PDF and image workflows within device limits.",
     },
     {
       Icon: CheckCircle2,
@@ -183,7 +222,7 @@ export function PlatformBenefitsSection() {
             Why use PDFToolkit
           </h2>
           <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-            Engineered for fast everyday PDF work without trading away privacy.
+            Engineered for fast everyday PDF and image work without trading away privacy.
           </p>
         </div>
 
@@ -213,6 +252,10 @@ export function PlatformBenefitsSection() {
 }
 
 export function AboutPlatformSection() {
+  const totalTools = getEnabledTools().length;
+  const pdfCount = getToolsByCategory("pdf").length;
+  const imageCount = getToolsByCategory("image").length;
+
   return (
     <section
       id="about-platform"
@@ -225,28 +268,28 @@ export function AboutPlatformSection() {
               About PDFToolkit
             </p>
             <h2 className="mt-1 text-2xl font-semibold tracking-normal text-[var(--color-heading)] sm:text-[32px] sm:leading-[40px]">
-              The PDF toolkit built for speed and privacy
+              The PDF &amp; image toolkit built for speed and privacy
             </h2>
             <p className="mt-2 text-sm leading-6 text-[var(--color-body)] sm:text-base">
-              PDFToolkit brings 14 essential PDF tools together in one clean
-              browser-first workspace — from merging and organizing pages to
-              QPDF WebAssembly compression and AES-256 password protection —
-              with no accounts, no subscriptions, and no permanent server
-              storage.
+              PDFToolkit brings {pdfCount} essential PDF tools and {imageCount} image
+              processing tools together in one clean browser-first workspace — from
+              merging and QPDF WebAssembly compression to image resizing, cropping,
+              and format conversion — with no accounts, no subscriptions, and no
+              permanent server storage.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link
                 href="/tools/"
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-primary)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
               >
-                <span>Explore All 14 PDF Tools</span>
+                <span>Explore All {totalTools} Tools</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/about/"
+                href="/image-tools/"
                 className="inline-flex h-10 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-transparent px-4 text-sm font-semibold text-[var(--color-body)] transition-colors hover:bg-[var(--color-tertiary)]/50 hover:text-[var(--color-heading)]"
               >
-                Learn About Us
+                Browse Image Tools
               </Link>
             </div>
           </div>
@@ -254,10 +297,10 @@ export function AboutPlatformSection() {
           <div className="grid grid-cols-2 gap-3 lg:col-span-4">
             <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-background)] p-4">
               <p className="text-2xl font-semibold text-[var(--color-heading)]">
-                14
+                {totalTools}
               </p>
               <p className="mt-0.5 text-xs text-[var(--color-muted)]">
-                Verified PDF tools
+                Verified PDF &amp; image tools
               </p>
             </div>
             <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-background)] p-4">
@@ -273,7 +316,7 @@ export function AboutPlatformSection() {
                 20 MB
               </p>
               <p className="mt-0.5 text-xs text-[var(--color-muted)]">
-                Desktop PDF limit
+                Desktop file limit
               </p>
             </div>
             <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-background)] p-4">

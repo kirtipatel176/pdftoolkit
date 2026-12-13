@@ -21,6 +21,8 @@ interface DownloadAdControllerViewProps {
   onCleanup: () => void;
   onChangeSettings?: () => void;
   relatedTools?: readonly { id: string; name: string; slug: string }[];
+  originalPreviewUrl?: string;
+  generatedPreviewUrl?: string;
 }
 
 export function DownloadAdControllerView({
@@ -31,6 +33,8 @@ export function DownloadAdControllerView({
   onCleanup,
   onChangeSettings,
   relatedTools = [],
+  originalPreviewUrl,
+  generatedPreviewUrl,
 }: DownloadAdControllerViewProps) {
   const transactionId = useDownloadStore((s) => s.transactionId);
   const hasDownloadedOnce = useDownloadStore((s) => s.hasDownloadedOnce);
@@ -187,6 +191,8 @@ export function DownloadAdControllerView({
         onChangeSettings?.();
       }}
       relatedTools={relatedTools}
+      originalPreviewUrl={originalPreviewUrl}
+      generatedPreviewUrl={generatedPreviewUrl}
     />
   );
 }

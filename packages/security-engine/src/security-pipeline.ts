@@ -209,7 +209,10 @@ export class SecurityValidationPipeline {
     const img = ImageValidationEngine.validate(
       params.bytes,
       detected as "jpg" | "png" | "webp" | "heic",
-      { maxMegapixels: deviceLimits.maxImageMegapixels }
+      {
+        maxMegapixels: deviceLimits.maxImageMegapixels,
+        allowAnimated: true,
+      }
     );
     if (!img.valid) {
       const isDim = img.reasons.some((r) => r.includes("dimensions"));
@@ -229,6 +232,12 @@ export class SecurityValidationPipeline {
         warnings,
         imageInfo: img,
       };
+    }
+
+    if (img.isAnimatedOrMultiFrame) {
+      warnings.push(
+        "Animated image detected: browser processing will export a static single-frame image."
+      );
     }
 
     return {

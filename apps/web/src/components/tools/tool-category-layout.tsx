@@ -18,17 +18,36 @@ interface ToolCategoryLayoutProps {
 export function ToolCategoryLayout({ categorySlug }: ToolCategoryLayoutProps) {
   const category = getCategoryBySlug(categorySlug);
   const [query, setQuery] = React.useState("");
+  const [typeFilter, setTypeFilter] = React.useState<"all" | "pdf" | "image">(
+    "all"
+  );
 
   const categoryTools = React.useMemo(
     () => (category ? getEnabledTools().filter(category.filter) : []),
     [category]
   );
 
+  const pdfCount = React.useMemo(
+    () => categoryTools.filter((t) => t.category === "pdf").length,
+    [categoryTools]
+  );
+  const imageCount = React.useMemo(
+    () => categoryTools.filter((t) => t.category === "image").length,
+    [categoryTools]
+  );
+
   const filteredTools = React.useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return categoryTools;
-    return categoryTools.filter((tool) =>
-      [
+    return categoryTools.filter((tool) => {
+      if (
+        category?.slug === "tools" &&
+        typeFilter !== "all" &&
+        tool.category !== typeFilter
+      ) {
+        return false;
+      }
+      if (!q) return true;
+      return [
         tool.name,
         tool.description,
         ...tool.keywords,
@@ -37,9 +56,9 @@ export function ToolCategoryLayout({ categorySlug }: ToolCategoryLayoutProps) {
       ]
         .join(" ")
         .toLowerCase()
-        .includes(q)
-    );
-  }, [categoryTools, query]);
+        .includes(q);
+    });
+  }, [category?.slug, categoryTools, query, typeFilter]);
 
   const enabledCategories = getEnabledCategories();
   const related = enabledCategories.filter((c) =>
@@ -135,6 +154,38 @@ export function ToolCategoryLayout({ categorySlug }: ToolCategoryLayoutProps) {
 
       <section className="py-10">
         <div className="container-pdftoolkit">
+          {category.slug === "tools" && imageCount > 0 && (
+            <div
+              role="group"
+              aria-label="Filter directory by tool type"
+              className="mb-6 flex flex-wrap gap-2"
+            >
+              {(
+                [
+                  { id: "all", label: `All Tools (${categoryTools.length})` },
+                  { id: "pdf", label: `PDF Tools (${pdfCount})` },
+                  { id: "image", label: `Image Tools (${imageCount})` },
+                ] as const
+              ).map((tab) => {
+                const active = typeFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setTypeFilter(tab.id)}
+                    className={`min-h-[38px] rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer sm:text-sm ${
+                      active
+                        ? "border-[var(--color-secondary)] bg-[var(--color-secondary)] text-white"
+                        : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-body)] hover:text-[var(--color-heading)]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <div className="grid grid-cols-1 gap-[var(--grid-gap)] sm:grid-cols-2 lg:grid-cols-4">
             {filteredTools.map((tool) => (
               <ToolCard key={tool.id} tool={tool} />

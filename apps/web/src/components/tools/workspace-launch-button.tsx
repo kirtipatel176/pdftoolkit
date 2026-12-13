@@ -36,9 +36,11 @@ export function WorkspaceLaunchButton({
   );
 
   const parsedTarget =
-    slug === "compress-pdf" ? parseCompressTargetQuery(search) : null;
+    slug === "compress-pdf" || slug === "compress-image"
+      ? parseCompressTargetQuery(search)
+      : null;
   const href = parsedTarget
-    ? `/workspace/compress-pdf/?target=${parsedTarget.target}&unit=${parsedTarget.unit}`
+    ? `/workspace/${slug}/?target=${parsedTarget.target}&unit=${parsedTarget.unit}`
     : `/workspace/${slug}/`;
 
   return (

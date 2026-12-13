@@ -1,7 +1,9 @@
 import * as React from "react";
 import {
+  HOMEPAGE_SEO,
   buildFaqJsonLd,
   buildOrganizationJsonLd,
+  buildWebPageJsonLd,
   buildWebsiteJsonLd,
 } from "@pdftoolkit/seo";
 import { HeroSearch } from "@/components/home/hero-search";
@@ -9,6 +11,7 @@ import {
   AboutPlatformSection,
   AllPdfToolsSection,
   HowItWorksSection,
+  ImageToolsHomeSection,
   PlatformBenefitsSection,
 } from "@/components/home/tool-sections";
 import { CompressionPresetsSection } from "@/components/home/compression-presets-section";
@@ -20,6 +23,11 @@ export default function HomePage() {
   const jsonLd = [
     buildWebsiteJsonLd(),
     buildOrganizationJsonLd(),
+    buildWebPageJsonLd({
+      title: HOMEPAGE_SEO.title,
+      description: HOMEPAGE_SEO.description,
+      path: "/",
+    }),
     buildFaqJsonLd(FAQ_ITEMS),
   ];
 
@@ -43,6 +51,8 @@ export default function HomePage() {
       <div className="container-pdftoolkit py-3">
         <AdvertisementSlot placement="HOME_CONTENT" />
       </div>
+
+      <ImageToolsHomeSection />
 
       <CompressionPresetsSection />
 

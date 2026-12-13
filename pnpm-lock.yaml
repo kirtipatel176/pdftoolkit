@@ -50,6 +50,9 @@ importers:
       '@pdftoolkit/download-manager':
         specifier: workspace:*
         version: link:../../packages/download-manager
+      '@pdftoolkit/image-engine':
+        specifier: workspace:*
+        version: link:../../packages/image-engine
       '@pdftoolkit/pdf-engine':
         specifier: workspace:*
         version: link:../../packages/pdf-engine
@@ -183,6 +186,28 @@ importers:
       '@pdftoolkit/utils':
         specifier: workspace:*
         version: link:../utils
+    devDependencies:
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+
+  packages/image-engine:
+    dependencies:
+      '@pdftoolkit/config':
+        specifier: workspace:*
+        version: link:../config
+      '@pdftoolkit/security-engine':
+        specifier: workspace:*
+        version: link:../security-engine
+      '@pdftoolkit/types':
+        specifier: workspace:*
+        version: link:../types
+      '@pdftoolkit/validation-engine':
+        specifier: workspace:*
+        version: link:../validation-engine
+      fflate:
+        specifier: ^0.8.2
+        version: 0.8.4
     devDependencies:
       typescript:
         specifier: ^5.8.2

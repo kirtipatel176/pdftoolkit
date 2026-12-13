@@ -11,9 +11,20 @@ import {
 } from "./registry";
 import {
   SEO_GUIDE_STRUCTURE,
+  getGuideBySlug,
   getPublishedGuides,
+  type GuideSection,
   type SeoGuideOutline,
 } from "./guides";
+import {
+  COMPRESSION_TARGET_PAGES,
+  getCompressionTargetPage,
+  type CompressionTargetPageSpec,
+} from "./compression-pages";
+import {
+  PLANNED_PDF_TOOL_ROADMAP,
+  type PlannedPdfToolSeoSpec,
+} from "./roadmap";
 
 export {
   LAST_MEANINGFUL_SEO_UPDATE,
@@ -24,39 +35,103 @@ export {
   getVerifiedToolSeoContent,
   SEO_GUIDE_STRUCTURE,
   getPublishedGuides,
+  getGuideBySlug,
+  COMPRESSION_TARGET_PAGES,
+  getCompressionTargetPage,
+  PLANNED_PDF_TOOL_ROADMAP,
 };
-export type { VerifiedToolSeoContent, SeoGuideOutline };
+export type {
+  VerifiedToolSeoContent,
+  SeoGuideOutline,
+  GuideSection,
+  CompressionTargetPageSpec,
+  PlannedPdfToolSeoSpec,
+};
 
 export const HOMEPAGE_SEO = {
-  title: "Free Online PDF Tools & PDF Converter | PDFToolkit",
-  h1: "Free Online PDF Tools & Converters",
+  title: "Free Online PDF Tools – Merge, Split & Convert PDF | PDFToolkit",
+  h1: "Free Online PDF Tools for Everyone",
   description:
-    "Merge, split, compress, convert and organize PDF files online for free with PDFToolkit. Easy-to-use PDF tools with no registration required.",
+    "Free online PDF tools to merge, split, compress, convert, rotate and organize PDF files. Use PDFToolkit on mobile, tablet and desktop.",
   canonicalUrl: `${DOMAIN_CONFIG.canonicalOrigin}/`,
   siteName: DOMAIN_CONFIG.brandName,
   ogImage: "/og-image.png",
   primaryKeywords: [
-    "Free PDF tools",
-    "Free PDF converter",
-    "Online PDF tools",
-    "PDF toolkit",
-    "PDF file converter",
-    "Free PDF compressor",
+    "free online pdf tools",
+    "pdf tools online",
+    "free pdf converter",
+    "pdf file converter",
+    "pdf converter online free",
+    "all pdf tools",
   ],
   secondaryKeywords: [
-    "PDF tools without registration",
-    "PDF tools without watermark",
-    "Browser-based PDF tools",
-    "Convert PDF online free",
-    "Merge and split PDF",
-    "Reduce PDF file size",
-    "PDF document tools",
+    "online pdf organizer",
+    "pdf utilities",
+    "pdf document tools",
+    "pdf file tools",
+    "free pdf software online",
+    "pdf tools without registration",
+    "browser-based pdf tools",
+  ],
+} as const;
+
+export const IMAGE_TOOLS_HUB_SEO = {
+  title: "Free Online Image Tools – Compress, Resize & Convert | PDFToolkit",
+  h1: "Free Online Image Tools",
+  description:
+    "Compress, resize, crop, edit and convert images online using free image tools.",
+  canonicalUrl: `${DOMAIN_CONFIG.canonicalOrigin}/image-tools/`,
+  siteName: DOMAIN_CONFIG.brandName,
+  ogImage: "/og-image.png",
+  primaryKeywords: [
+    "free online image tools",
+    "compress image online",
+    "resize image online",
+    "crop image online",
+    "free image converter",
   ],
 } as const;
 
 function normalizeCanonicalPath(path: string): string {
   if (!path || path === "/") return "/";
   return path.endsWith("/") ? path : `${path}/`;
+}
+
+export function buildInfoPageMetadata(params: {
+  title: string;
+  description: string;
+  path: string;
+  ogImage?: string;
+}) {
+  const canonicalUrl = `${DOMAIN_CONFIG.canonicalOrigin}${normalizeCanonicalPath(params.path)}`;
+  const ogImage = params.ogImage ?? "/og-image.png";
+  return {
+    title: params.title,
+    description: params.description,
+    alternates: { canonical: canonicalUrl },
+    openGraph: {
+      title: params.title,
+      description: params.description,
+      url: canonicalUrl,
+      siteName: DOMAIN_CONFIG.brandName,
+      type: "website" as const,
+      locale: "en_US",
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${params.title} — ${DOMAIN_CONFIG.brandName}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      title: params.title,
+      description: params.description,
+      images: [ogImage],
+    },
+  };
 }
 
 export function buildWebsiteJsonLd(): Record<string, unknown> {
@@ -68,6 +143,26 @@ export function buildWebsiteJsonLd(): Record<string, unknown> {
     url: HOMEPAGE_SEO.canonicalUrl,
     description: HOMEPAGE_SEO.description,
     inLanguage: "en",
+  };
+}
+
+export function buildWebPageJsonLd(params: {
+  title: string;
+  description: string;
+  path: string;
+}): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: params.title,
+    description: params.description,
+    url: `${DOMAIN_CONFIG.canonicalOrigin}${normalizeCanonicalPath(params.path)}`,
+    inLanguage: "en",
+    isPartOf: {
+      "@type": "WebSite",
+      name: DOMAIN_CONFIG.brandName,
+      url: HOMEPAGE_SEO.canonicalUrl,
+    },
   };
 }
 
@@ -130,12 +225,50 @@ export function buildSoftwareAppJsonLd(
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript and WebAssembly",
+    isAccessibleForFree: true,
+    inLanguage: "en",
     url: `${DOMAIN_CONFIG.canonicalOrigin}/${tool.slug}/`,
     description: tool.seoDescription,
     offers: {
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
+    },
+  };
+}
+
+export function buildArticleJsonLd(params: {
+  title: string;
+  description: string;
+  path: string;
+  publishedDate: string;
+  modifiedDate: string;
+}): Record<string, unknown> {
+  const url = `${DOMAIN_CONFIG.canonicalOrigin}${normalizeCanonicalPath(params.path)}`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: params.title,
+    description: params.description,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: "en",
+    datePublished: params.publishedDate,
+    dateModified: params.modifiedDate,
+    author: {
+      "@type": "Organization",
+      name: DOMAIN_CONFIG.brandName,
+      url: HOMEPAGE_SEO.canonicalUrl,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: DOMAIN_CONFIG.brandName,
+      logo: {
+        "@type": "ImageObject",
+        url: `${DOMAIN_CONFIG.canonicalOrigin}/icon-512x512.png`,
+        width: 512,
+        height: 512,
+      },
     },
   };
 }

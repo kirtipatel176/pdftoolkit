@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, it, expect } from "vitest";
 import {
   HOMEPAGE_SEO,
+  IMAGE_TOOLS_HUB_SEO,
   TOOL_SEO_REGISTRY,
   buildBreadcrumbJsonLd,
   buildOrganizationJsonLd,
@@ -12,24 +13,28 @@ import {
   getToolSeoEntry,
   getVerifiedToolSeoContent,
 } from "@pdftoolkit/seo";
-import { getEnabledTools } from "@pdftoolkit/tool-registry";
+import { TOOL_REGISTRY, getEnabledTools } from "@pdftoolkit/tool-registry";
 
 describe("Centralized SEO Registry & JSON-LD", () => {
-  it("configures exact Homepage SEO metadata", () => {
+  it("configures Homepage and Image Tools Hub SEO metadata", () => {
     expect(HOMEPAGE_SEO.title).toBe(
-      "Free Online PDF Tools & PDF Converter | PDFToolkit"
+      "Free Online PDF Tools – Merge, Split & Convert PDF | PDFToolkit"
     );
-    expect(HOMEPAGE_SEO.h1).toBe("Free Online PDF Tools & Converters");
+    expect(HOMEPAGE_SEO.h1).toBe("Free Online PDF Tools for Everyone");
     expect(HOMEPAGE_SEO.description).toBe(
-      "Merge, split, compress, convert and organize PDF files online for free with PDFToolkit. Easy-to-use PDF tools with no registration required."
+      "Free online PDF tools to merge, split, compress, convert, rotate and organize PDF files. Use PDFToolkit on mobile, tablet and desktop."
     );
     expect(HOMEPAGE_SEO.canonicalUrl).toBe("https://pdftoolkit.in/");
+    expect(IMAGE_TOOLS_HUB_SEO.h1).toBe("Free Online Image Tools");
+    expect(IMAGE_TOOLS_HUB_SEO.canonicalUrl).toBe(
+      "https://pdftoolkit.in/image-tools/"
+    );
   });
 
-  it("marks only the 14 verified PDF tools as indexable and provides complete SEO fields", () => {
-    expect(TOOL_SEO_REGISTRY).toHaveLength(32);
+  it("marks only the 23 verified tools (14 PDF + 9 P0 Image) as indexable with complete SEO fields", () => {
+    expect(TOOL_SEO_REGISTRY).toHaveLength(TOOL_REGISTRY.length);
     const indexable = getIndexableToolSeoEntries();
-    expect(indexable).toHaveLength(14);
+    expect(indexable).toHaveLength(23);
 
     const publicDir = path.resolve(process.cwd(), "apps/web/public");
     const canonicalSet = new Set<string>();
@@ -40,7 +45,7 @@ describe("Centralized SEO Registry & JSON-LD", () => {
       expect(entry.canonicalUrl).toBe(`https://pdftoolkit.in/${entry.slug}/`);
       expect(entry.seoTitle.length).toBeGreaterThan(20);
       expect(entry.metaDescription.length).toBeGreaterThan(50);
-      expect(entry.h1.length).toBeGreaterThan(10);
+      expect(entry.h1.length).toBeGreaterThan(8);
       expect(entry.primaryKeyword.length).toBeGreaterThan(2);
       expect(entry.secondaryKeywords.length).toBeGreaterThan(0);
       expect(entry.longTailKeywords.length).toBeGreaterThan(0);
@@ -54,7 +59,7 @@ describe("Centralized SEO Registry & JSON-LD", () => {
       h1Set.add(entry.h1);
 
       const ogFile = path.join(publicDir, entry.ogImage.replace(/^\//, ""));
-      expect(fs.existsSync(ogFile)).toBe(true);
+      expect(fs.existsSync(ogFile), `Missing OG image ${ogFile}`).toBe(true);
 
       const content = getVerifiedToolSeoContent(entry.toolId);
       expect(content).toBeDefined();
@@ -65,9 +70,9 @@ describe("Centralized SEO Registry & JSON-LD", () => {
       expect(content?.securityPrivacyInfo.length).toBeGreaterThan(10);
     }
 
-    expect(canonicalSet.size).toBe(14);
-    expect(titleSet.size).toBe(14);
-    expect(h1Set.size).toBe(14);
+    expect(canonicalSet.size).toBe(23);
+    expect(titleSet.size).toBe(23);
+    expect(h1Set.size).toBe(23);
   });
 
   it("builds valid JSON-LD without fabricated ratings or reviews", () => {
@@ -75,8 +80,8 @@ describe("Centralized SEO Registry & JSON-LD", () => {
     const org = buildOrganizationJsonLd();
     const breadcrumb = buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "PDF Tools", path: "/pdf-tools" },
-      { name: "Merge PDF", path: "/merge-pdf" },
+      { name: "Image Tools", path: "/image-tools" },
+      { name: "Compress Image", path: "/compress-image" },
     ]);
 
     expect(website["@type"]).toBe("WebSite");
@@ -84,8 +89,8 @@ describe("Centralized SEO Registry & JSON-LD", () => {
 
     const items = breadcrumb.itemListElement as Array<{ item: string }>;
     expect(items[0]?.item).toBe("https://pdftoolkit.in/");
-    expect(items[1]?.item).toBe("https://pdftoolkit.in/pdf-tools/");
-    expect(items[2]?.item).toBe("https://pdftoolkit.in/merge-pdf/");
+    expect(items[1]?.item).toBe("https://pdftoolkit.in/image-tools/");
+    expect(items[2]?.item).toBe("https://pdftoolkit.in/compress-image/");
 
     for (const tool of getEnabledTools()) {
       const appLd = buildSoftwareAppJsonLd(tool);

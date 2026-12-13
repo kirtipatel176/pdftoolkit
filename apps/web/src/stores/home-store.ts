@@ -8,7 +8,8 @@ export type PdfNavFilter =
   | "organize"
   | "compress"
   | "convert"
-  | "security";
+  | "security"
+  | "image";
 
 interface HomeStoreState {
   searchQuery: string;

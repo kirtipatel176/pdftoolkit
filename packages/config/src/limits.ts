@@ -31,14 +31,14 @@ export function formatDecimalBytes(bytes: number): string {
 
 export const GLOBAL_PROCESSING_LIMITS: GlobalProcessingLimits = {
   maxPdfFileSizeBytes: mbToBytes(20),
-  maxImageFileSizeBytes: mbToBytes(15),
+  maxImageFileSizeBytes: mbToBytes(20),
   maxBatchSizeBytes: mbToBytes(50),
   maxFilesPerBatch: 10,
   maxPdfPagesPerFile: 200,
   maxCombinedPdfPages: 300,
-  maxImageMegapixels: 20,
-  maxImageWidthPx: 8000,
-  maxImageHeightPx: 8000,
+  maxImageMegapixels: 40,
+  maxImageWidthPx: 12_000,
+  maxImageHeightPx: 12_000,
   maxOutputSizeBytes: mbToBytes(50),
   maxConcurrentJobsPerSession: 1,
   maxProcessingDurationSeconds: 60,
@@ -54,30 +54,30 @@ export const DEVICE_PROCESSING_LIMITS: Record<
     deviceClass: "mobile",
     maxPdfFileSizeBytes: mbToBytes(10),
     maxImageFileSizeBytes: mbToBytes(10),
-    maxBatchSizeBytes: mbToBytes(20),
+    maxBatchSizeBytes: mbToBytes(25),
     maxFilesPerBatch: 5,
     maxPdfPagesPerFile: 50,
-    maxImageMegapixels: 12,
+    maxImageMegapixels: 16,
     maxProcessingDurationSeconds: 30,
   },
   tablet: {
     deviceClass: "tablet",
     maxPdfFileSizeBytes: mbToBytes(15),
-    maxImageFileSizeBytes: mbToBytes(12),
-    maxBatchSizeBytes: mbToBytes(30),
+    maxImageFileSizeBytes: mbToBytes(15),
+    maxBatchSizeBytes: mbToBytes(35),
     maxFilesPerBatch: 8,
     maxPdfPagesPerFile: 100,
-    maxImageMegapixels: 16,
+    maxImageMegapixels: 24,
     maxProcessingDurationSeconds: 45,
   },
   desktop: {
     deviceClass: "desktop",
     maxPdfFileSizeBytes: mbToBytes(20),
-    maxImageFileSizeBytes: mbToBytes(15),
+    maxImageFileSizeBytes: mbToBytes(20),
     maxBatchSizeBytes: mbToBytes(50),
     maxFilesPerBatch: 10,
     maxPdfPagesPerFile: 200,
-    maxImageMegapixels: 20,
+    maxImageMegapixels: 40,
     maxProcessingDurationSeconds: 60,
   },
 };
@@ -272,6 +272,31 @@ export const VALIDATION_MESSAGES: Record<
     title: "Processing engine unavailable",
     message:
       "This tool's processing engine is not yet enabled.",
+  },
+  IMAGE_LOAD_FAILED: {
+    title: "Unable to decode image",
+    message:
+      "The selected image could not be decoded. Please verify that the file is not corrupted.",
+  },
+  IMAGE_COMPRESSION_FAILED: {
+    title: "Image compression failed",
+    message: "Unable to compress this image with the selected settings.",
+  },
+  IMAGE_RESIZE_FAILED: {
+    title: "Image resize failed",
+    message: "Unable to resize this image to the requested dimensions.",
+  },
+  IMAGE_CROP_FAILED: {
+    title: "Image crop failed",
+    message: "Unable to crop this image using the selected area.",
+  },
+  IMAGE_CONVERSION_FAILED: {
+    title: "Image conversion failed",
+    message: "Unable to convert this image to the requested format.",
+  },
+  INVALID_CROP_AREA: {
+    title: "Invalid crop area",
+    message: "The crop selection must be inside the image bounds and at least 1×1 pixels.",
   },
 };
 

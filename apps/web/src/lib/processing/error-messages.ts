@@ -108,6 +108,12 @@ const copy: Partial<Record<ProcessingErrorCode, Copy>> = {
   PDF_DECRYPTION_FAILED: ["We couldn’t unlock this PDF", "An unlocked copy couldn’t be created.", "Open the original in a PDF viewer or ask the owner for a fresh copy.", "workspace-banner", true],
   ZIP_GENERATION_FAILED: ["We couldn’t create a ZIP", "The files couldn’t be combined into a single archive.", "Try fewer files or pages.", "workspace-banner", true],
   UNSUPPORTED_PDF_FEATURE: ["This PDF uses an unsupported feature", "This tool can’t handle part of the document.", "Export a fresh copy from your PDF viewer.", "file"],
+  IMAGE_LOAD_FAILED: ["We couldn’t open this image", "The image could not be decoded in this browser.", "Check that the file is not damaged or export a fresh JPG, PNG, or WebP copy.", "file"],
+  IMAGE_COMPRESSION_FAILED: ["We couldn’t compress this image", "Compression stopped before a valid image was created.", "Adjust your compression settings or try another image.", "workspace-banner", true],
+  IMAGE_RESIZE_FAILED: ["We couldn’t resize this image", "The image could not be resized with the requested dimensions.", "Check your width/height values and try again.", "workspace-banner", true],
+  IMAGE_CROP_FAILED: ["We couldn’t crop this image", "The selected crop area could not be exported.", "Adjust the crop selection and try again.", "workspace-banner", true],
+  IMAGE_CONVERSION_FAILED: ["We couldn’t convert this image", "Format conversion stopped before a valid output was created.", "Try a different quality setting or check that the source image is intact.", "workspace-banner", true],
+  INVALID_CROP_AREA: ["Check your crop dimensions", "The crop area must fit inside the image and be at least 1×1 pixels.", "Reset the crop box or reduce the width/height values.", "inline-settings"],
 };
 
 const aliases: Record<string, ProcessingErrorCode> = {
@@ -149,6 +155,10 @@ export function publicProcessingWarnings(warnings: readonly string[]): string[] 
       categories.add("Some form fields may behave differently in the new PDF. Check the form before sharing it.");
     } else if (/unlocked|unencrypted|password protection/i.test(warning)) {
       categories.add("Check whether the new PDF needs password protection before sharing it.");
+    } else if (/animated image/i.test(warning)) {
+      categories.add("Animated image detected: browser processing exports a static single-frame image.");
+    } else if (/closest achievable|enlarging an image|transparent areas|already well-optimized/i.test(warning)) {
+      categories.add(warning);
     } else {
       categories.add("The file is available. Review the result before submitting or sharing it.");
     }
