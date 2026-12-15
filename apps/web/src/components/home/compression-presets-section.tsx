@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { DECIMAL_KB, DECIMAL_MB } from "@pdftoolkit/config";
+import { COMPRESSION_TARGET_PAGES } from "@pdftoolkit/seo";
 import { getCompressionPresetsByType } from "@pdftoolkit/tool-registry";
 import {
   CompressionTargetForm,
@@ -103,10 +104,10 @@ export function CompressionPresetsSection() {
           className="mt-6 border-t border-[#E4E4E7] pt-3"
         >
           <ul className="flex flex-wrap gap-x-5">
-            {presets.map(({ label, target, unit }) => (
-              <li key={label}>
+            {COMPRESSION_TARGET_PAGES.map(({ label, slug }) => (
+              <li key={slug}>
                 <Link
-                  href={`/compress-pdf/?target=${target}&unit=${unit}`}
+                  href={`/${slug}/`}
                   prefetch={false}
                   className="inline-flex min-h-11 items-center text-sm font-medium text-[#CC2025] underline decoration-[#EFA8AA] underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CC2025]"
                 >

@@ -58,8 +58,8 @@ export function AdvertisementConsentBanner() {
         )}
       </div>
       <p className="mt-1 text-xs leading-5 text-[var(--color-muted)]">
-        All PDF tools work without accepting optional cookies. Your PDF files,
-        filenames, and passwords never leave your device.
+        The tools work without optional cookies. PDFToolkit processes the files
+        you select in your browser.
       </p>
 
       {showPreferences && (
@@ -113,7 +113,7 @@ export function AdvertisementConsentBanner() {
               });
               closeConsentPrompt();
             }}
-            className="inline-flex h-9 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary)] px-3 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] cursor-pointer"
+            className="inline-flex h-9 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary-hover)] px-3 text-xs font-semibold text-white hover:brightness-90 cursor-pointer"
           >
             Save Preferences
           </button>
@@ -124,7 +124,7 @@ export function AdvertisementConsentBanner() {
               acceptAll();
               closeConsentPrompt();
             }}
-            className="inline-flex h-9 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary)] px-3 text-xs font-semibold text-white hover:bg-[var(--color-primary-hover)] cursor-pointer"
+            className="inline-flex h-9 items-center justify-center rounded-[var(--radius-button)] bg-[var(--color-primary-hover)] px-3 text-xs font-semibold text-white hover:brightness-90 cursor-pointer"
           >
             Accept All
           </button>

@@ -10,9 +10,9 @@ import {
 import { getEnabledToolById } from "@pdftoolkit/tool-registry";
 import { AdvertisementSlot } from "@/components/ads/advertisement-slot";
 
-const GUIDES_TITLE = "PDF Guides & Tutorials – How to Work with PDFs | PDFToolkit";
+const GUIDES_TITLE = "PDF and Image Guides & Tutorials | PDFToolkit";
 const GUIDES_DESCRIPTION =
-  "Step-by-step guides on merging, splitting, compressing to KB targets, converting, rotating, organizing, and securing PDFs online.";
+  "Step-by-step guides for editing and compressing PDFs, resizing images, and choosing among JPG, PNG and WebP.";
 
 export const metadata: Metadata = buildInfoPageMetadata({
   title: GUIDES_TITLE,
@@ -25,7 +25,7 @@ export default function GuidesIndexPage() {
   const jsonLd = [
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "PDF Guides", path: "/guides/" },
+      { name: "PDF and Image Guides", path: "/guides/" },
     ]),
     buildWebPageJsonLd({
       title: GUIDES_TITLE,
@@ -64,18 +64,17 @@ export default function GuidesIndexPage() {
                 aria-current="page"
                 className="font-medium text-[var(--color-heading)]"
               >
-                PDF Guides
+                PDF and Image Guides
               </li>
             </ol>
           </nav>
 
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-[var(--color-heading)] sm:text-4xl">
-            PDF Guides &amp; Step-by-Step Tutorials
+            PDF and Image Guides
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--color-body)] sm:text-base">
-            Practical walkthroughs for merging, compressing, converting,
-            reordering, and protecting PDF files using PDFToolkit&apos;s
-            browser-first tools.
+            Learn how to organize and compress PDFs, resize images, and
+            choose a file format for your next upload.
           </p>
         </div>
       </section>
@@ -95,7 +94,7 @@ export default function GuidesIndexPage() {
                   <div>
                     <div className="flex items-center gap-2 text-xs font-medium text-[var(--color-primary-hover)]">
                       <BookOpen className="size-3.5 shrink-0" aria-hidden="true" />
-                      <span>{primaryTool ? primaryTool.name : "PDF Guide"}</span>
+                      <span>{primaryTool ? primaryTool.name : "Guide"}</span>
                     </div>
                     <h2 className="mt-2 text-base font-semibold leading-snug text-[var(--color-heading)]">
                       <Link
@@ -113,6 +112,7 @@ export default function GuidesIndexPage() {
                   <div className="mt-4 pt-3 border-t border-[var(--color-border)] flex items-center justify-between gap-2 text-xs">
                     <Link
                       href={`/guides/${guide.slug}/`}
+                      aria-label={`Read guide: ${guide.h1}`}
                       className="inline-flex items-center gap-1 font-semibold text-[var(--color-primary-hover)] hover:underline"
                     >
                       <span>Read guide</span>

@@ -40,7 +40,7 @@ test("all eight presets synchronize the controls and open an isolated workspace 
     const query = `target=${size}&unit=${unit.toLowerCase()}`;
     await expect(
       presetLinks.getByRole("link", { name: `Compress to ${size} ${unit}` }),
-    ).toHaveAttribute("href", `/compress-pdf/?${query}`);
+    ).toHaveAttribute("href", `/compress-pdf-to-${size}${unit.toLowerCase()}/`);
     const preset = form.getByRole("button", {
       name: `${size} ${unit}`,
       exact: true,
@@ -177,46 +177,37 @@ test("the selector fits narrow and tablet widths without horizontal scrolling", 
   }
 });
 
-test("a selected target runs actual compression and reports the measured result before download", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const form = selector(page);
-  await form.getByRole("button", { name: "200 KB", exact: true }).click();
-  await form
-    .getByRole("button", { name: "Compress PDF to 200 KB", exact: true })
-    .click();
-  const original = Buffer.from(await makeImageHeavyPdf(1, 750, 750));
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
+for (const [size, unit] of presets) {
+  test(`compresses, verifies and downloads a PDF for the ${size} ${unit} target`, async ({
+    page,
+  }) => {
+    const targetBytes = size * (unit === "MB" ? 1_000_000 : 1_000);
+    await page.goto("/");
+    const form = selector(page);
+    await form.getByRole("button", { name: `${size} ${unit}`, exact: true }).click();
+    await form
+      .getByRole("button", { name: `Compress PDF to ${size} ${unit}`, exact: true })
+      .click();
+    const original = Buffer.from(await makeImageHeavyPdf(1, 750, 750));
+    await page.locator('input[type="file"]').setInputFiles({
       name: "scan.pdf",
       mimeType: "application/pdf",
       buffer: original,
     });
-  await page.getByRole("button", { name: "Compress PDF", exact: true }).click();
-  const result = page.getByRole("region", { name: "Processing result" });
-  await expect(
-    result.getByText("Original file", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    result.getByText("Compressed file", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    result.getByText("Size reduction", { exact: true }),
-  ).toBeVisible();
-  const download = page.waitForEvent("download");
-  await result
-    .getByRole("button", { name: "Download PDF", exact: true })
-    .click();
-  const compressed = await readFile((await (await download).path())!);
-  expect(compressed.length).toBeLessThan(original.length);
-  expect((await PDFDocument.load(compressed)).getPageCount()).toBe(1);
-  await expect(
-    result.getByText(
-      compressed.length <= 200_000
-        ? "Requested target size (200 KB) achieved."
-        : /Requested target size \(200 KB\) could not be reached/,
-    ),
-  ).toBeVisible();
-});
+    await page.getByRole("button", { name: "Compress PDF", exact: true }).click();
+    const result = page.getByRole("region", { name: "Processing result" });
+    await expect(result.getByText("Original file", { exact: true })).toBeVisible();
+    await expect(result.getByText("Compressed file", { exact: true })).toBeVisible();
+    await expect(result.getByText(/^Size (reduction|change)$/)).toBeVisible();
+
+    const download = page.waitForEvent("download");
+    await result.getByRole("button", { name: "Download PDF", exact: true }).click();
+    const compressed = await readFile((await (await download).path())!);
+    expect(compressed.length).toBeLessThanOrEqual(original.length);
+    expect((await PDFDocument.load(compressed)).getPageCount()).toBe(1);
+    const status = compressed.length <= targetBytes ? "achieved" : "could not be reached";
+    await expect(
+      result.getByText(`Requested target size (${size} ${unit}) ${status}`, { exact: false }),
+    ).toBeVisible();
+  });
+}

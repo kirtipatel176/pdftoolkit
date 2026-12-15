@@ -73,7 +73,7 @@ test.describe("Phase 5/6 Regression: Route Gating, Search & SEO", () => {
   }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toContainText(
-      "Free Online PDF Tools & Converters"
+      "Free Online PDF and Image Tools"
     );
 
     const headerText = await page.locator("header").innerText();

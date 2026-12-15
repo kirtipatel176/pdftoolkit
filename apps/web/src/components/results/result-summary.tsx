@@ -22,7 +22,6 @@ import {
 interface ProcessingSuccessCardProps {
   result: ProcessingResult;
   downloadDisabled: boolean;
-  sponsorNotice?: string;
   statusMessage?: string;
   downloadIssue?: ProcessingErrorInfo;
   onPrimaryDownloadClick: () => void;
@@ -37,7 +36,6 @@ interface ProcessingSuccessCardProps {
 export function ProcessingSuccessCard({
   result,
   downloadDisabled,
-  sponsorNotice,
   statusMessage,
   downloadIssue,
   onPrimaryDownloadClick,
@@ -107,7 +105,7 @@ export function ProcessingSuccessCard({
         <div className={downloadIssue ? "text-left" : "min-h-6"}>
           {downloadIssue && <ProcessingNotice {...downloadIssue} />}
           <p id={disclosureId} role="status" className="text-xs text-[#71717A]">
-            {statusMessage ?? sponsorNotice}
+            {statusMessage}
           </p>
         </div>
       </div>

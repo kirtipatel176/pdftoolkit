@@ -47,6 +47,7 @@ export function AllPdfToolsSection() {
   return (
     <section id="pdf-tools" className="scroll-mt-20 pb-10 pt-2">
       <div className="container-pdftoolkit">
+        <h2 className="sr-only">PDF Tools</h2>
         <div className="grid grid-cols-1 gap-[var(--grid-gap)] sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {pdfTools.map((tool) => (
             <ToolCard key={tool.id} tool={tool} />
@@ -255,7 +256,7 @@ export function AboutPlatformSection() {
       <div className="container-pdftoolkit">
         <div className="grid items-center gap-8 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary-hover)]">
               About PDFToolkit
             </p>
             <h2 className="mt-1 text-2xl font-semibold tracking-normal text-[var(--color-heading)] sm:text-[32px] sm:leading-[40px]">
@@ -271,7 +272,7 @@ export function AboutPlatformSection() {
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link
                 href="/tools/"
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-primary)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-primary-hover)]"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-[var(--radius-button)] bg-[var(--color-primary-hover)] px-4 text-sm font-semibold text-white transition hover:brightness-90"
               >
                 <span>Explore All {totalTools} Tools</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

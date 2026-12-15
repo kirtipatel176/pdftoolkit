@@ -22,7 +22,7 @@ export const LAST_MEANINGFUL_SEO_UPDATE = "2026-12-13";
 
 export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> = {
   "merge-pdf": {
-    h1: "Merge PDF Files Online Free",
+    h1: "Merge PDF Files Online",
     primaryKeyword: "merge pdf",
     secondaryKeywords: ["merge pdf online", "merge pdf free", "combine pdf files"],
     longTailKeywords: [
@@ -89,11 +89,21 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
         answer:
           "No. Pages are copied structurally with their original vector text, fonts, and embedded image resolution intact.",
       },
+      {
+        question: "Can I combine PDFs on a phone?",
+        answer:
+          "Yes. Select PDFs from your phone’s file picker and use the move buttons to order them before merging. Mobile limits are lower to account for browser memory.",
+      },
+      {
+        question: "Can I merge password-protected PDFs?",
+        answer:
+          "You need the authorized password for each protected file. If a file cannot be opened in Merge PDF, open an authorized copy with Unlock PDF and add that copy to the batch.",
+      },
     ],
   },
   "split-pdf": {
-    h1: "Split PDF Online Free",
-    primaryKeyword: "split pdf",
+    h1: "Split PDF Files Online",
+    primaryKeyword: "split pdf online",
     secondaryKeywords: ["split pdf online", "split pdf free", "separate pdf pages"],
     longTailKeywords: [
       "divide pdf file",
@@ -145,6 +155,11 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
           "Select custom range mode and enter ranges such as 1-3, 4-7, or single pages like 10 to generate a separate PDF for each range.",
       },
       {
+        question: "When should I split a PDF or extract pages?",
+        answer:
+          "Use Split PDF to create a set of separate files, for example one per chapter. Use Extract PDF Pages to collect a selection, such as pages 2, 5, and 8, in one new file.",
+      },
+      {
         question: "Does splitting a PDF reduce quality?",
         answer:
           "No. Split PDF copies pages structurally without rasterizing text or recompressing embedded images.",
@@ -157,7 +172,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "compress-pdf": {
-    h1: "Compress PDF Online Free",
+    h1: "Compress PDF Online",
     primaryKeyword: "compress pdf",
     secondaryKeywords: ["compress pdf online", "compress pdf free", "reduce pdf file size"],
     longTailKeywords: [
@@ -223,7 +238,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "pdf-to-jpg": {
-    h1: "PDF to JPG Converter Online Free",
+    h1: "Convert PDF to JPG",
     primaryKeyword: "pdf to jpg",
     secondaryKeywords: ["pdf to jpg online", "pdf to jpg free", "pdf to jpeg"],
     longTailKeywords: [
@@ -288,7 +303,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "jpg-to-pdf": {
-    h1: "JPG to PDF Converter Online Free",
+    h1: "Convert JPG to PDF",
     primaryKeyword: "jpg to pdf",
     secondaryKeywords: ["jpg to pdf online", "jpg to pdf free", "jpeg to pdf"],
     longTailKeywords: [
@@ -352,7 +367,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "pdf-to-png": {
-    h1: "PDF to PNG Converter Online Free",
+    h1: "Convert PDF to PNG",
     primaryKeyword: "pdf to png",
     secondaryKeywords: ["pdf to png online", "pdf to png free", "convert pdf to png image"],
     longTailKeywords: [
@@ -414,7 +429,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "png-to-pdf": {
-    h1: "PNG to PDF Converter Online Free",
+    h1: "Convert PNG to PDF",
     primaryKeyword: "png to pdf",
     secondaryKeywords: ["png to pdf online", "png to pdf free", "convert png images to pdf"],
     longTailKeywords: [
@@ -476,7 +491,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "rotate-pdf": {
-    h1: "Rotate PDF Pages Online Free",
+    h1: "Rotate PDF Pages Online",
     primaryKeyword: "rotate pdf",
     secondaryKeywords: ["rotate pdf online", "rotate pdf free", "rotate pdf pages"],
     longTailKeywords: [
@@ -526,6 +541,11 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
           "Yes. Click the rotation control on any individual page thumbnail or apply a global rotation to all pages at once.",
       },
       {
+        question: "Can I rotate a PDF page by 90 or 180 degrees?",
+        answer:
+          "Yes. Use a quarter turn to fix a sideways page or a half turn to fix an upside-down page. Preview the orientation and save the new PDF.",
+      },
+      {
         question: "Does rotating a PDF reduce resolution or file quality?",
         answer:
           "No. Rotating updates page orientation metadata without touching text streams or recompressing embedded images.",
@@ -538,7 +558,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "remove-pdf-pages": {
-    h1: "Delete Pages from PDF Online Free",
+    h1: "Remove Pages from PDF",
     primaryKeyword: "delete pages from pdf",
     secondaryKeywords: ["remove pdf pages", "delete pdf pages online", "remove unwanted pdf pages"],
     longTailKeywords: [
@@ -577,6 +597,11 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
     faqs: [
       {
+        question: "How do I remove a single page from a PDF?",
+        answer:
+          "Open Remove PDF Pages, choose your PDF, select the thumbnail of the page you want to delete, then remove it and download the new PDF. At least one page must remain.",
+      },
+      {
         question: "Can I delete multiple non-consecutive pages from a PDF at once?",
         answer:
           "Yes. Select any mix of thumbnails or enter ranges like 1, 4-6, 9 to remove all unwanted pages in one step.",
@@ -592,6 +617,11 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
           "Yes. Page thumbnails let you spot blank pages visually and select them for deletion before saving.",
       },
       {
+        question: "Can I delete PDF pages on Android or iPhone without Adobe Acrobat?",
+        answer:
+          "Use Remove PDF Pages in your phone’s browser. Pick the document from your files and select the pages to delete. The tool copies the pages you keep without converting them to images.",
+      },
+      {
         question: "Is there any watermark on the edited PDF?",
         answer:
           "No. PDFToolkit never adds watermarks to downloaded files.",
@@ -599,8 +629,8 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "extract-pdf-pages": {
-    h1: "Extract Pages from PDF Online Free",
-    primaryKeyword: "extract pages from pdf",
+    h1: "Extract Pages from PDF",
+    primaryKeyword: "extract pdf pages",
     secondaryKeywords: [
       "extract pdf pages online",
       "save selected pdf pages",
@@ -664,8 +694,8 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "organize-pdf": {
-    h1: "Organize PDF Pages Online Free",
-    primaryKeyword: "rearrange pdf pages",
+    h1: "Organize PDF Pages",
+    primaryKeyword: "organize pdf pages",
     secondaryKeywords: ["organize pdf online", "reorder pdf pages", "sort pdf pages"],
     longTailKeywords: [
       "change pdf page order",
@@ -727,7 +757,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "add-page-numbers": {
-    h1: "Add Page Numbers to PDF Online Free",
+    h1: "Add Page Numbers to PDF",
     primaryKeyword: "add page numbers to pdf",
     secondaryKeywords: ["number pdf pages", "insert page numbers in pdf", "pdf page numbering online"],
     longTailKeywords: [
@@ -789,7 +819,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "unlock-pdf": {
-    h1: "Unlock PDF Online Free",
+    h1: "Unlock PDF Files",
     primaryKeyword: "unlock pdf",
     secondaryKeywords: ["remove pdf password", "unlock pdf online", "unlock pdf free"],
     longTailKeywords: [
@@ -849,8 +879,8 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "protect-pdf": {
-    h1: "Protect PDF with Password Online Free",
-    primaryKeyword: "password protect pdf",
+    h1: "Password Protect PDF",
+    primaryKeyword: "protect pdf",
     secondaryKeywords: ["protect pdf online", "encrypt pdf online", "add password to pdf"],
     longTailKeywords: [
       "secure pdf file",
@@ -911,8 +941,8 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "compress-image": {
-    h1: "Compress Image Online Free",
-    primaryKeyword: "compress image",
+    h1: "Compress Images Online",
+    primaryKeyword: "image compressor",
     secondaryKeywords: [
       "image compressor",
       "free online image compressor",
@@ -980,8 +1010,8 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "resize-image": {
-    h1: "Resize Image Online Free",
-    primaryKeyword: "resize image",
+    h1: "Resize Images Online",
+    primaryKeyword: "image resizer",
     secondaryKeywords: [
       "image resizer",
       "free image resizer",
@@ -1043,8 +1073,8 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "crop-image": {
-    h1: "Crop Image Online Free",
-    primaryKeyword: "crop image",
+    h1: "Crop Images Online",
+    primaryKeyword: "crop image online",
     secondaryKeywords: [
       "crop image online",
       "free photo cropper",
@@ -1100,7 +1130,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "jpg-to-png": {
-    h1: "JPG to PNG Converter",
+    h1: "Convert JPG to PNG",
     primaryKeyword: "jpg to png",
     secondaryKeywords: ["jpeg to png", "jpg converter", "convert jpg to png online"],
     longTailKeywords: [
@@ -1149,7 +1179,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "png-to-jpg": {
-    h1: "PNG to JPG Converter",
+    h1: "Convert PNG to JPG",
     primaryKeyword: "png to jpg",
     secondaryKeywords: ["png to jpeg", "png converter", "convert png to jpg online"],
     longTailKeywords: [
@@ -1198,7 +1228,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "webp-to-jpg": {
-    h1: "WebP to JPG Converter",
+    h1: "Convert WebP to JPG",
     primaryKeyword: "webp to jpg",
     secondaryKeywords: ["webp converter", "convert webp to jpg", "webp to jpeg online"],
     longTailKeywords: [
@@ -1242,7 +1272,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "webp-to-png": {
-    h1: "WebP to PNG Converter",
+    h1: "Convert WebP to PNG",
     primaryKeyword: "webp to png",
     secondaryKeywords: ["convert webp to png", "webp converter", "webp to lossless png"],
     longTailKeywords: [
@@ -1286,7 +1316,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "jpg-to-webp": {
-    h1: "JPG to WebP Converter",
+    h1: "Convert JPG to WebP",
     primaryKeyword: "jpg to webp",
     secondaryKeywords: ["convert jpg to webp", "jpeg to webp", "webp optimizer"],
     longTailKeywords: [
@@ -1330,7 +1360,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
   },
   "png-to-webp": {
-    h1: "PNG to WebP Converter",
+    h1: "Convert PNG to WebP",
     primaryKeyword: "png to webp",
     secondaryKeywords: ["convert png to webp", "transparent webp", "png optimizer"],
     longTailKeywords: [
@@ -1398,7 +1428,7 @@ export const TOOL_SEO_REGISTRY: readonly ToolSeoRegistryEntry[] = TOOL_REGISTRY.
       implementationStatus: tool.status,
       verificationStatus: tool.verificationStatus ?? "pending",
       indexingEligibility: indexable,
-      lastModified: LAST_MEANINGFUL_SEO_UPDATE,
+      lastModified: indexable ? "2026-12-16" : LAST_MEANINGFUL_SEO_UPDATE,
     };
   }
 );

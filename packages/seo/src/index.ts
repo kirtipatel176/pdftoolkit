@@ -49,10 +49,10 @@ export type {
 };
 
 export const HOMEPAGE_SEO = {
-  title: "Free Online PDF Tools – Merge, Split & Convert PDF | PDFToolkit",
-  h1: "Free Online PDF Tools for Everyone",
+  title: "PDFToolkit – Free Online PDF Tools & PDF Converter",
+  h1: "Free Online PDF and Image Tools",
   description:
-    "Free online PDF tools to merge, split, compress, convert, rotate and organize PDF files. Use PDFToolkit on mobile, tablet and desktop.",
+    "Merge, split, compress, convert and edit PDF files online for free. Use PDF and image tools without installing software or creating an account.",
   canonicalUrl: `${DOMAIN_CONFIG.canonicalOrigin}/`,
   siteName: DOMAIN_CONFIG.brandName,
   ogImage: "/og-image.png",
@@ -224,11 +224,19 @@ export function buildSoftwareAppJsonLd(
     name: `${tool.name} — ${DOMAIN_CONFIG.brandName}`,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
-    browserRequirements: "Requires JavaScript and WebAssembly",
+    browserRequirements: tool.category === "pdf"
+      ? "Requires JavaScript and WebAssembly"
+      : "Requires JavaScript and browser image processing support",
     isAccessibleForFree: true,
     inLanguage: "en",
     url: `${DOMAIN_CONFIG.canonicalOrigin}/${tool.slug}/`,
     description: tool.seoDescription,
+    image: `${DOMAIN_CONFIG.canonicalOrigin}/og/${tool.slug}.png`,
+    provider: {
+      "@type": "Organization",
+      name: DOMAIN_CONFIG.brandName,
+      url: DOMAIN_CONFIG.canonicalOrigin,
+    },
     offers: {
       "@type": "Offer",
       price: "0",
@@ -243,6 +251,7 @@ export function buildArticleJsonLd(params: {
   path: string;
   publishedDate: string;
   modifiedDate: string;
+  image?: string;
 }): Record<string, unknown> {
   const url = `${DOMAIN_CONFIG.canonicalOrigin}${normalizeCanonicalPath(params.path)}`;
   return {
@@ -255,6 +264,7 @@ export function buildArticleJsonLd(params: {
     inLanguage: "en",
     datePublished: params.publishedDate,
     dateModified: params.modifiedDate,
+    image: new URL(params.image ?? "/og-image.png", DOMAIN_CONFIG.canonicalOrigin).href,
     author: {
       "@type": "Organization",
       name: DOMAIN_CONFIG.brandName,

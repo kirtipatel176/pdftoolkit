@@ -45,10 +45,10 @@ export function ToolCard({ tool }: ToolCardProps) {
   return (
     <Link
       href={`/${tool.slug}/`}
-      aria-label={`${tool.name} — ${tool.description}`}
       className="group flex h-full w-full items-start gap-3.5 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-left transition-colors hover:border-[var(--color-primary)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]"
     >
       <span
+        aria-hidden="true"
         className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-button)] text-white ${tileBg}`}
       >
         <ToolIcon name={tool.icon} className="h-6 w-6" />

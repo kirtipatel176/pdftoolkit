@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ChevronRight, LockKeyhole } from "lucide-react";
@@ -31,6 +32,7 @@ export async function generateMetadata({
   const guide = getGuideBySlug(slug);
   if (!guide) return {};
   const canonicalUrl = `${DOMAIN_CONFIG.canonicalOrigin}/guides/${guide.slug}/`;
+  const image = guide.image ?? "/og-image.png";
   return {
     title: guide.title,
     description: guide.metaDescription,
@@ -44,9 +46,9 @@ export async function generateMetadata({
       locale: "en_US",
       images: [
         {
-          url: "/og-image.png",
-          width: 1200,
-          height: 630,
+          url: image,
+          width: guide.image ? 1600 : 1200,
+          height: guide.image ? 900 : 630,
           alt: `${guide.h1} — ${DOMAIN_CONFIG.brandName}`,
         },
       ],
@@ -55,7 +57,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: guide.title,
       description: guide.metaDescription,
-      images: ["/og-image.png"],
+      images: [image],
     },
     robots: { index: true, follow: true },
   };
@@ -88,7 +90,7 @@ export default async function GuideArticlePage({
   const jsonLd = [
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "PDF Guides", path: "/guides/" },
+      { name: "PDF and Image Guides", path: "/guides/" },
       { name: guide.h1, path },
     ]),
     buildWebPageJsonLd({
@@ -102,6 +104,7 @@ export default async function GuideArticlePage({
       path,
       publishedDate: guide.publishedDate,
       modifiedDate: guide.modifiedDate,
+      image: guide.image,
     }),
   ];
 
@@ -132,7 +135,7 @@ export default async function GuideArticlePage({
             </li>
             <li>
               <Link href="/guides/" className="hover:underline">
-                PDF Guides
+                PDF and Image Guides
               </Link>
             </li>
             <li aria-hidden="true">
@@ -150,7 +153,7 @@ export default async function GuideArticlePage({
         <div className="mx-auto mt-6 max-w-3xl rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
           <header className="border-b border-[var(--color-border)] pb-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary-hover)]">
-              PDFToolkit Guide · Updated {guide.modifiedDate}
+              By PDFToolkit · <time dateTime={guide.publishedDate}>{guide.publishedDate}</time>
             </p>
             <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-[var(--color-heading)] sm:text-4xl">
               {guide.h1}
@@ -159,6 +162,16 @@ export default async function GuideArticlePage({
               {guide.intro}
             </p>
           </header>
+
+          {guide.image && (
+            <Image
+              src={guide.image}
+              alt=""
+              width={1600}
+              height={900}
+              className="mt-5 h-auto w-full rounded-lg"
+            />
+          )}
 
           <div className="mt-6 space-y-6">
             {guide.sections.map((section) => (
@@ -191,7 +204,7 @@ export default async function GuideArticlePage({
                   aria-hidden="true"
                 />
                 <span>
-                  All 14 enabled tools on PDFToolkit run locally inside your
+                  PDFToolkit&apos;s PDF and image tools run locally inside your
                   browser workspace with no user accounts, no watermarks, and no
                   permanent server storage.
                 </span>

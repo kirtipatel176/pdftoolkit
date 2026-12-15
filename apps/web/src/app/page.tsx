@@ -38,7 +38,7 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <HeroSearch />
+      <HeroSearch heading={HOMEPAGE_SEO.h1} />
 
       {/* Display Slot 1 of max 2 per public page: Responsive Leaderboard */}
       <div className="container-pdftoolkit py-3">

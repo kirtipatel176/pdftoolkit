@@ -48,10 +48,13 @@ Verify that an HTTPS request to `www.pdftoolkit.in/compress-pdf/?target=200&unit
 Set `NEXT_PUBLIC_ADS_ENABLED=true` in the hosting build environment to enable
 the public ad placements. Set `NEXT_PUBLIC_ADSTERRA_SMARTLINK_ENABLED=true`
 and `NEXT_PUBLIC_ADSTERRA_SMARTLINK_URL` to the approved HTTPS Adsterra link to
-show the labeled sponsor link alongside the public tool page's content ad
-after advertising consent and to offer a sponsor visit on the first download-button
-click for eligible workspace results (with a second click saving the file). A
-missing or invalid Smartlink leaves the download button in direct-download mode.
+show the labeled, optional sponsor link on eligible public tool pages after
+advertising consent. Workspace downloads use the browser's file download directly.
+
+AdSense ownership verification is available through the public publisher meta
+tag and root `ads.txt`. Loading ads through AdSense would require Google's
+supported nonce-based CSP integration and production verification. The static
+export currently serves labeled display placements through its existing provider.
 
 Set `NEXT_PUBLIC_DIRECT_SPONSOR_NAME` and `NEXT_PUBLIC_DIRECT_SPONSOR_URL` to a
 direct sponsor's name and HTTPS landing page to show a sponsor placement before

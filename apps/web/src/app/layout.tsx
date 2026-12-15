@@ -75,6 +75,7 @@ export const metadata: Metadata = {
       ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }
       : {}),
     other: {
+      "google-adsense-account": "ca-pub-4477770967729392",
       "msvalidate.01":
         process.env.NEXT_PUBLIC_BING_VERIFICATION ||
         "4B2C023DCFC92A660C61218203F6DC38",
@@ -89,13 +90,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={inter.variable}>
-      <head>
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4477770967729392"
-          crossOrigin="anonymous"
-        />
-      </head>
       <body className="min-h-screen flex flex-col bg-[var(--color-background)] text-[var(--color-body)]">
         <GoogleTagManagerNoScript />
         <GoogleAnalytics />

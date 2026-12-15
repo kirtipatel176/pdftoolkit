@@ -37,19 +37,19 @@ export default function PrivacyPolicyPage() {
       />
       <InfoPageLayout
         title="Privacy Policy"
-        description="PDFToolkit processes PDFs locally in your browser with no user accounts or permanent file storage."
-        lastUpdated="December 10, 2026"
+        description="PDFToolkit processes supported PDF and image files in your browser without a user account."
+        lastUpdated="December 16, 2026"
       >
         <section className="space-y-2">
           <h2 className="text-lg font-semibold text-[var(--color-heading)]">
             1. Document &amp; File Handling
           </h2>
           <p>
-            All 14 enabled PDF tools run directly in your browser using local
-            JavaScript, Web Workers, and WebAssembly. Selected files, generated
-            outputs, original filenames, and PDF passwords remain in temporary
-            browser memory and are never uploaded to or stored on PDFToolkit
-            servers.
+            Supported PDF and image tools process selected files in your browser.
+            The processing workspace does not send file contents or passwords to
+            a PDFToolkit server. Generated copies remain available temporarily
+            in the workspace. A file you download remains on your device until
+            you remove it.
           </p>
         </section>
 
@@ -71,12 +71,12 @@ export default function PrivacyPolicyPage() {
             3. Analytics &amp; Advertising Isolation
           </h2>
           <p>
-            When analytics or advertising integrations are enabled on public
-            pages after consent, they only receive aggregate event metadata
-            (such as tool category or completion status) and never receive file
-            contents, filenames, document metadata, or passwords. Secure{" "}
+            Optional advertising and analytics can run on public pages after
+            consent. Providers may receive ordinary browser request information,
+            such as the page URL and IP address. PDFToolkit does not include
+            selected files or passwords in these integrations. The{" "}
             <code>/workspace/</code> routes exclude third-party advertising
-            scripts.
+            scripts, and file downloads do not require advertising consent.
           </p>
         </section>
       </InfoPageLayout>

@@ -39,7 +39,7 @@ function matchesHomeGroup(tool: ToolDefinition, group: PdfNavFilter): boolean {
   return true;
 }
 
-export function HeroSearch() {
+export function HeroSearch({ heading }: { heading: string }) {
   const router = useRouter();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const searchBoxRef = React.useRef<HTMLDivElement>(null);
@@ -157,7 +157,7 @@ export function HeroSearch() {
           <h1 className="text-[30px] leading-[36px] font-semibold tracking-normal text-[var(--color-heading)] sm:text-[42px] sm:leading-[52px]">
             Free Online{" "}
             <span className="text-[var(--color-primary)]">
-              PDF Tools &amp; Converters
+              {heading.replace(/^Free Online /, "")}
             </span>
           </h1>
 

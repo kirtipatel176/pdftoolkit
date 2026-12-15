@@ -32,7 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: `${DOMAIN_CONFIG.canonicalOrigin}/`,
-      lastModified: defaultLastModified,
+      lastModified: new Date("2026-12-16"),
       changeFrequency: "weekly",
       priority: 1.0,
     },
@@ -50,13 +50,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...COMPRESSION_TARGET_PAGES.map((preset) => ({
       url: `${DOMAIN_CONFIG.canonicalOrigin}/${preset.slug}/`,
-      lastModified: defaultLastModified,
+      lastModified: new Date("2026-12-16"),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
     {
       url: `${DOMAIN_CONFIG.canonicalOrigin}/guides/`,
-      lastModified: defaultLastModified,
+      lastModified: new Date("2026-12-16"),
       changeFrequency: "weekly",
       priority: 0.7,
     },
@@ -68,7 +68,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...STATIC_INFO_ROUTES.map((route) => ({
       url: `${DOMAIN_CONFIG.canonicalOrigin}${route}/`,
-      lastModified: defaultLastModified,
+      lastModified: route === "/privacy-policy" ? new Date("2026-12-16") : defaultLastModified,
       changeFrequency: "monthly" as const,
       priority: 0.5,
     })),

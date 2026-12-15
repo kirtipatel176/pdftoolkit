@@ -26,7 +26,7 @@ test("mobile Merge PDF chooses files, reorders, removes, names, downloads and st
 }) => {
   await page.goto("/merge-pdf/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Merge PDF Files Online Free" }),
+    page.getByRole("heading", { level: 1, name: "Merge PDF Files Online" }),
   ).toBeVisible();
   const launch = page.getByRole("link", { name: "Select PDF files" });
   await expect(launch).toBeInViewport();

@@ -7,7 +7,6 @@ import { useAdConsent } from "@/hooks/use-ad-consent";
 import { AdPageSlotCoordinator } from "@/lib/ads/ad-lifecycle-manager";
 import { isLiveAdsterraActive } from "@/lib/ads/adsterra-provider";
 import { AdsterraSocialBar } from "./adsterra-social-bar";
-import { AdsterraPopunder } from "./adsterra-popunder";
 import { AdvertisementConsentBanner } from "./advertisement-consent";
 
 interface AdvertisementContextValue {
@@ -132,7 +131,6 @@ export function AdvertisementProvider({
     <AdvertisementContext.Provider value={value}>
       {children}
       <AdsterraSocialBar active={liveActive} />
-      <AdsterraPopunder active={liveActive} />
       <AdvertisementConsentBanner />
     </AdvertisementContext.Provider>
   );

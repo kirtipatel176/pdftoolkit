@@ -12,6 +12,7 @@ export interface SeoGuideOutline {
   readonly primaryKeyword: string;
   readonly targetToolIds: readonly string[];
   readonly targetPresetSlugs?: readonly string[];
+  readonly image?: string;
   readonly status: "planned" | "published";
   readonly publishedDate: string;
   readonly modifiedDate: string;
@@ -668,6 +669,292 @@ export const SEO_GUIDE_STRUCTURE: readonly SeoGuideOutline[] = [
         heading: "2. Clean vector numbering",
         paragraphs: [
           "Numbers are stamped as crisp vector text directly on your pages inside your browser without altering existing document fonts or images.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-convert-pdf-to-png",
+    title: "How to Convert PDF Pages to High-Quality PNG Images | PDFToolkit",
+    h1: "How to Convert PDF Pages to High-Quality PNG Images",
+    metaDescription:
+      "Convert PDF pages to PNG, choose a resolution for the intended use, and check text and image detail before sharing the result.",
+    primaryKeyword: "pdf to png high quality",
+    targetToolIds: ["pdf-to-png", "pdf-to-jpg"],
+    image: "/og/how-to-convert-pdf-to-png.webp",
+    status: "published",
+    publishedDate: "2026-12-16",
+    modifiedDate: "2026-12-16",
+    outline: [
+      "Choose the pages you need",
+      "Choose a resolution and inspect the result",
+      "Download and use the PNG",
+    ],
+    intro:
+      "Convert PDF pages to PNG when a website, slide deck, or design tool needs an image and the page contains small text or line art.",
+    sections: [
+      {
+        heading: "Choose the pages you need",
+        paragraphs: [
+          "Open PDF to PNG, select the PDF, then enter the page range if you only need part of the file. Keeping the page as a PDF is preferable when the recipient needs searchable or selectable text.",
+        ],
+      },
+      {
+        heading: "Choose a resolution and inspect the result",
+        paragraphs: [
+          "Start with the default resolution for screen viewing and increase it if small labels are hard to read. A higher DPI produces more pixels and larger downloads. Convert one representative page first when you are unsure.",
+        ],
+      },
+      {
+        heading: "Download and use the PNG",
+        paragraphs: [
+          "Open the downloaded image at its intended size. A diagram with fine text is a good candidate for PNG. For a page made mostly of photographs, compare the same page in PDF to JPG if file size matters.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-compress-a-scanned-pdf",
+    title: "How to Compress a Scanned PDF and Keep Text Readable | PDFToolkit",
+    h1: "How to Compress a Scanned PDF and Keep Text Readable",
+    metaDescription:
+      "Reduce the size of a scanned PDF by checking its pages, using compression settings, and comparing small print before uploading.",
+    primaryKeyword: "compress scanned pdf",
+    targetToolIds: ["compress-pdf", "remove-pdf-pages"],
+    image: "/og/how-to-compress-a-scanned-pdf.webp",
+    status: "published",
+    publishedDate: "2026-12-16",
+    modifiedDate: "2026-12-16",
+    outline: [
+      "Keep a clean original",
+      "Try Recommended before a strict target",
+      "Check the smallest print",
+    ],
+    intro:
+      "A scanned PDF stores its pages as images. Reducing image detail can save space, so check the smallest text on each scan before submitting it.",
+    sections: [
+      {
+        heading: "Keep a clean original",
+        paragraphs: [
+          "Save the original scan, check the upload cap, and remove blank or duplicate pages only if the recipient allows it. Scan the document again if critical text is already blurry.",
+        ],
+      },
+      {
+        heading: "Try Recommended before a strict target",
+        paragraphs: [
+          "Open Compress PDF, select the scan and run Recommended. If a portal requires a fixed limit, use Custom Target Size. The result reports the actual size and whether the target was reached.",
+        ],
+      },
+      {
+        heading: "Check the smallest print",
+        paragraphs: [
+          "Open the output and zoom in on dates, ID numbers and stamps. For instance, if a certificate is legible at 180 KB but unreadable at 100 KB, test a cleaner single-page scan or check whether the portal accepts a higher limit. Compression alone does not add searchable text.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "jpg-vs-png-vs-webp",
+    title:
+      "JPG vs PNG vs WebP: Which Image Format Should You Use? | PDFToolkit",
+    h1: "JPG vs PNG vs WebP: Which Image Format Should You Use?",
+    metaDescription:
+      "Choose JPG, PNG or WebP for photos, screenshots and transparent graphics. Compare compatibility, file size and image detail.",
+    primaryKeyword: "jpg vs png vs webp",
+    targetToolIds: [
+      "compress-image",
+      "jpg-to-webp",
+      "png-to-webp",
+      "webp-to-jpg",
+    ],
+    image: "/og/jpg-vs-png-vs-webp.webp",
+    status: "published",
+    publishedDate: "2026-12-16",
+    modifiedDate: "2026-12-16",
+    outline: [
+      "Send photos as JPG when compatibility matters",
+      "Keep logos and screenshots in PNG when detail matters",
+      "Test WebP for a website",
+    ],
+    intro:
+      "Use JPG for widely compatible photos, PNG for crisp screenshots or lossless transparency, and WebP when the destination accepts it and smaller images are useful.",
+    sections: [
+      {
+        heading: "Send photos as JPG when compatibility matters",
+        paragraphs: [
+          "JPG uses lossy compression and has no alpha transparency. It is a practical default for photos meant for older desktop applications or upload forms that list JPEG as a supported format.",
+        ],
+      },
+      {
+        heading: "Keep logos and screenshots in PNG when detail matters",
+        paragraphs: [
+          "PNG is lossless and supports transparency. It can be larger than JPG or lossy WebP. Compare a screenshot at its display size, especially around text and sharp lines.",
+        ],
+      },
+      {
+        heading: "Test WebP for a website",
+        paragraphs: [
+          "Convert a copy in JPG to WebP or PNG to WebP and compare bytes and appearance. Check the publishing system accepts WebP. Converting a blurry JPG to PNG keeps the current image pixels and cannot restore missing detail.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-compress-images-in-your-browser",
+    title: "How to Compress Images Without Installing Software | PDFToolkit",
+    h1: "How to Compress Images Without Installing Software",
+    metaDescription:
+      "Make JPG, PNG and WebP files smaller in your browser. Compare quality and target-size settings and check the exported image.",
+    primaryKeyword: "how to compress images online",
+    targetToolIds: ["compress-image", "resize-image", "jpg-to-webp"],
+    image: "/og/how-to-compress-images-in-your-browser.webp",
+    status: "published",
+    publishedDate: "2026-12-16",
+    modifiedDate: "2026-12-16",
+    outline: [
+      "Identify the real limit",
+      "Choose quality or a file-size target",
+      "Compare the downloaded copy",
+    ],
+    intro:
+      "Compress a copy of the image, then check its file size and appearance at the actual size you intend to display or upload.",
+    sections: [
+      {
+        heading: "Identify the real limit",
+        paragraphs: [
+          "Check whether the destination expects a byte limit, pixel dimensions or both. If a profile photo can be 800 pixels wide, resizing a 4,000-pixel source first can make compression easier.",
+        ],
+      },
+      {
+        heading: "Choose quality or a file-size target",
+        paragraphs: [
+          "Open Compress Image and start with Recommended. Try a quality adjustment when you want to control appearance, or select Target Size for a form with a maximum KB or MB. The source image and output format influence the result.",
+        ],
+      },
+      {
+        heading: "Compare the downloaded copy",
+        paragraphs: [
+          "Look for blurry text, halos and lost transparency. For a product photo with a transparent background, compare supported PNG or WebP outputs before sending the final file.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-resize-images-to-pixel-dimensions",
+    title: "How to Resize an Image to Specific Pixel Dimensions | PDFToolkit",
+    h1: "How to Resize an Image to Specific Pixel Dimensions",
+    metaDescription:
+      "Set an image width or height in pixels, keep its proportions, and use cropping when a form requires an exact aspect ratio.",
+    primaryKeyword: "resize image to specific pixels",
+    targetToolIds: ["resize-image", "crop-image", "compress-image"],
+    image: "/og/how-to-resize-images-to-pixel-dimensions.webp",
+    status: "published",
+    publishedDate: "2026-12-16",
+    modifiedDate: "2026-12-16",
+    outline: [
+      "Read the required dimensions",
+      "Enter a dimension and lock the aspect ratio",
+      "Verify both dimensions and file size",
+    ],
+    intro:
+      "Use Resize Image to set pixel dimensions. If the requested width and height have a different shape from the source, crop to the correct ratio first.",
+    sections: [
+      {
+        heading: "Read the required dimensions",
+        paragraphs: [
+          "An 800 × 600 upload is a 4:3 rectangle. Resizing a square image to those dimensions without cropping will stretch it. Choose a crop that keeps key subjects in view.",
+        ],
+      },
+      {
+        heading: "Enter a dimension and lock the aspect ratio",
+        paragraphs: [
+          "Open Resize Image, choose pixels, keep the aspect ratio locked and enter the required width or height. From a 1600 × 1200 source, setting 800 pixels wide should yield 800 × 600.",
+        ],
+      },
+      {
+        heading: "Verify both dimensions and file size",
+        paragraphs: [
+          "Check the output dimensions before uploading. A form may also have a byte limit. If so, compress the resized copy and verify its dimensions again. Enlarging a small photo will not restore detail.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "how-to-convert-webp-to-jpg",
+    title: "How to Convert WebP to JPG on Mobile and Desktop | PDFToolkit",
+    h1: "How to Convert WebP to JPG on Mobile and Desktop",
+    metaDescription:
+      "Convert WebP photos to JPG for apps and forms that expect JPEG. Adjust quality and review the output before uploading.",
+    primaryKeyword: "how to convert webp to jpg",
+    targetToolIds: ["webp-to-jpg", "webp-to-png", "compress-image"],
+    image: "/og/how-to-convert-webp-to-jpg.webp",
+    status: "published",
+    publishedDate: "2026-12-16",
+    modifiedDate: "2026-12-16",
+    outline: [
+      "Select the WebP file",
+      "Convert and review the image",
+      "Check the destination requirements",
+    ],
+    intro:
+      "Convert WebP to JPG when the destination requires JPEG. Keep a WebP or PNG copy if your image contains transparent areas.",
+    sections: [
+      {
+        heading: "Select the WebP file",
+        paragraphs: [
+          "Open WebP to JPG and choose the file from your device. If it is in a browser tab, first save a copy you own or have permission to use.",
+        ],
+      },
+      {
+        heading: "Convert and review the image",
+        paragraphs: [
+          "Choose a quality setting, convert, and inspect the result around faces, text and fine detail. JPG is lossy and has no alpha channel, so use WebP to PNG if the destination needs transparent pixels.",
+        ],
+      },
+      {
+        heading: "Check the destination requirements",
+        paragraphs: [
+          "A form may accept JPG but enforce a separate file size or image dimension limit. Check the output requirements and use the image compressor or resizer if needed.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "why-is-my-pdf-file-so-large",
+    title: "Why Is My PDF File So Large? | PDFToolkit",
+    h1: "Why Is My PDF File So Large?",
+    metaDescription:
+      "Identify whether scans, photographs or unnecessary pages are driving PDF file size, then choose the right way to make it smaller.",
+    primaryKeyword: "why is my pdf so large",
+    targetToolIds: ["compress-pdf", "split-pdf", "remove-pdf-pages"],
+    image: "/og/why-is-my-pdf-file-so-large.webp",
+    status: "published",
+    publishedDate: "2026-12-16",
+    modifiedDate: "2026-12-16",
+    outline: [
+      "Distinguish image pages from text",
+      "Compare a short range with the full file",
+      "Choose the change that fits the recipient",
+    ],
+    intro:
+      "Start by comparing the page count with the file size. A handful of high-resolution scans can outweigh a much longer text-only PDF.",
+    sections: [
+      {
+        heading: "Distinguish image pages from text",
+        paragraphs: [
+          "Try selecting a line of text in a PDF viewer. A page you cannot select may be a scan. This is a useful clue, since some scans have an invisible OCR text layer and some PDFs restrict selection.",
+        ],
+      },
+      {
+        heading: "Compare a short range with the full file",
+        paragraphs: [
+          "When a PDF contains both text and photos, extract a representative photo page and a text page as separate copies. Their sizes can reveal which type contributes more, although shared fonts and resources can affect the comparison.",
+        ],
+      },
+      {
+        heading: "Choose the change that fits the recipient",
+        paragraphs: [
+          "Compress the file when every page is required. Remove duplicate pages only when allowed. If the recipient accepts multiple files, split an oversized document and name each part clearly. Open the results before sending.",
         ],
       },
     ],

@@ -26,10 +26,10 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     targetValue: 50,
     unit: "kb",
     label: "50 KB",
-    seoTitle: "Compress PDF to 50KB Online Free – PDFToolkit",
+    seoTitle: "Compress PDF to 50KB Online Free",
     h1: "Compress PDF to 50KB",
     metaDescription:
-      "Reduce your PDF file size toward 50KB using our online PDF compressor. Adjust compression settings and download your optimized document.",
+      "Reduce PDF file size toward 50KB for strict document upload limits. Adjust compression settings and download your smaller PDF online.",
     primaryKeyword: "compress pdf to 50kb",
     summary:
       "Designed for strict portal fields that cap single-page ID slips, admit cards, or declaration PDFs at 50 KB.",
@@ -76,10 +76,10 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     targetValue: 100,
     unit: "kb",
     label: "100 KB",
-    seoTitle: "Compress PDF to 100KB Online Free – PDFToolkit",
+    seoTitle: "Compress PDF to 100KB Online Free",
     h1: "Compress PDF to 100KB",
     metaDescription:
-      "Reduce your PDF file size toward 100KB using our online PDF compressor. Adjust compression settings and download your optimized document.",
+      "Reduce your PDF file size toward 100KB for online applications, exam forms and document uploads. Adjust compression and download your smaller PDF.",
     primaryKeyword: "compress pdf to 100kb",
     summary:
       "Built for government portals, scholarship forms, and university admissions that enforce a 100 KB document cap.",
@@ -94,7 +94,7 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
       "Check the Compression Details card after processing to confirm original size, final size, and percentage saved.",
     ],
     qualityExpectation:
-      "100 KB keeps digital text sharp and 1–2 page scanned certificates legible on most standard portals without heavy blur.",
+      "At 100 KB, a short text document may stay clear while a scan can lose detail. Check names, ID numbers and small print in the downloaded copy.",
     relatedPresetSlugs: ["compress-pdf-to-50kb", "compress-pdf-to-200kb", "compress-pdf-to-300kb"],
     relatedGuideSlug: "how-to-compress-pdf-to-100kb",
     faqs: [
@@ -106,12 +106,22 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
       {
         question: "Is 100 KB guaranteed for large multi-page PDFs?",
         answer:
-          "100 KB is a best-effort target. A 20-page image scan cannot fit inside 100 KB without losing legibility; in that case PDFToolkit delivers the smallest valid output and displays a notice.",
+          "100 KB is a best-effort target. If the file stays above the limit, download the available result or try again with fewer pages. Higher image compression can make small text harder to read.",
       },
       {
-        question: "Are confidential certificates safe when compressing to 100 KB?",
+        question: "Why is my scanned PDF still larger than 100 KB?",
         answer:
-          "Yes. All processing runs locally on your device in an ad-free isolated workspace with zero server upload.",
+          "Scanned pages are images, and detailed text or several pages can use more than 100 KB even after compression. Keep the original, remove unnecessary pages if the recipient allows it, and check the smallest text in the result before uploading.",
+      },
+      {
+        question: "How does PDFToolkit handle a certificate during compression?",
+        answer:
+          "The compression workspace processes the selected certificate in your browser. Check the downloaded copy before sharing it.",
+      },
+      {
+        question: "Where can I check whether the PDF is below 100 KB?",
+        answer:
+          "Compare the actual output size and target status in the result. If the result is close to the limit, check the downloaded file size too, since the portal may interpret KB differently.",
       },
       {
         question: "Can I compress multiple PDFs to 100 KB at once?",
@@ -126,10 +136,10 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     targetValue: 200,
     unit: "kb",
     label: "200 KB",
-    seoTitle: "Compress PDF to 200KB Online Free – PDFToolkit",
+    seoTitle: "Compress PDF to 200KB Online Free",
     h1: "Compress PDF to 200KB",
     metaDescription:
-      "Reduce your PDF file size toward 200KB using our online PDF compressor. Adjust compression settings and download your optimized document.",
+      "Compress PDF documents toward 200KB for registration forms, applications and document submissions. Check the output size before downloading.",
     primaryKeyword: "compress pdf to 200kb",
     summary:
       "The most versatile target for multi-page resumes, transcripts, and portal uploads requiring under 200 KB.",
@@ -176,10 +186,10 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     targetValue: 300,
     unit: "kb",
     label: "300 KB",
-    seoTitle: "Compress PDF to 300KB Online Free – PDFToolkit",
+    seoTitle: "Compress PDF to 300KB Online Free",
     h1: "Compress PDF to 300KB",
     metaDescription:
-      "Reduce your PDF file size toward 300KB using our online PDF compressor. Adjust compression settings and download your optimized document.",
+      "Reduce PDF file size toward 300KB for online document submissions. Adjust compression settings to balance file size and readability.",
     primaryKeyword: "compress pdf to 300kb",
     summary:
       "Great for multi-page scanned PDFs, university transcripts, and verification packets needing extra visual clarity.",
@@ -220,10 +230,10 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     targetValue: 500,
     unit: "kb",
     label: "500 KB",
-    seoTitle: "Compress PDF to 500KB Online Free – PDFToolkit",
+    seoTitle: "Compress PDF to 500KB Online Free",
     h1: "Compress PDF to 500KB",
     metaDescription:
-      "Reduce your PDF file size toward 500KB using our online PDF compressor. Adjust compression settings and download your optimized document.",
+      "Make large PDF documents smaller with a 500KB compression target. Optimize files for email attachments and online uploads.",
     primaryKeyword: "compress pdf to 500kb",
     summary:
       "Ideal threshold for detailed resumes, client proposals, invoices, and HR onboarding packets under 500 KB.",
@@ -264,10 +274,10 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     targetValue: 1,
     unit: "mb",
     label: "1 MB",
-    seoTitle: "Compress PDF to 1MB Online Free – PDFToolkit",
+    seoTitle: "Compress PDF to 1MB Online Free",
     h1: "Compress PDF to 1MB",
     metaDescription:
-      "Reduce your PDF file size toward 1MB using our online PDF compressor. Adjust compression settings and download your optimized document.",
+      "Reduce PDF file size toward 1MB for email, document sharing and online applications. Download your compressed PDF after checking its size.",
     primaryKeyword: "compress pdf to 1mb",
     summary:
       "High-clarity PDF compression toward 1 MB for image-rich reports, slide decks, and academic submissions.",
@@ -308,10 +318,10 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     targetValue: 2,
     unit: "mb",
     label: "2 MB",
-    seoTitle: "Compress PDF to 2MB Online Free – PDFToolkit",
+    seoTitle: "Compress PDF to 2MB Online Free",
     h1: "Compress PDF to 2MB",
     metaDescription:
-      "Reduce your PDF file size toward 2MB using our online PDF compressor. Adjust compression settings and download your optimized document.",
+      "Compress large PDF documents toward 2MB for job applications, document portals and file sharing while balancing size and quality.",
     primaryKeyword: "compress pdf to 2mb",
     summary:
       "Built for larger portfolios, catalogs, and presentation handouts that must fit a 2 MB upload limit.",
@@ -347,10 +357,10 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     targetValue: 5,
     unit: "mb",
     label: "5 MB",
-    seoTitle: "Compress PDF to 5MB Online Free – PDFToolkit",
+    seoTitle: "Compress PDF to 5MB Online Free",
     h1: "Compress PDF to 5MB",
     metaDescription:
-      "Reduce your PDF file size toward 5MB using our online PDF compressor. Adjust compression settings and download your optimized document.",
+      "Reduce large PDF files toward 5MB for convenient sharing and online uploads. Adjust compression and download your optimized document.",
     primaryKeyword: "compress pdf to 5mb",
     summary:
       "Light optimization toward 5 MB for large multi-chapter PDFs, high-resolution reports, and email attachments.",
