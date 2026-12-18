@@ -20,7 +20,7 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,md,json,css}\""
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@vitest/coverage-v8": "^3.1.1",
     "prettier": "^3.5.3",
     "turbo": "^2.5.0",
