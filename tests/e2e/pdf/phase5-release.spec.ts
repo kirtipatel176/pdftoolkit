@@ -93,6 +93,12 @@ test.describe("Phase 5/6 Regression: Route Gating, Search & SEO", () => {
     await expect(
       page.getByRole("link", { name: /Open Compress PDF with 200 KB target/i })
     ).toBeVisible();
+
+    await page.getByRole("heading", { level: 1 }).click();
+    await expect(searchInput).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("/");
+    await expect(searchInput).toBeFocused();
+    await expect(searchInput).toHaveAttribute("aria-expanded", "true");
   });
 
   test("sitemap.xml contains only enabled PDF, P0 image, category, and legal routes", async ({

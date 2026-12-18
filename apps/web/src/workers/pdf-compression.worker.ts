@@ -31,6 +31,7 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
           password: f.password,
         })),
         deviceLimits,
+        reprotectPassword: parsed.data.reprotectPassword,
         onProgress: (percent, stage) => {
           self.postMessage({ jobId, type: "PROGRESS", percent, stage });
         },

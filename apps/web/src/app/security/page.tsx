@@ -48,9 +48,10 @@ export default function SecurityPolicyPage() {
           <p>
             Every input file undergoes binary signature checks, PDF structural
             validation, device-aware file size and page caps (up to 20 MB and
-            200 pages per PDF on desktop), active-content inspection (disabling
-            PDF JavaScript execution and remote fetches), and dual output
-            verification before download is enabled.
+            200 pages per PDF on desktop), and output checks. PDFToolkit rejects
+            program launch actions and executable attachments. It removes scripts,
+            other attachments and certain interactive features from a working copy
+            on your device. Keep the original for signatures and Content Credentials.
           </p>
         </section>
 
@@ -60,8 +61,9 @@ export default function SecurityPolicyPage() {
           </h2>
           <p>
             Protect PDF applies AES-256 Revision 6 encryption via QPDF
-            WebAssembly. Unsupported DRM, certificate encryption, and XFA forms
-            are rejected. Client-side checks cannot guarantee detection of every
+            WebAssembly. Certificate encryption and DRM are unsupported.
+            Editing XFA forms can change their behavior. Client-side checks
+            cannot guarantee detection of every
             malicious payload or hardware-level memory erasure in JavaScript.
           </p>
         </section>

@@ -467,7 +467,7 @@ export const SEO_GUIDE_STRUCTURE: readonly SeoGuideOutline[] = [
       {
         heading: "1. Encrypt locally with AES-256 Revision 6",
         paragraphs: [
-          "Open Protect PDF, select your file, and enter a 12–64 character password (or generate a strong random password with one click). You can also restrict printing, copying, or editing.",
+          "Open Protect PDF, select your file, and enter a 8–64 character password (or generate a strong random password with one click). You can also restrict printing, copying, or editing.",
         ],
       },
       {

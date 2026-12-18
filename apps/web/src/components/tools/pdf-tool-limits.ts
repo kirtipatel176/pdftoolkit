@@ -10,7 +10,23 @@ export function getPdfToolInputLimits(
   device: DeviceProcessingLimits,
 ) {
   const pdfInput = tool.inputFormats.includes("pdf");
-  const maxFiles = Math.min(tool.limits.maxFiles, device.maxFilesPerBatch);
+  const specific = TOOL_SPECIFIC_LIMITS[tool.id];
+  const maxFiles = Math.min(
+    tool.limits.maxFiles,
+    device.maxFilesPerBatch,
+    specific?.maxFiles ?? Infinity,
+  );
+  const maxPages = Math.min(
+    tool.limits.maxPagesPerFile ?? Infinity,
+    device.maxPdfPagesPerFile,
+    specific?.maxPagesPerFile ?? Infinity,
+  );
+  const pageCap = pdfInput
+    ? maxFiles > 1
+      ? (specific?.maxCombinedPages ??
+        GLOBAL_PROCESSING_LIMITS.maxCombinedPdfPages)
+      : maxPages
+    : undefined;
   const maxFileSizeBytes = Math.min(
     tool.limits.maxFileSizeBytes,
     device.maxPdfFileSizeBytes,
@@ -27,10 +43,6 @@ export function getPdfToolInputLimits(
   if (maxFiles > 1)
     limits.push(`${formatDecimalBytes(maxBatchSizeBytes)} total`);
   if (pdfInput) {
-    const maxPages = Math.min(
-      tool.limits.maxPagesPerFile ?? Infinity,
-      device.maxPdfPagesPerFile,
-    );
     limits.push(`${maxPages} pages per file`);
   } else if (tool.category === "image") {
     const maxMp = Math.min(
@@ -38,29 +50,22 @@ export function getPdfToolInputLimits(
       device.maxImageMegapixels,
     );
     if (Number.isFinite(maxMp)) {
-      limits.push(`Up to ${maxMp} MP (${GLOBAL_PROCESSING_LIMITS.maxImageWidthPx.toLocaleString()}×${GLOBAL_PROCESSING_LIMITS.maxImageHeightPx.toLocaleString()} px max)`);
+      limits.push(
+        `Up to ${maxMp} MP (${GLOBAL_PROCESSING_LIMITS.maxImageWidthPx.toLocaleString()}×${GLOBAL_PROCESSING_LIMITS.maxImageHeightPx.toLocaleString()} px max)`,
+      );
     }
   }
   if (tool.id === "merge-pdf") {
-    limits.push(
-      `${GLOBAL_PROCESSING_LIMITS.maxCombinedPdfPages} pages in the merged PDF`,
-    );
-  } else if (tool.id === "compress-pdf") {
-    limits.push(
-      `${TOOL_SPECIFIC_LIMITS[tool.id]!.maxCombinedPages} pages combined`,
-    );
-  } else if (tool.id === "pdf-to-jpg" || tool.id === "pdf-to-png") {
-    const renderLimit = Math.min(
-      device.maxPdfPagesPerFile,
-      TOOL_SPECIFIC_LIMITS[tool.id]!.maxPagesPerFile!,
-    );
-    limits.push(`Export up to ${renderLimit} pages`);
+    limits.push(`${pageCap} pages in the merged PDF`);
+  } else if (pdfInput && maxFiles > 1 && pageCap) {
+    limits.push(`${pageCap} pages combined`);
   }
 
   return {
     maxFiles,
     maxFileSizeBytes,
     maxBatchSizeBytes,
+    pageCap,
     text: limits.join(" · "),
   };
 }

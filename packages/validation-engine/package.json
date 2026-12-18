@@ -6,7 +6,9 @@
   "types": "./src/index.ts",
   "dependencies": {
     "@pdftoolkit/config": "workspace:*",
-    "@pdftoolkit/types": "workspace:*"
+    "@pdftoolkit/types": "workspace:*",
+    "fflate": "^0.8.2",
+    "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
     "typescript": "^5.8.2"

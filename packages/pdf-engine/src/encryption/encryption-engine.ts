@@ -5,7 +5,6 @@ import {
   QpdfEngineAdapter,
   type QpdfEncryptPermissions,
 } from "../wasm/engine-adapter";
-import { PDFEncryptionInspector } from "./encryption-inspector";
 import { PDFEncryptionVerifier } from "./encryption-verifier";
 import { PDFPasswordManager } from "./password-validator";
 
@@ -33,45 +32,20 @@ export class PDFEncryptionEngine {
   static async encryptPdf(req: EncryptPdfRequest): Promise<EncryptPdfResponse> {
     const pwCheck = PDFPasswordManager.validateNewPassword(
       req.userPassword,
-      req.confirmPassword
+      req.confirmPassword,
     );
     if (!pwCheck.valid) {
       throw new PDFLoadError(
         pwCheck.errorCode ?? "PASSWORD_LENGTH_EXCEEDED",
-        pwCheck.message ?? "Invalid password."
+        pwCheck.message ?? "Invalid password.",
       );
     }
 
-    const encInfo = PDFEncryptionInspector.inspectBytes(req.bytes);
-    if (encInfo.isEncrypted && !encInfo.supported) {
-      throw new PDFLoadError(
-        "UNSUPPORTED_ENCRYPTION",
-        "This PDF uses certificate or DRM protection and cannot be re-encrypted."
-      );
-    }
-
-    let sourceBytes = req.bytes;
     const warnings: string[] = [];
-
-    if (encInfo.isEncrypted) {
-      if (!req.existingPassword) {
-        throw new PDFLoadError(
-          "PDF_PASSWORD_REQUIRED",
-          "This PDF is already encrypted. Enter the current password before applying new encryption."
-        );
-      }
-      sourceBytes = await QpdfEngineAdapter.decrypt(
-        req.bytes,
-        req.existingPassword,
-        req.signal
-      );
-      warnings.push(
-        "Original encryption was unlocked with your authorized password before applying new AES-256 protection."
-      );
-    }
-
-    const security = SecurityValidationPipeline.validateFileBytes({
-      bytes: sourceBytes,
+    const security = await SecurityValidationPipeline.validateFileBytes({
+      bytes: req.bytes,
+      password: req.existingPassword,
+      signal: req.signal,
       filename: req.filename,
       allowedFormats: ["pdf"],
       maxFileSizeBytes: req.deviceLimits.maxPdfFileSizeBytes,
@@ -80,11 +54,17 @@ export class PDFEncryptionEngine {
 
     if (!security.accepted) {
       throw new PDFLoadError(
-        (security.errorCode as PDFLoadError["code"] | undefined) ?? "PDF_LOAD_FAILED",
-        security.userMessage ?? "PDF failed security validation."
+        (security.errorCode as PDFLoadError["code"] | undefined) ??
+          "PDF_LOAD_FAILED",
+        security.userMessage ?? "PDF failed security validation.",
       );
     }
-    warnings.push(...security.warnings);
+    const sourceBytes = security.workingBytes ?? req.bytes;
+    warnings.push(
+      ...security.warnings.filter(
+        (w) => !w.startsWith("This PDF was unlocked"),
+      ),
+    );
 
     const ownerPassword =
       req.ownerPassword &&
@@ -105,13 +85,13 @@ export class PDFEncryptionEngine {
     const verified = await PDFEncryptionVerifier.verifyEncryptedOutput(
       encryptedBytes,
       req.userPassword,
-      req.signal
+      req.signal,
     );
 
     if (!verified.valid) {
       throw new PDFLoadError(
         "OUTPUT_ENCRYPTION_MISMATCH",
-        verified.reason ?? "Encrypted output verification failed."
+        verified.reason ?? "Encrypted output verification failed.",
       );
     }
 

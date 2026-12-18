@@ -5,6 +5,7 @@ interface AttemptRecord {
   lockedUntilMs: number | null;
 }
 
+/** In-memory UI cooldown only. Reloading clears it, so this is not an access control. */
 export class PasswordAttemptManager {
   private records = new Map<string, AttemptRecord>();
 

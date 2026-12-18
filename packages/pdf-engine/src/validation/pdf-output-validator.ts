@@ -1,7 +1,6 @@
 import { PDFDocument } from "pdf-lib";
 import {
   OutputValidationEngine,
-  PDFActiveContentInspector,
   PDFEncryptionDetector,
 } from "@pdftoolkit/security-engine";
 import { unzipSync } from "fflate";
@@ -19,57 +18,29 @@ export interface PdfOutputVerifyParams {
 
 export class PDFOutputVerificationEngine {
   static async verifyPdfOutput(
-    params: PdfOutputVerifyParams
+    params: PdfOutputVerifyParams,
   ): Promise<{ valid: boolean; reason?: string }> {
-    const baseCheck = OutputValidationEngine.validate({
-      bytes: params.bytes,
-      expectedFormat: "pdf",
-      expectedFilename: params.filename,
-    });
-    if (!baseCheck.valid) {
-      return { valid: false, reason: baseCheck.reason };
-    }
-
-    const enc = PDFEncryptionDetector.detect(params.bytes);
-    if (params.expectEncrypted === true && !enc.isEncrypted) {
-      return {
-        valid: false,
-        reason: "Expected encrypted PDF output, but encryption dictionary is missing.",
-      };
-    }
-    if (params.expectEncrypted === false && enc.isEncrypted) {
-      return {
-        valid: false,
-        reason: "Expected unencrypted PDF output, but encryption dictionary is still present.",
-      };
-    }
-
-    const active = PDFActiveContentInspector.inspect(params.bytes);
-    if (!active.safeToProcess) {
-      return {
-        valid: false,
-        reason: active.rejectedReasons[0] ?? "Generated PDF violates active content policy.",
-      };
-    }
-
-    if (params.expectEncrypted) {
-      const check = await QpdfEngineAdapter.checkIntegrity(
-        params.bytes,
-        params.password,
-        params.signal
-      );
-      if (!check.valid) {
-        return {
-          valid: false,
-          reason: "Generated encrypted PDF failed integrity or password check.",
-        };
-      }
-      return { valid: true };
-    }
-
     try {
-      const doc = await PDFDocument.load(params.bytes, {
+      let bytes = params.bytes;
+      if (params.expectEncrypted) {
+        const enc = await PDFEncryptionDetector.detect(bytes);
+        if (!enc.isEncrypted || !enc.supported)
+          return { valid: false, reason: "Missing supported encryption." };
+        bytes = await QpdfEngineAdapter.decrypt(
+          bytes,
+          params.password ?? "",
+          params.signal,
+        );
+      }
+      const check = await OutputValidationEngine.validate({
+        bytes,
+        expectedFormat: "pdf",
+        expectedFilename: params.filename,
+      });
+      if (!check.valid) return check;
+      const doc = await PDFDocument.load(bytes, {
         ignoreEncryption: false,
+        throwOnInvalidObject: true,
       });
       if (
         params.expectedPageCount !== undefined &&
@@ -92,9 +63,9 @@ export class PDFOutputVerificationEngine {
 
   static verifyZipOutput(
     zipBytes: Uint8Array,
-    expectedFilenames: readonly string[]
+    expectedFilenames: readonly string[],
   ): { valid: boolean; reason?: string } {
-    const baseCheck = OutputValidationEngine.validate({
+    const baseCheck = OutputValidationEngine.validateBinary({
       bytes: zipBytes,
       expectedFormat: "zip",
       expectedFilename: "bundle.zip",
@@ -126,7 +97,7 @@ export class PDFOutputVerificationEngine {
 
 export async function validateGeneratedOutput(
   output: PDFGeneratedFile,
-  expectedPageCount?: number
+  expectedPageCount?: number,
 ): Promise<{ valid: boolean; reason?: string }> {
   if (output.format === "pdf") {
     return PDFOutputVerificationEngine.verifyPdfOutput({
@@ -136,7 +107,7 @@ export async function validateGeneratedOutput(
     });
   }
 
-  const baseCheck = OutputValidationEngine.validate({
+  const baseCheck = OutputValidationEngine.validateBinary({
     bytes: output.bytes,
     expectedFormat: output.format,
     expectedFilename: output.filename,

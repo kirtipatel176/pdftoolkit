@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Upload,
 } from "lucide-react";
-import { DEVICE_PROCESSING_LIMITS, DOMAIN_CONFIG } from "@pdftoolkit/config";
+import { DOMAIN_CONFIG } from "@pdftoolkit/config";
 import { getToolById } from "@pdftoolkit/tool-registry";
 import {
   COMPRESSION_TARGET_PAGES,
@@ -23,7 +23,7 @@ import {
   getGuideBySlug,
 } from "@pdftoolkit/seo";
 import { AdvertisementSlot } from "@/components/ads/advertisement-slot";
-import { getPdfToolInputLimits } from "./pdf-tool-limits";
+import { UploadLimits } from "./workspace-launch-button";
 
 export function getCompressTargetMetadata(slug: string): Metadata {
   const spec = getCompressionTargetPage(slug);
@@ -64,10 +64,6 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
   const compressTool = getToolById("compress-pdf");
   if (!spec || !compressTool) return null;
 
-  const limits = getPdfToolInputLimits(
-    compressTool,
-    DEVICE_PROCESSING_LIMITS.desktop
-  );
   const workspaceHref = `/workspace/compress-pdf/?target=${spec.targetValue}&unit=${spec.unit}`;
   const relatedGuide = getGuideBySlug(spec.relatedGuideSlug);
   const relatedPresets = spec.relatedPresetSlugs.flatMap((s) => {
@@ -186,8 +182,7 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
             </div>
             <p className="mt-2.5 text-xs leading-relaxed text-[var(--color-body)]">
               <span className="font-semibold">Supported: PDF</span> ·{" "}
-              <span className="font-semibold">Desktop limits</span> ·{" "}
-              {limits.text}
+              <UploadLimits toolId={compressTool.id} />
               <span className="mt-0.5 block">
                 Target sizes are best-effort goals; if {spec.label} cannot be reached cleanly, you receive the closest valid compressed PDF.
               </span>

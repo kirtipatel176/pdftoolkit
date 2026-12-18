@@ -82,10 +82,14 @@ export interface PDFStructureInspection {
   reasons: readonly string[];
 }
 
-export type ActiveContentSeverity = "info" | "warning" | "reject";
+export type ActiveContentSeverity = "info" | "warning" | "sanitize" | "reject";
 
 export interface ActiveContentFinding {
   token: string;
+  /** Internal diagnostics only. Compressed objects may have no physical offset. */
+  ruleCode: string;
+  objectNumber?: number;
+  byteOffset?: number;
   severity: ActiveContentSeverity;
   description: string;
 }
@@ -133,6 +137,8 @@ export interface FileValidationPipelineResult {
   errorCode?: SecurityErrorCode;
   userMessage?: string;
   warnings: readonly string[];
+  /** Present only if repair, decryption or sanitation changed the working copy. */
+  workingBytes?: Uint8Array;
   pdfStructure?: PDFStructureInspection;
   pdfActiveContent?: PDFActiveContentReport;
   pdfEncryption?: PDFEncryptionInfo;

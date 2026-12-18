@@ -3,8 +3,6 @@ import { SecurityValidationPipeline } from "@pdftoolkit/security-engine";
 import { FilenameSanitizer } from "@pdftoolkit/validation-engine";
 import type { DeviceProcessingLimits } from "@pdftoolkit/types";
 import { PDFLoadError } from "../core/pdf-loader";
-import { PDFDecryptionEngine } from "../encryption/decryption-engine";
-import { PDFEncryptionInspector } from "../encryption/encryption-inspector";
 import { PDFRenderingEngine } from "../rendering/pdf-renderer";
 import { PDFOutputVerificationEngine } from "../validation/pdf-output-validator";
 import { PDFCompressionStrategyManager } from "./compression-strategy";
@@ -42,45 +40,13 @@ export class PDFCompressionEngine {
       startedAt + params.deviceLimits.maxProcessingDurationSeconds * 1000;
     const warnings: string[] = [];
 
-    let workingInputBytes = params.bytes;
-    let wasEncrypted = false;
-
-    const encInfo = PDFEncryptionInspector.inspectBytes(params.bytes);
-    if (encInfo.isEncrypted) {
-      if (!encInfo.supported) {
-        throw new PDFLoadError(
-          "UNSUPPORTED_ENCRYPTION",
-          "This PDF uses unsupported DRM or certificate protection."
-        );
-      }
-      if (!params.password) {
-        throw new PDFLoadError(
-          "PDF_PASSWORD_REQUIRED",
-          `PDF "${params.filename}" is password-protected. Unlock it before compressing.`
-        );
-      }
-      const decrypted = await PDFDecryptionEngine.decryptPdf({
-        bytes: params.bytes,
-        filename: params.filename,
-        password: params.password,
-        deviceLimits: params.deviceLimits,
-        signal: params.signal,
-      });
-      workingInputBytes = decrypted.decryptedBytes;
-      wasEncrypted = decrypted.wasEncrypted;
-      warnings.push(
-        "Encrypted input PDF was unlocked for compression; the compressed output is unencrypted unless you re-protect it.",
-        ...decrypted.warnings
-      );
-    }
-
-    const security = SecurityValidationPipeline.validateFileBytes({
-      bytes: workingInputBytes,
-      filename: params.filename,
-      allowedFormats: ["pdf"],
-      maxFileSizeBytes: params.deviceLimits.maxPdfFileSizeBytes,
-      deviceLimits: params.deviceLimits,
+    const security = await SecurityValidationPipeline.validateFileBytes({
+      bytes: params.bytes,password:params.password,signal:params.signal,
+      filename: params.filename,allowedFormats: ["pdf"],
+      maxFileSizeBytes: params.deviceLimits.maxPdfFileSizeBytes,deviceLimits: params.deviceLimits,
     });
+    const workingInputBytes = security.workingBytes ?? params.bytes;
+    const wasEncrypted=!!security.pdfEncryption?.isEncrypted;
     if (!security.accepted) {
       throw new PDFLoadError(
         (security.errorCode as PDFLoadError["code"] | undefined) ?? "PDF_LOAD_FAILED",

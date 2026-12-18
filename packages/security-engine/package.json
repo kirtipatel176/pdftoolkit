@@ -7,7 +7,8 @@
   "dependencies": {
     "@pdftoolkit/config": "workspace:*",
     "@pdftoolkit/types": "workspace:*",
-    "@pdftoolkit/validation-engine": "workspace:*"
+    "@pdftoolkit/validation-engine": "workspace:*",
+    "pdf-lib": "^1.17.1"
   },
   "devDependencies": {
     "typescript": "^5.8.2"

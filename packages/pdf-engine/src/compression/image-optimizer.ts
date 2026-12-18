@@ -1,3 +1,4 @@
+import { SECURITY_LIMITS, mbToBytes } from "@pdftoolkit/config";
 import { zlibSync, unzlibSync } from "fflate";
 import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from "pdf-lib";
 import { PDFLoadError } from "../core/pdf-loader";
@@ -298,10 +299,17 @@ export class PDFImageOptimizer {
         (colorSpace === "/DeviceRGB" || colorSpace === "/DeviceGray")
       ) {
         try {
-          const rawPixels =
-            filter === "/FlateDecode" ? unzlibSync(obj.contents) : obj.contents;
           const channels: 1 | 3 = colorSpace === "/DeviceGray" ? 1 : 3;
           const expectedBytes = width * height * channels;
+          // A scan may be retained without decoding. Bound the optional pixel
+          // decode by the expected layout plus one byte to detect overflow.
+          if (!Number.isSafeInteger(expectedBytes) || expectedBytes > SECURITY_LIMITS.maxDecodedStreamBytes ||
+              (expectedBytes > mbToBytes(16) && expectedBytes > origLen * 500)) {
+            stats.bytesAfter += origLen;
+            continue;
+          }
+          const rawPixels = filter === "/FlateDecode"
+            ? unzlibSync(obj.contents,{out:new Uint8Array(expectedBytes+1)}) : obj.contents;
 
           if (rawPixels.length === expectedBytes) {
             if (options.recompressImages && canUseCanvas) {

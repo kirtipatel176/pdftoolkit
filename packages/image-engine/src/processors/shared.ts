@@ -1,3 +1,4 @@
+import { outputSizeLimit } from "@pdftoolkit/config";
 import { OutputValidationEngine } from "@pdftoolkit/security-engine";
 import { FilenameSanitizer } from "@pdftoolkit/validation-engine";
 import type {
@@ -47,7 +48,7 @@ export function buildOutputFilename(params: {
 
 export function validateImageOutput(file: ImageGeneratedFile): void {
   const format = file.format;
-  const check = OutputValidationEngine.validate({
+  const check = OutputValidationEngine.validateBinary({
     bytes: file.bytes,
     expectedFormat: format,
     expectedFilename: file.filename,
@@ -81,6 +82,10 @@ export function finalizeImageResult(params: {
     validateImageOutput(zipBundle);
   }
 
+  const cap=outputSizeLimit(ctx.deviceLimits.maxBatchSizeBytes);
+  if (outputs.reduce((sum,output)=>sum+output.bytes.length,0)>cap || (zipBundle?.bytes.length ?? 0)>cap) {
+    throw new ImageLoadError("OUTPUT_SIZE_EXCEEDED","Output exceeds the device size limit.");
+  }
   const firstOut = outputs[0];
   return {
     jobId: ctx.jobId,

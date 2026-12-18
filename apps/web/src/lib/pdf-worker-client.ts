@@ -175,6 +175,7 @@ export async function executePdfJobInWorker(
           typeof window !== "undefined" ? window.location.origin : undefined,
         files: payloadFiles,
         deviceLimits: ctx.deviceLimits,
+        reprotectPassword: ctx.reprotectPassword,
         settings,
       },
       payloadFiles.map((f) => f.buffer)

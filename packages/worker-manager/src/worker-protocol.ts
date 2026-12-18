@@ -3,7 +3,9 @@ import { z } from "zod";
 export const workerValidationRequestSchema = z.object({
   jobId: z.string().min(1).max(100),
   type: z.literal("VALIDATE_FILE"),
-  filename: z.string().min(1).max(255),
+  baseOrigin: z.string(),
+  deviceClass: z.enum(["mobile","tablet","desktop"]),
+  filename: z.string().min(1).max(300),
   allowedFormats: z.array(z.string()),
   maxFileSizeBytes: z.number().positive(),
   buffer: z.instanceof(ArrayBuffer),
@@ -21,10 +23,11 @@ export const workerPdfJobRequestSchema = z.object({
   jobId: z.string().min(1).max(120),
   toolId: z.enum(["compress-pdf", "protect-pdf", "unlock-pdf"]),
   baseOrigin: z.string().optional(),
+  reprotectPassword: z.string().optional(),
   files: z.array(
     z.object({
       id: z.string().min(1),
-      filename: z.string().min(1).max(255),
+      filename: z.string().min(1).max(300),
       buffer: z.instanceof(ArrayBuffer),
       password: z.string().optional(),
     })

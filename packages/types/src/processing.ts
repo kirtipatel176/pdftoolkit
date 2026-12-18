@@ -175,6 +175,7 @@ export interface WorkspaceFile {
   extension: string;
   /** Basic frontend check status only; not structural/malware verification. */
   basicCheckPassed: boolean;
+  validationWarnings?: readonly string[];
   basicCheckError?: string;
   pageCount?: number;
   dimensions?: { width: number; height: number };

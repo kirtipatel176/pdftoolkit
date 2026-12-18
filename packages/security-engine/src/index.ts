@@ -4,3 +4,4 @@ export * from "./password-attempt-manager";
 export * from "./resource-limit-manager";
 export * from "./output-validator";
 export * from "./security-pipeline";
+export * from "./wasm-loader";

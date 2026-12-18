@@ -45,6 +45,9 @@ export function ProtectPdfPanel({
   const [showConfirm, setShowConfirm] = React.useState(false);
 
   const utf8Bytes = PDFPasswordManager.getUtf8ByteLength(value.userPassword);
+  const length = [...value.userPassword].length;
+  const unique = new Set(value.userPassword).size;
+  const strength = !length ? 0 : length < 8 || unique < 5 ? 1 : length < 12 || unique < 8 ? 2 : length < 16 ? 3 : 4;
   const validation =
     value.userPassword.length > 0 || value.confirmPassword.length > 0
       ? PDFPasswordManager.validateNewPassword(
@@ -129,7 +132,7 @@ export function ProtectPdfPanel({
             onChange={(e) =>
               onChange({ ...value, userPassword: e.target.value })
             }
-            placeholder="Minimum 12 characters"
+            placeholder="At least 8 characters"
             className="h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] pl-3 pr-10 text-sm text-[var(--color-heading)] focus:border-[var(--color-primary)] focus:outline-none"
           />
           <button
@@ -141,9 +144,16 @@ export function ProtectPdfPanel({
             {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
+        <p>Use 12 or more characters for stronger protection.</p>
+        {length > 0 && (
+          <div aria-live="polite" className="flex items-center gap-2">
+            <meter className="w-24" min={0} max={4} low={2} high={3} optimum={4} value={strength} aria-label="Estimated password strength" />
+            <span>{["", "Weak", "Fair", "Good", "Strong"][strength]}</span>
+          </div>
+        )}
         <div className="flex justify-between text-[11px] text-[var(--color-muted)]">
           <span>
-            Length: {value.userPassword.length}/{PROTECT_PDF_PASSWORD_POLICY.maxLength} chars
+            Length: {length}/{PROTECT_PDF_PASSWORD_POLICY.maxLength} chars
           </span>
           <span>
             Encoded: {utf8Bytes}/{PROTECT_PDF_PASSWORD_POLICY.maxUtf8Bytes} bytes

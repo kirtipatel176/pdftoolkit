@@ -29,17 +29,20 @@ export function formatDecimalBytes(bytes: number): string {
   return `${kb} KB`;
 }
 
+const batchCap = mbToBytes(50);
+export const outputSizeLimit = (batchBytes: number) => Math.floor(batchBytes * 1.25);
+
 export const GLOBAL_PROCESSING_LIMITS: GlobalProcessingLimits = {
   maxPdfFileSizeBytes: mbToBytes(20),
   maxImageFileSizeBytes: mbToBytes(20),
-  maxBatchSizeBytes: mbToBytes(50),
+  maxBatchSizeBytes: batchCap,
   maxFilesPerBatch: 10,
   maxPdfPagesPerFile: 200,
   maxCombinedPdfPages: 300,
   maxImageMegapixels: 40,
   maxImageWidthPx: 12_000,
   maxImageHeightPx: 12_000,
-  maxOutputSizeBytes: mbToBytes(50),
+  maxOutputSizeBytes: outputSizeLimit(batchCap),
   maxConcurrentJobsPerSession: 1,
   maxProcessingDurationSeconds: 60,
   maxTransientRetries: 2,
@@ -74,7 +77,7 @@ export const DEVICE_PROCESSING_LIMITS: Record<
     deviceClass: "desktop",
     maxPdfFileSizeBytes: mbToBytes(20),
     maxImageFileSizeBytes: mbToBytes(20),
-    maxBatchSizeBytes: mbToBytes(50),
+    maxBatchSizeBytes: batchCap,
     maxFilesPerBatch: 10,
     maxPdfPagesPerFile: 200,
     maxImageMegapixels: 40,
@@ -87,7 +90,7 @@ export function resolveCapabilityLimits(
 ): DeviceProcessingLimits {
   const {
     hardwareConcurrency = 4,
-    deviceMemoryGb = 4,
+    deviceMemoryGb = 8,
     viewportWidth = 1280,
     coarsePointer = false,
   } = profile;
@@ -100,7 +103,7 @@ export function resolveCapabilityLimits(
     return DEVICE_PROCESSING_LIMITS.mobile;
   }
 
-  if (deviceMemoryGb <= 4 || (coarsePointer && viewportWidth < 1024)) {
+  if (deviceMemoryGb <= 4 || (coarsePointer && viewportWidth <= 1366)) {
     return DEVICE_PROCESSING_LIMITS.tablet;
   }
 
@@ -108,9 +111,9 @@ export function resolveCapabilityLimits(
 }
 
 export const SECURITY_LIMITS: SecurityLimits = {
-  maxDecodedStreamBytes: mbToBytes(32),
-  maxTotalDecodedDataBytes: mbToBytes(128),
-  maxPdfObjects: 50_000,
+  maxDecodedStreamBytes: mbToBytes(64),
+  maxTotalDecodedDataBytes: mbToBytes(256),
+  maxPdfObjects: 200_000,
   maxNestingDepth: 50,
   maxRenderedPixelsPerPage: 20_000_000,
   maxTotalRenderedPixelsPerJob: 200_000_000,
@@ -184,7 +187,7 @@ export const VALIDATION_MESSAGES: Record<
   PASSWORD_LENGTH_EXCEEDED: {
     title: "Password length invalid",
     message:
-      "Password must be between 12 and 64 characters and within supported byte limits.",
+      "Password must be between 8 and 64 characters and within supported byte limits.",
   },
   PASSWORD_ATTEMPT_LIMIT: {
     title: "Attempt limit reached",

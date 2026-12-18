@@ -120,7 +120,7 @@ export function HeroSearch({ heading }: { heading: string }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [searchQuery]);
 
   const isFiltering =
     searchQuery.trim().length > 0 || selectedCategory !== "all";
