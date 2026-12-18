@@ -1,7 +1,8 @@
 name = "pdftoolkit"
 compatibility_date = "2026-12-01"
-preview_urls = true
 
 [assets]
 directory = "./out"
 not_found_handling = "404-page"
+
+[previews]
