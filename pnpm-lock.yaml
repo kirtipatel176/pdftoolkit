@@ -255,6 +255,9 @@ importers:
       '@pdftoolkit/validation-engine':
         specifier: workspace:*
         version: link:../validation-engine
+      pdf-lib:
+        specifier: ^1.17.1
+        version: 1.17.1
     devDependencies:
       typescript:
         specifier: ^5.8.2
@@ -335,6 +338,12 @@ importers:
       '@pdftoolkit/types':
         specifier: workspace:*
         version: link:../types
+      fflate:
+        specifier: ^0.8.2
+        version: 0.8.4
+      pdf-lib:
+        specifier: ^1.17.1
+        version: 1.17.1
     devDependencies:
       typescript:
         specifier: ^5.8.2

@@ -58,13 +58,13 @@ export function UnlockPdfPanel({
               Detected Encryption: {encryptionInfo.algorithm ?? "Standard PDF"}
             </p>
             <p className="mt-0.5 text-[11px] text-[var(--color-muted)]">
-              Enter your authorized PDF password to remove protection locally.
+              {encryptionInfo.requiresPassword ? "Enter your authorized PDF password to remove protection locally." : "This PDF opens without a password. Confirm permission to remove its restrictions."}
             </p>
           </div>
         </div>
       )}
 
-      <div className="space-y-1.5">
+      {encryptionInfo?.requiresPassword && <div className="space-y-1.5">
         <label
           htmlFor="unlock-pdf-password"
           className="block font-semibold text-[var(--color-heading)]"
@@ -94,7 +94,7 @@ export function UnlockPdfPanel({
         <p className="text-[11px] text-[var(--color-muted)]">
           Session attempts remaining: {remaining} of {maxAttempts}
         </p>
-      </div>
+      </div>}
 
       <label className="flex items-start gap-2 rounded-[var(--radius-button)] border border-[var(--color-border)] bg-[var(--color-background)] p-2.5 cursor-pointer">
         <input

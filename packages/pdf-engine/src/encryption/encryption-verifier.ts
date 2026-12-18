@@ -1,5 +1,5 @@
 import { PDFDocument } from "pdf-lib";
-import { PDFEncryptionDetector } from "@pdftoolkit/security-engine";
+import { OutputValidationEngine, PDFEncryptionDetector } from "@pdftoolkit/security-engine";
 import { QpdfEngineAdapter } from "../wasm/engine-adapter";
 
 export interface EncryptionVerificationResult {
@@ -32,7 +32,7 @@ export class PDFEncryptionVerifier {
     expectedUserPassword: string,
     signal?: AbortSignal
   ): Promise<EncryptionVerificationResult> {
-    const staticInfo = PDFEncryptionDetector.detect(encryptedBytes);
+    const staticInfo = await PDFEncryptionDetector.detect(encryptedBytes);
     if (!staticInfo.isEncrypted || !staticInfo.supported) {
       return {
         valid: false,
@@ -43,22 +43,15 @@ export class PDFEncryptionVerifier {
       };
     }
 
-    // Verify pdf-lib rejects loading without ignoreEncryption
-    let pdfLibBlocked = false;
-    try {
-      await PDFDocument.load(encryptedBytes, { ignoreEncryption: false });
-    } catch {
-      pdfLibBlocked = true;
-    }
-
     const emptyCheck = await QpdfEngineAdapter.checkIntegrity(
       encryptedBytes,
       "",
       signal
     );
-    const rejectsEmptyPassword = !emptyCheck.valid && pdfLibBlocked;
+    const rejectsEmptyPassword = !emptyCheck.valid;
 
-    const wrongPassword = `${expectedUserPassword}_invalid_${Date.now()}`;
+    // Appending to a 127-byte password can leave the effective key unchanged.
+    const wrongPassword = expectedUserPassword.startsWith("!") ? "?" : "!";
     const wrongCheck = await QpdfEngineAdapter.checkIntegrity(
       encryptedBytes,
       wrongPassword,
@@ -93,7 +86,7 @@ export class PDFEncryptionVerifier {
     if (
       !info.encrypted ||
       info.encryptionParameters.bits !== 256 ||
-      info.encryptionParameters.R < 6
+      info.encryptionParameters.R !== 6
     ) {
       return {
         valid: false,
@@ -103,6 +96,10 @@ export class PDFEncryptionVerifier {
         reason: `Expected AES-256 (R6), got V=${info.encryptionParameters.V}, R=${info.encryptionParameters.R}, bits=${info.encryptionParameters.bits}.`,
       };
     }
+
+    const plain = await QpdfEngineAdapter.decrypt(encryptedBytes,expectedUserPassword,signal);
+    const content = await OutputValidationEngine.validate({bytes:plain,expectedFilename:"result.pdf",expectedFormat:"pdf"});
+    if (!content.valid) return {valid:false,opensWithCorrectPassword,rejectsEmptyPassword,rejectsWrongPassword,reason:content.reason};
 
     return {
       valid: true,
@@ -123,7 +120,7 @@ export class PDFEncryptionVerifier {
     decryptedBytes: Uint8Array,
     signal?: AbortSignal
   ): Promise<DecryptionVerificationResult> {
-    const staticInfo = PDFEncryptionDetector.detect(decryptedBytes);
+    const staticInfo = await PDFEncryptionDetector.detect(decryptedBytes);
     if (staticInfo.isEncrypted) {
       return {
         valid: false,

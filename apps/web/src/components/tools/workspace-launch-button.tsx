@@ -1,9 +1,20 @@
 "use client";
 
 import * as React from "react";
+import { DEVICE_PROCESSING_LIMITS } from "@pdftoolkit/config";
+import { getToolById } from "@pdftoolkit/tool-registry";
+import { detectClientDeviceLimits } from "@/lib/device-limits";
+import { getPdfToolInputLimits } from "./pdf-tool-limits";
 import { Upload } from "lucide-react";
 
 const noopSubscribe = () => () => {};
+
+export function UploadLimits({ toolId }: { toolId: string }) {
+  const device = React.useSyncExternalStore(noopSubscribe, detectClientDeviceLimits, () => DEVICE_PROCESSING_LIMITS.desktop);
+  const tool = getToolById(toolId);
+  if (!tool) return null;
+  return <><span className="font-semibold">Device limits</span> · {getPdfToolInputLimits(tool,device).text}</>;
+}
 
 export function parseCompressTargetQuery(
   search: string

@@ -4,6 +4,7 @@ import { unzipSync } from "fflate";
 import { DEVICE_PROCESSING_LIMITS, GLOBAL_PROCESSING_LIMITS } from "@pdftoolkit/config";
 import {
   PDFProcessingRouter,
+  QpdfEngineAdapter,
   PDFRenderingEngine,
   parsePageRanges,
 } from "@pdftoolkit/pdf-engine";
@@ -309,9 +310,9 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
   });
 
   it("rejects encrypted PDFs without bypassing encryption", async () => {
-    const encryptedStub = new TextEncoder().encode(
-      "%PDF-1.7\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Count 1 >>\nendobj\n3 0 obj\n<< /Encrypt 4 0 R >>\nendobj\n4 0 obj\n<< /Filter /Standard /V 5 /R 6 >>\nendobj\nxref\n0 5\ntrailer\n<< /Root 1 0 R /Encrypt 3 0 R >>\n%%EOF"
-    );
+    const encryptedStub = await QpdfEngineAdapter.encrypt(await makePdfBytes(1), {
+      userPassword: "DocumentPassword", ownerPassword: "OwnerPassword",
+    });
 
     const res = await PDFProcessingRouter.execute(
       {

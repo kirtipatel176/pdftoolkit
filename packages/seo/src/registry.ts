@@ -846,7 +846,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
     outputQualityInfo:
       "Decryption removes password encryption wrappers via QPDF WebAssembly without re-rendering pages or altering text and graphics.",
-    limitationsInfo: `Requires the valid authorized password—PDFToolkit does not crack or bypass unknown passwords. Certificate encryption, DRM-protected files, and XFA forms are not supported. Supports files up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} on desktop.`,
+    limitationsInfo: `Enter the authorized password if the PDF requires one to open. Certificate encryption and DRM are unsupported. Check XFA forms after editing. Supports files up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} on desktop.`,
     securityPrivacyInfo:
       "Decryption executes 100% locally in your browser using QPDF WebAssembly. Your PDF and password stay in short-lived browser memory only and are never sent to servers, analytics, or storage.",
     benefits: [
@@ -892,7 +892,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "Lock your PDF with strong AES-256 password encryption in your browser to keep private documents safe before sharing.",
     steps: [
       "Select a PDF file inside the isolated Protect PDF workspace.",
-      "Enter and confirm a strong password (12–64 characters) or use the built-in generator, and choose optional permissions.",
+      "Enter and confirm a strong password (8–64 characters) or use the built-in generator, and choose optional permissions.",
       "Click Protect PDF to encrypt locally with AES-256 and download your secured file.",
     ],
     settingsInfo: [
@@ -908,7 +908,7 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
     ],
     outputQualityInfo:
       "AES-256 encryption secures the PDF container structurally without altering page dimensions, selectable text, or embedded images.",
-    limitationsInfo: `Passwords must be 12–64 characters for strong protection. Supported on PDFs up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} on desktop. Remember to save your password safely—PDFToolkit never stores passwords and cannot recover forgotten ones.`,
+    limitationsInfo: `Passwords must be 8–64 characters and no more than 127 UTF-8 bytes. We recommend at least 12 characters. Supported on PDFs up to ${formatDecimalBytes(GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes)} on desktop. Remember to save your password safely—PDFToolkit never stores passwords and cannot recover forgotten ones.`,
     securityPrivacyInfo:
       "Encryption runs completely in your browser via QPDF WebAssembly inside the ad-free workspace. Neither your PDF nor your password ever leaves your device.",
     benefits: [

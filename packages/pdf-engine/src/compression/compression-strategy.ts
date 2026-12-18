@@ -1,5 +1,5 @@
 import { COMPRESSION_LIMITS } from "@pdftoolkit/config";
-import { PDFDocument, PDFName, PDFNumber, PDFRawStream } from "pdf-lib";
+import { PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream } from "pdf-lib";
 import { PDFEncryptionInspector } from "../encryption/encryption-inspector";
 import { QpdfEngineAdapter } from "../wasm/engine-adapter";
 import type {
@@ -17,7 +17,7 @@ export class PDFCompressionStrategyManager {
     signal?: AbortSignal
   ): Promise<PdfDocumentAnalysis> {
     const warnings: string[] = [];
-    const enc = PDFEncryptionInspector.inspectBytes(bytes);
+    const enc = await PDFEncryptionInspector.inspectBytes(bytes);
     if (enc.isEncrypted && !enc.supported) {
       return {
         pdfVersion: "1.7",
@@ -75,8 +75,14 @@ export class PDFCompressionStrategyManager {
     const embeddedImages: EmbeddedImageInfo[] = [];
     let totalEmbeddedImageBytes = 0;
     let hasObjectStreams = false;
+    let hasDigitalSignatures = false;
 
     for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
+      if (obj instanceof PDFDict) {
+        hasDigitalSignatures ||= obj.has(PDFName.of("ByteRange")) ||
+          obj.lookup(PDFName.of("Type")) === PDFName.of("Sig") ||
+          obj.lookup(PDFName.of("FT")) === PDFName.of("Sig");
+      }
       if (!(obj instanceof PDFRawStream)) continue;
       const type = obj.dict.get(PDFName.of("Type"));
       if (type === PDFName.of("ObjStm")) {
@@ -106,12 +112,6 @@ export class PDFCompressionStrategyManager {
           obj.dict.has(PDFName.of("SMask")) || obj.dict.has(PDFName.of("Mask")),
       });
     }
-
-    const rawText = new TextDecoder("latin1").decode(bytes);
-    const hasDigitalSignatures =
-      rawText.includes("/Type /Sig") ||
-      rawText.includes("/Type/Sig") ||
-      rawText.includes("/ByteRange");
 
     const hasTextOrVectors =
       qpdfInfo.fontObjectsCount > 0 || qpdfInfo.estimatedContentStreamBytes > 0;

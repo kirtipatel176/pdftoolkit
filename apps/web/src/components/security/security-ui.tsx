@@ -92,6 +92,7 @@ export function SecurityInspectionPanel({
 
   return (
     <div
+      role="status"
       className={`rounded-[var(--radius-card)] border p-3.5 text-xs ${
         isValidated
           ? "border-[var(--color-success)]/30 bg-[#F0FDF4]"
@@ -118,9 +119,8 @@ export function SecurityInspectionPanel({
           />
         )}
         <span>
-          Security Inspection:{" "}
           {isValidated
-            ? "Passed implemented checks"
+            ? "Ready to process"
             : isRejected
             ? "Rejected"
             : securityState.replace(/_/g, " ")}

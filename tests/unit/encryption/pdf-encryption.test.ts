@@ -12,7 +12,11 @@ import { processUnlockPdf } from "../../../packages/pdf-engine/src/processors/un
 import { makeTextHeavyPdf } from "../../fixtures/pdf-fixtures";
 
 describe("PDF Encryption (AES-256) & Authorized Decryption", () => {
-  it("enforces password policy (12-64 chars, UTF-8 byte cap, mismatch, CSPRNG)", () => {
+  it("enforces password policy (8-64 chars, UTF-8 byte cap, mismatch, CSPRNG)", () => {
+    for (const length of [7,8,12,64,65]) {
+      const password = "a".repeat(length);
+      expect(PDFPasswordManager.validateNewPassword(password,password).valid).toBe(length>=8 && length<=64);
+    }
     expect(PDFPasswordManager.validateNewPassword("short", "short").valid).toBe(
       false
     );
@@ -32,6 +36,17 @@ describe("PDF Encryption (AES-256) & Authorized Decryption", () => {
     expect(PDFPasswordManager.validateNewPassword(generated, generated).valid).toBe(
       true
     );
+  });
+
+  it("accepts a 127-byte Unicode password and rejects 128 bytes", async () => {
+    const password="अ".repeat(42)+"a";
+    const longer=password+"b";
+    expect(PDFPasswordManager.validateNewPassword(longer,longer).valid).toBe(false);
+    const result=await PDFProcessingRouter.execute({
+      jobId:"boundary",toolId:"protect-pdf",deviceLimits:DEVICE_PROCESSING_LIMITS.desktop,
+      files:[{id:"boundary",filename:"test.pdf",bytes:await makeTextHeavyPdf(1)}],
+    }, {userPassword:password,confirmPassword:password});
+    expect(result.success).toBe(true);
   });
 
   it("encrypts with AES-256 R6, verifies password enforcement, and decrypts cleanly", async () => {

@@ -77,7 +77,7 @@ const copy: Partial<Record<ProcessingErrorCode, Copy>> = {
   PASSWORD_LENGTH_EXCEEDED: ["Check your password length", "The password is shorter or longer than this tool supports.", "Use the length shown beside the password field.", "inline-settings"],
   PASSWORD_ATTEMPT_LIMIT: ["Wait before trying another password", "There have been too many unsuccessful attempts.", `Wait ${SECURITY_LIMITS.passwordRetryCooldownSeconds} seconds and check the password.`, "inline-settings"],
   UNSUPPORTED_ENCRYPTION: ["This protection type isn’t supported", "This PDF uses a type of protection this tool can’t open.", "If you have permission, ask the owner for a supported copy.", "file"],
-  UNSUPPORTED_ACTIVE_CONTENT: ["This PDF contains blocked content", "The PDF includes active content this tool can’t process safely.", "Export a static PDF from a trusted viewer or choose another file.", "file"],
+  UNSUPPORTED_ACTIVE_CONTENT: ["Unsafe PDF rejected", "This PDF can launch programs or contains an embedded executable, so it was rejected.", "Export a static PDF from a trusted viewer or choose another file.", "file"],
   UNSAFE_DOCUMENT: ["We couldn’t accept this file", "The file didn’t pass the safety checks for this tool.", "Choose a new copy from a trusted source.", "file"],
   PIXEL_LIMIT_EXCEEDED: ["The image resolution is too high", "This selection exceeds the number of pixels this tool can handle.", "Choose a lower resolution, fewer pages, or smaller images."],
   INVALID_IMAGE_DIMENSIONS: ["The image dimensions aren’t supported", "The image is too wide, too tall, or has invalid dimensions.", "Resize the image or export a fresh JPG or PNG.", "file"],
@@ -132,6 +132,9 @@ export function formatProcessingError(
     ? candidate as ProcessingErrorCode
     : "SERVICE_UNAVAILABLE";
   const [title, message, hint, placement = "workspace-banner", recoverable = false] = copy[code] ?? unknownError;
+  if (code === "FILE_TOO_LARGE" && details?.[0]?.label === "File size" && details[1]?.label === "Maximum allowed") {
+    return { code,title,message:`This file is ${details[0].value}. Your device allows ${details[1].value}.`,hint:"Try compressing it first.",severity:"error",placement,recoverable };
+  }
   return { code, title, message, hint, severity: code === "PROCESSING_CANCELLED" ? "info" : "error", placement, recoverable, details };
 }
 
@@ -149,7 +152,9 @@ export function validateCompressionTarget(value: number | undefined, unit: strin
 export function publicProcessingWarnings(warnings: readonly string[]): string[] {
   const categories = new Set<string>();
   for (const warning of warnings) {
-    if (/signature/i.test(warning)) {
+    if (/^(We removed \d+ |Keep the original PDF to verify|We repaired the PDF|This PDF contains an XFA form)/.test(warning)) {
+      categories.add(warning);
+    } else if (/signature/i.test(warning)) {
       categories.add("Editing a signed PDF may invalidate its signature. Keep the original if you need the signed copy.");
     } else if (/interactive forms/i.test(warning)) {
       categories.add("Some form fields may behave differently in the new PDF. Check the form before sharing it.");

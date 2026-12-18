@@ -39,7 +39,7 @@ export class PDFPasswordManager {
   ): PasswordValidationResult {
     const utf8ByteLength = this.getUtf8ByteLength(password);
 
-    if (password.length < PROTECT_PDF_PASSWORD_POLICY.minLength) {
+    if ([...password].length < PROTECT_PDF_PASSWORD_POLICY.minLength) {
       return {
         valid: false,
         errorCode: "PASSWORD_LENGTH_EXCEEDED",
@@ -48,7 +48,7 @@ export class PDFPasswordManager {
       };
     }
 
-    if (password.length > PROTECT_PDF_PASSWORD_POLICY.maxLength) {
+    if ([...password].length > PROTECT_PDF_PASSWORD_POLICY.maxLength) {
       return {
         valid: false,
         errorCode: "PASSWORD_LENGTH_EXCEEDED",

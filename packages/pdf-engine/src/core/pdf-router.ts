@@ -1,3 +1,4 @@
+import { outputSizeLimit } from "@pdftoolkit/config";
 import type { PdfCompressionSettings } from "../compression/compression-types";
 import type {
   AddPageNumbersSettings,
@@ -13,7 +14,10 @@ import type {
   SplitPdfSettings,
   UnlockPdfSettings,
 } from "./pdf-types";
-import { processMergePdf, type MergePdfSettings } from "../processors/merge-pdf";
+import {
+  processMergePdf,
+  type MergePdfSettings,
+} from "../processors/merge-pdf";
 import { processSplitPdf } from "../processors/split-pdf";
 import { processRotatePdf } from "../processors/rotate-pdf";
 import { processRemovePages } from "../processors/remove-pages";
@@ -33,7 +37,7 @@ import { ZipBundleManager } from "../utils/zip-manager";
 export class PDFProcessingRouter {
   static async execute(
     ctx: PDFProcessContext,
-    settings: unknown
+    settings: unknown,
   ): Promise<PDFProcessResult> {
     let result: PDFProcessResult;
 
@@ -47,7 +51,7 @@ export class PDFProcessingRouter {
       case "compress-pdf":
         result = await processCompressPdf(
           ctx,
-          settings as PdfCompressionSettings
+          settings as PdfCompressionSettings,
         );
         break;
       case "rotate-pdf":
@@ -59,7 +63,7 @@ export class PDFProcessingRouter {
       case "extract-pdf-pages":
         result = await processExtractPages(
           ctx,
-          settings as ExtractPagesSettings
+          settings as ExtractPagesSettings,
         );
         break;
       case "organize-pdf":
@@ -68,33 +72,33 @@ export class PDFProcessingRouter {
       case "add-page-numbers":
         result = await processAddPageNumbers(
           ctx,
-          settings as AddPageNumbersSettings
+          settings as AddPageNumbersSettings,
         );
         break;
       case "jpg-to-pdf":
         result = await processImagesToPdf(
           ctx,
           settings as ImagesToPdfSettings,
-          "jpg"
+          "jpg",
         );
         break;
       case "png-to-pdf":
         result = await processImagesToPdf(
           ctx,
           settings as ImagesToPdfSettings,
-          "png"
+          "png",
         );
         break;
       case "pdf-to-jpg":
         result = await processPdfToJpg(
           ctx,
-          settings as Omit<PdfToImageSettings, "format">
+          settings as Omit<PdfToImageSettings, "format">,
         );
         break;
       case "pdf-to-png":
         result = await processPdfToPng(
           ctx,
-          settings as Omit<PdfToImageSettings, "format" | "quality">
+          settings as Omit<PdfToImageSettings, "format" | "quality">,
         );
         break;
       case "protect-pdf":
@@ -147,7 +151,7 @@ export class PDFProcessingRouter {
         }
         result.generatedTotalBytes = result.outputs.reduce(
           (sum, o) => sum + o.bytes.length,
-          0
+          0,
         );
         result.encryptionApplied = true;
         result.encryptionAlgorithm = "AES-256 (R6)";
@@ -166,21 +170,34 @@ export class PDFProcessingRouter {
       }
     }
 
+    const cap = outputSizeLimit(ctx.deviceLimits.maxBatchSizeBytes);
+    const tooLarge = (): PDFProcessResult => ({
+      ...result,
+      success: false,
+      outputs: [],
+      zipBundle: undefined,
+      generatedTotalBytes: 0,
+      errorCode: "OUTPUT_SIZE_EXCEEDED",
+      errorMessage: "Output exceeds the device size limit.",
+    });
+    if (result.success && result.generatedTotalBytes > cap) return tooLarge();
     if (result.success && result.outputs.length > 1) {
       const zip = ZipBundleManager.createArchive(
         result.outputs,
-        `${ctx.toolId}-outputs.zip`
+        `${ctx.toolId}-outputs.zip`,
       );
+      if (zip.bytes.length > cap) return tooLarge();
       const zipCheck = PDFOutputVerificationEngine.verifyZipOutput(
         zip.bytes,
-        result.outputs.map((o) => o.filename)
+        result.outputs.map((o) => o.filename),
       );
       if (!zipCheck.valid) {
         return {
           ...result,
           success: false,
           errorCode: "ZIP_GENERATION_FAILED",
-          errorMessage: zipCheck.reason ?? "Generated ZIP archive failed validation.",
+          errorMessage:
+            zipCheck.reason ?? "Generated ZIP archive failed validation.",
         };
       }
       result.zipBundle = zip;

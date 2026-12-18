@@ -21,7 +21,7 @@ export class PDFEncryptionInspector {
    * Performs fast static header/dictionary encryption inspection without decoding
    * streams. Rejects unsupported DRM/certificate handlers.
    */
-  static inspectBytes(bytes: Uint8Array): PDFEncryptionInfo {
+  static inspectBytes(bytes: Uint8Array): Promise<PDFEncryptionInfo> {
     return PDFEncryptionDetector.detect(bytes);
   }
 
@@ -34,7 +34,7 @@ export class PDFEncryptionInspector {
     password?: string,
     signal?: AbortSignal
   ): Promise<DetailedEncryptionReport> {
-    const basic = PDFEncryptionDetector.detect(bytes);
+    const basic = await PDFEncryptionDetector.detect(bytes);
     if (basic.isEncrypted && !basic.supported) {
       return basic;
     }
@@ -59,7 +59,7 @@ export class PDFEncryptionInspector {
       version: p.V || undefined,
       revision: p.R || undefined,
       keyLengthBits: p.bits || undefined,
-      requiresPassword: json.encrypted,
+      requiresPassword: json.encrypted && Boolean(password),
       capabilities: json.capabilities,
       pdfVersion: json.pdfVersion,
     };

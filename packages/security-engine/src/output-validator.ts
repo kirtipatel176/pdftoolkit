@@ -6,16 +6,55 @@ import {
   SignatureValidator,
 } from "@pdftoolkit/validation-engine";
 
+import { PDFActiveContentInspector } from "./pdf-active-content-inspector";
+
 export interface OutputValidationResult {
+  pageCount?: number;
   valid: boolean;
   errorCode?: SecurityErrorCode;
   reason?: string;
 }
 
 export class OutputValidationEngine {
-  static validate(params: {
+  static async validate(params: {
     bytes: Uint8Array;
-    expectedFormat: "pdf" | "jpg" | "png" | "webp" | "zip";
+    expectedFormat: "pdf";
+    expectedFilename: string;
+  }): Promise<OutputValidationResult> {
+    if (
+      !params.bytes.length ||
+      params.bytes.length > GLOBAL_PROCESSING_LIMITS.maxOutputSizeBytes ||
+      SignatureValidator.inspect(params.bytes, params.expectedFilename)
+        .detectedExtension !== "pdf"
+    ) {
+      return {
+        valid: false,
+        errorCode: "OUTPUT_VALIDATION_FAILED",
+        reason: "Invalid output size or signature.",
+      };
+    }
+    try {
+      const parsed = await PDFStructureValidator.inspect(params.bytes);
+      const active = await PDFActiveContentInspector.inspect(parsed, "strict");
+      if (active.safeToProcess)
+        return { valid: true, pageCount: parsed.structure.pageCount };
+      return {
+        valid: false,
+        errorCode: "OUTPUT_VALIDATION_FAILED",
+        reason: active.rejectedReasons[0],
+      };
+    } catch {
+      return {
+        valid: false,
+        errorCode: "OUTPUT_VALIDATION_FAILED",
+        reason: "Invalid PDF structure or resource limit exceeded.",
+      };
+    }
+  }
+
+  static validateBinary(params: {
+    bytes: Uint8Array;
+    expectedFormat: "jpg" | "png" | "webp" | "zip";
     expectedFilename: string;
   }): OutputValidationResult {
     if (params.bytes.length === 0) {
@@ -30,7 +69,7 @@ export class OutputValidationEngine {
       return {
         valid: false,
         errorCode: "OUTPUT_VALIDATION_FAILED",
-        reason: "Generated output exceeds 50 MB maximum output size.",
+        reason: "Generated output exceeds the output size limit.",
       };
     }
 
@@ -51,7 +90,10 @@ export class OutputValidationEngine {
       return { valid: true };
     }
 
-    const sig = SignatureValidator.inspect(params.bytes, params.expectedFilename);
+    const sig = SignatureValidator.inspect(
+      params.bytes,
+      params.expectedFilename,
+    );
     if (!sig.valid || sig.detectedExtension !== params.expectedFormat) {
       return {
         valid: false,
@@ -60,21 +102,9 @@ export class OutputValidationEngine {
       };
     }
 
-    if (params.expectedFormat === "pdf") {
-      const pdf = PDFStructureValidator.inspect(params.bytes);
-      if (!pdf.valid) {
-        return {
-          valid: false,
-          errorCode: "OUTPUT_VALIDATION_FAILED",
-          reason: pdf.reasons[0] ?? "Generated PDF failed structural check.",
-        };
-      }
-      return { valid: true };
-    }
-
     const img = ImageValidationEngine.validate(
       params.bytes,
-      params.expectedFormat
+      params.expectedFormat,
     );
     if (!img.valid) {
       return {

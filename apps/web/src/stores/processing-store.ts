@@ -1,14 +1,17 @@
 "use client";
 
+import { detectClientDeviceLimits } from "@/lib/device-limits";
+export { detectClientDeviceLimits } from "@/lib/device-limits";
+import { validateInWorker } from "@/lib/validation-worker-client";
+import {
+  BatchValidator,
+  FilenameSanitizer,
+} from "@pdftoolkit/validation-engine";
 import { create } from "zustand";
 import {
-  DEVICE_PROCESSING_LIMITS,
-  GLOBAL_PROCESSING_LIMITS,
   SECURITY_LIMITS,
   VALIDATION_MESSAGES,
   formatDecimalBytes,
-  resolveCapabilityLimits,
-  validateBasicFile,
 } from "@pdftoolkit/config";
 import {
   PasswordAttemptManager,
@@ -16,7 +19,6 @@ import {
 } from "@pdftoolkit/security-engine";
 import { TemporaryResourceManager } from "@pdftoolkit/cleanup-manager";
 import type {
-  DeviceProcessingLimits,
   PDFEncryptionInfo,
   ProcessingErrorCode,
   ProcessingErrorInfo,
@@ -33,23 +35,6 @@ const resourceCleanup = new TemporaryResourceManager();
 const passwordAttemptManager = new PasswordAttemptManager();
 let selectionVersion = 0;
 
-export function detectClientDeviceLimits(): DeviceProcessingLimits {
-  if (typeof window === "undefined" || typeof navigator === "undefined") {
-    return DEVICE_PROCESSING_LIMITS.desktop;
-  }
-  const nav = navigator as Navigator & { deviceMemory?: number };
-  const coarsePointer =
-    typeof window.matchMedia === "function"
-      ? window.matchMedia("(pointer: coarse)").matches
-      : false;
-  return resolveCapabilityLimits({
-    hardwareConcurrency: nav.hardwareConcurrency ?? 4,
-    deviceMemoryGb: nav.deviceMemory ?? 4,
-    viewportWidth: window.innerWidth || 1280,
-    coarsePointer,
-  });
-}
-
 interface RejectedFile {
   id: string;
   name: string;
@@ -62,13 +47,20 @@ function selectionStatus(
   encryption: Record<string, PDFEncryptionInfo>,
   unlocked: Record<string, Uint8Array>,
 ) {
-  const pending = toolId === "unlock-pdf" || toolId === "protect-pdf"
-    ? undefined
-    : files.find((file) => encryption[file.id]?.requiresPassword && !unlocked[file.id]);
+  const pending =
+    toolId === "unlock-pdf" || toolId === "protect-pdf"
+      ? undefined
+      : files.find(
+          (file) => encryption[file.id]?.requiresPassword && !unlocked[file.id],
+        );
   return {
     pendingPasswordFileId: pending?.id ?? null,
     lifecycle: pending ? "PASSWORD_REQUIRED" : files.length ? "READY" : "IDLE",
-    securityLifecycle: pending ? "PASSWORD_REQUIRED" : files.length ? "VALIDATED" : "IDLE",
+    securityLifecycle: pending
+      ? "PASSWORD_REQUIRED"
+      : files.length
+        ? "VALIDATED"
+        : "IDLE",
   } as const;
 }
 
@@ -101,7 +93,7 @@ interface ProcessingStoreState {
       maxFileSizeBytes: number;
       maxBatchSizeBytes: number;
       maxFiles: number;
-    }
+    },
   ) => void;
   removeFile: (fileId: string) => void;
   dismissRejectedFile: (fileId: string) => void;
@@ -111,7 +103,10 @@ interface ProcessingStoreState {
   requestPassword: () => void;
   submitPasswordAttempt: (password: string) => Promise<boolean>;
   cancelProcessing: () => void;
-  startDevPreviewProcessing: (outputFilename: string, outputFormat: string) => void;
+  startDevPreviewProcessing: (
+    outputFilename: string,
+    outputFormat: string,
+  ) => void;
   triggerProductionProcessing: () => void;
   markDownloaded: () => void;
   cleanup: () => void;
@@ -167,147 +162,203 @@ export const useProcessingStore = create<ProcessingStoreState>((set, get) => ({
     });
   },
 
-  addFiles: (rawFiles, limits) => {
+  addFiles: async (rawFiles, limits) => {
     const incoming = Array.from(rawFiles);
-    if (incoming.length === 0 || get().lifecycle === "VALIDATING" || get().pendingPasswordFileId) return;
+    if (
+      incoming.length === 0 ||
+      get().lifecycle === "VALIDATING" ||
+      get().pendingPasswordFileId
+    )
+      return;
 
     const version = ++selectionVersion;
     const deviceLimits = detectClientDeviceLimits();
-    set({ lifecycle: "VALIDATING", securityLifecycle: "STRUCTURAL_VALIDATION", error: null });
+    set({
+      lifecycle: "VALIDATING",
+      securityLifecycle: "STRUCTURAL_VALIDATION",
+      error: null,
+    });
     const batchId = Math.random().toString(36).slice(2);
-    const filesToCheck = incoming.map((file, index) => ({
-      file,
-      id: `${batchId}-${index}`,
-      name: file.name.slice(0, GLOBAL_PROCESSING_LIMITS.maxFilenameLength),
-    }));
+    const initial = get();
+    const files = [...initial.files];
+    const encryptionInfoByFileId = { ...initial.encryptionInfoByFileId };
+    const unlockedBytesByFileId = { ...initial.unlockedBytesByFileId };
+    const rejectedFiles: RejectedFile[] = [];
+    let totalBytes = files.reduce((sum, file) => sum + file.sizeBytes, 0);
+    const pdfInput = limits.allowedFormats.includes("pdf");
 
-    void Promise.allSettled(filesToCheck.map(async ({ file, id, name }) => {
-      const basic = validateBasicFile(
-        { name: file.name, sizeBytes: file.size, declaredMimeType: file.type },
-        limits,
-      );
-      const item: WorkspaceFile = {
-        id, file, name, sizeBytes: file.size, declaredMimeType: file.type,
-        extension: basic.extension, basicCheckPassed: basic.valid,
-      };
-      const sizeDetails = [
-        { label: "File size", value: file.size < 1000 ? `${file.size} B` : formatDecimalBytes(file.size) },
-        { label: "Maximum allowed", value: formatDecimalBytes(limits.maxFileSizeBytes) },
-      ];
-      if (file.size === 0) return { item, issue: formatProcessingError("EMPTY_FILE", [sizeDetails[0]!]) };
-      if (!basic.valid) {
-        return { item, issue: formatProcessingError(basic.code, basic.code === "FILE_TOO_LARGE"
-          ? sizeDetails
-          : [{ label: "Supported formats", value: limits.allowedFormats.map((format) => format.toUpperCase()).join(", ") }]) };
-      }
-
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const validation = SecurityValidationPipeline.validateFileBytes({
-        bytes, filename: name, allowedFormats: limits.allowedFormats,
-        maxFileSizeBytes: limits.maxFileSizeBytes, deviceLimits,
-      });
-      if (!validation.accepted && validation.lifecycleState !== "PASSWORD_REQUIRED") {
-        const pages = validation.pdfStructure?.pageCount;
-        const details = validation.errorCode === "PAGE_LIMIT_EXCEEDED" && pages
-          ? [
-              { label: "Pages in this PDF", value: String(pages) },
-              { label: "Maximum pages per file", value: String(deviceLimits.maxPdfPagesPerFile) },
-            ]
-          : undefined;
-        return { item, issue: formatProcessingError(validation.errorCode, details) };
-      }
-
-      if (validation.pdfStructure && validation.lifecycleState !== "PASSWORD_REQUIRED") {
-        try {
-          const { PDFDocumentLoader } = await import("@pdftoolkit/pdf-engine");
-          const loaded = await PDFDocumentLoader.loadValidatedPdf({ id, filename: name, bytes }, deviceLimits);
-          item.pageCount = loaded.pageCount;
-        } catch (failure) {
-          const code = failure instanceof Error && "code" in failure && typeof failure.code === "string"
-            ? failure.code : "PDF_LOAD_FAILED";
-          const details = code === "PAGE_LIMIT_EXCEEDED"
-            ? [{ label: "Maximum pages per file", value: String(deviceLimits.maxPdfPagesPerFile) }]
-            : undefined;
-          return { item, issue: formatProcessingError(code, details) };
-        }
-      } else if (validation.pdfStructure) {
-        item.pageCount = validation.pdfStructure.pageCount;
-      }
-
-      if (
-        validation.imageInfo &&
-        validation.imageInfo.width > 0 &&
-        validation.imageInfo.height > 0
-      ) {
-        item.dimensions = {
-          width: validation.imageInfo.width,
-          height: validation.imageInfo.height,
-        };
-      }
-
-      return { item, validation };
-    })).then((entries) => {
+    // Bound memory use on mobile. Only one file is read and validated at a time.
+    for (const [index, file] of incoming.entries()) {
       if (version !== selectionVersion) return;
-      const state = get();
-      const files = [...state.files];
-      const rejectedFiles: RejectedFile[] = [];
-      const encryptionInfoByFileId = { ...state.encryptionInfoByFileId };
-      const warnings = [...state.securityWarnings];
-      let totalBytes = files.reduce((sum, file) => sum + file.sizeBytes, 0);
-
-      for (const [index, entry] of entries.entries()) {
-        if (entry.status === "rejected") {
-          const { id, name } = filesToCheck[index]!;
-          rejectedFiles.push({ id, name, issue: formatProcessingError("FILE_READ_FAILED") });
-          continue;
-        }
-        const { item, issue, validation } = entry.value;
-        if (issue) {
-          rejectedFiles.push({ id: item.id, name: item.name, issue });
-          continue;
-        }
-        if (files.length >= limits.maxFiles) {
-          rejectedFiles.push({
-            id: item.id,
-            name: item.name,
-            issue: formatProcessingError("FILE_COUNT_EXCEEDED", [
-              { label: "Maximum files", value: String(limits.maxFiles) },
-            ]),
+      const id = `${batchId}-${index}`;
+      const name = FilenameSanitizer.sanitize(file.name);
+      const reject = (issue: ProcessingErrorInfo) =>
+        rejectedFiles.push({ id, name, issue });
+      if (files.length >= limits.maxFiles) {
+        reject(
+          formatProcessingError("FILE_COUNT_EXCEEDED", [
+            { label: "Maximum files", value: String(limits.maxFiles) },
+          ]),
+        );
+        continue;
+      }
+      if (!file.size) {
+        reject(
+          formatProcessingError("EMPTY_FILE", [
+            { label: "File size", value: "0 B" },
+          ]),
+        );
+        continue;
+      }
+      if (file.size > limits.maxFileSizeBytes) {
+        reject(
+          formatProcessingError("FILE_TOO_LARGE", [
+            { label: "File size", value: formatDecimalBytes(file.size) },
+            {
+              label: "Maximum allowed",
+              value: formatDecimalBytes(limits.maxFileSizeBytes),
+            },
+          ]),
+        );
+        continue;
+      }
+      const buffer = await file.arrayBuffer().catch(() => null);
+      if (!buffer) {
+        reject(formatProcessingError("FILE_READ_FAILED"));
+        continue;
+      }
+      if (version !== selectionVersion) return;
+      const input = {
+        filename: name,
+        allowedFormats: [...limits.allowedFormats],
+        maxFileSizeBytes: limits.maxFileSizeBytes,
+      };
+      const validation = pdfInput
+        ? await validateInWorker({
+            ...input,
+            buffer,
+            jobId: id,
+            type: "VALIDATE_FILE",
+            deviceClass: deviceLimits.deviceClass,
+            baseOrigin: window.location.origin,
+          }).catch(() => null)
+        : SecurityValidationPipeline.validateImageBytes({
+            ...input,
+            bytes: new Uint8Array(buffer),
+            deviceLimits,
           });
-          continue;
-        }
-        const attemptedTotal = totalBytes + item.sizeBytes;
-        if (attemptedTotal > limits.maxBatchSizeBytes) {
-          rejectedFiles.push({ id: item.id, name: item.name, issue: formatProcessingError("BATCH_LIMIT_EXCEEDED", [
-            { label: "Total with this file", value: formatDecimalBytes(attemptedTotal) },
-            { label: "Maximum allowed", value: formatDecimalBytes(limits.maxBatchSizeBytes) },
-          ]) });
-          continue;
-        }
-        files.push(item);
-        totalBytes = attemptedTotal;
-        if (validation?.pdfEncryption) encryptionInfoByFileId[item.id] = validation.pdfEncryption;
-        if (validation) warnings.push(...validation.warnings);
+      if (!validation) {
+        reject(formatProcessingError("WORKER_FAILURE"));
+        continue;
+      }
+      if (
+        !validation.accepted &&
+        validation.lifecycleState !== "PASSWORD_REQUIRED"
+      ) {
+        const pages = validation.pdfStructure?.pageCount;
+        const details =
+          validation.errorCode === "PAGE_LIMIT_EXCEEDED" && pages
+            ? [
+                { label: "Pages in this PDF", value: String(pages) },
+                {
+                  label: "Maximum pages per file",
+                  value: String(deviceLimits.maxPdfPagesPerFile),
+                },
+              ]
+            : undefined;
+        reject(formatProcessingError(validation.errorCode, details));
+        continue;
       }
 
-      set({
-        ...selectionStatus(files, state.toolId, encryptionInfoByFileId, state.unlockedBytesByFileId),
-        files,
-        rejectedFiles: [...state.rejectedFiles, ...rejectedFiles],
-        encryptionInfoByFileId,
-        securityWarnings: [...new Set(warnings)],
-        passwordAttempts: 0,
-        passwordError: null,
-        error: null,
+      const pageCount = validation.pdfStructure?.pageCount;
+      const attemptedTotal = totalBytes + file.size;
+      if (attemptedTotal > limits.maxBatchSizeBytes) {
+        reject(
+          formatProcessingError("BATCH_LIMIT_EXCEEDED", [
+            {
+              label: "Total with this file",
+              value: formatDecimalBytes(attemptedTotal),
+            },
+            {
+              label: "Maximum allowed",
+              value: formatDecimalBytes(limits.maxBatchSizeBytes),
+            },
+          ]),
+        );
+        continue;
+      }
+      if (pdfInput && pageCount) {
+        const batch = BatchValidator.validateBatch({
+          toolId: initial.toolId ?? "",
+          deviceLimits,
+          fileSizesBytes: [...files.map((f) => f.sizeBytes), file.size],
+          pdfPageCounts: [...files.map((f) => f.pageCount ?? 0), pageCount],
+        });
+        if (!batch.valid) {
+          reject(
+            formatProcessingError(batch.errorCode, [
+              { label: "Limit", value: batch.reason ?? "" },
+            ]),
+          );
+          continue;
+        }
+      }
+      const { workingBytes, pdfEncryption, imageInfo } = validation;
+      if (pdfEncryption) encryptionInfoByFileId[id] = pdfEncryption;
+      if (workingBytes && pdfEncryption?.isEncrypted)
+        unlockedBytesByFileId[id] = workingBytes;
+      const workingFile =
+        workingBytes && !pdfEncryption?.isEncrypted
+          ? new File(
+              [workingBytes as Uint8Array<ArrayBuffer>],
+              validation.sanitizedFilename,
+              { type: "application/pdf" },
+            )
+          : file;
+      files.push({
+        id,
+        file: workingFile,
+        name: validation.sanitizedFilename,
+        sizeBytes: file.size,
+        extension: validation.detectedFormat!,
+        declaredMimeType: pdfInput ? "application/pdf" : file.type,
+        basicCheckPassed: true,
+        pageCount,
+        validationWarnings: validation.warnings,
+        dimensions: imageInfo
+          ? { width: imageInfo.width, height: imageInfo.height }
+          : undefined,
       });
+      totalBytes = attemptedTotal;
+    }
+    if (version !== selectionVersion) return;
+    set({
+      ...selectionStatus(
+        files,
+        initial.toolId,
+        encryptionInfoByFileId,
+        unlockedBytesByFileId,
+      ),
+      files,
+      rejectedFiles: [...get().rejectedFiles, ...rejectedFiles],
+      encryptionInfoByFileId,
+      unlockedBytesByFileId,
+      securityWarnings: [
+        ...new Set(files.flatMap((f) => f.validationWarnings ?? [])),
+      ],
+      passwordAttempts: 0,
+      passwordError: null,
+      error: null,
     });
   },
 
-  dismissRejectedFile: (id) => set((state) => ({
-    rejectedFiles: state.rejectedFiles.filter((file) => file.id !== id),
-  })),
+  dismissRejectedFile: (id) =>
+    set((state) => ({
+      rejectedFiles: state.rejectedFiles.filter((file) => file.id !== id),
+    })),
 
   removeFile: (fileId) => {
+    if (get().lifecycle === "VALIDATING") return;
     const next = get().files.filter((f) => f.id !== fileId);
     const nextUnlocked = { ...get().unlockedBytesByFileId };
     delete nextUnlocked[fileId];
@@ -317,19 +368,25 @@ export const useProcessingStore = create<ProcessingStoreState>((set, get) => ({
 
     set({
       files: next,
+      securityWarnings: [
+        ...new Set(next.flatMap((f) => f.validationWarnings ?? [])),
+      ],
       unlockedBytesByFileId: nextUnlocked,
       encryptionInfoByFileId: nextEnc,
-      ...(get().lifecycle === "VALIDATING"
-        ? {}
-        : selectionStatus(next, get().toolId, nextEnc, nextUnlocked)),
+      ...selectionStatus(next, get().toolId, nextEnc, nextUnlocked),
       ...(get().pendingPasswordFileId === fileId
-        ? { passwordAttempts: 0, passwordError: null, isVerifyingPassword: false }
+        ? {
+            passwordAttempts: 0,
+            passwordError: null,
+            isVerifyingPassword: false,
+          }
         : {}),
       error: null,
     });
   },
 
   reorderFiles: (fromIndex, toIndex) => {
+    if (get().lifecycle === "VALIDATING") return;
     const next = [...get().files];
     if (
       fromIndex < 0 ||
@@ -394,12 +451,18 @@ export const useProcessingStore = create<ProcessingStoreState>((set, get) => ({
 
   submitPasswordAttempt: async (password) => {
     // Passwords are never stored, logged, or persisted.
-    const { files, pendingPasswordFileId, unlockedBytesByFileId, encryptionInfoByFileId } =
-      get();
+    const {
+      files,
+      pendingPasswordFileId,
+      unlockedBytesByFileId,
+      encryptionInfoByFileId,
+    } = get();
     const targetFile =
       files.find((f) => f.id === pendingPasswordFileId) ??
       files.find(
-        (f) => encryptionInfoByFileId[f.id]?.isEncrypted && !unlockedBytesByFileId[f.id]
+        (f) =>
+          encryptionInfoByFileId[f.id]?.isEncrypted &&
+          !unlockedBytesByFileId[f.id],
       );
 
     if (!targetFile || get().isVerifyingPassword) {
@@ -428,22 +491,35 @@ export const useProcessingStore = create<ProcessingStoreState>((set, get) => ({
         {
           jobId: `unlock-check-${Date.now()}`,
           toolId: "unlock-pdf",
-          files: [{ id: targetFile.id, filename: targetFile.name, bytes: rawBytes }],
+          files: [
+            { id: targetFile.id, filename: targetFile.name, bytes: rawBytes },
+          ],
           deviceLimits,
         },
-        { password, confirmAuthorized: true }
+        { password, confirmAuthorized: true },
       );
 
-      if (version !== selectionVersion || get().pendingPasswordFileId !== targetFile.id) return false;
+      if (
+        version !== selectionVersion ||
+        get().pendingPasswordFileId !== targetFile.id
+      )
+        return false;
       if (!res.success || !res.outputs[0]) {
-        if (res.errorCode !== "INVALID_PDF_PASSWORD" && res.errorCode !== "INCORRECT_PASSWORD") {
+        if (
+          res.errorCode !== "INVALID_PDF_PASSWORD" &&
+          res.errorCode !== "INCORRECT_PASSWORD"
+        ) {
           const issue = formatProcessingError(res.errorCode);
-          set({ isVerifyingPassword: false, passwordError: `${issue.message} ${issue.hint}` });
+          set({
+            isVerifyingPassword: false,
+            passwordError: `${issue.message} ${issue.hint}`,
+          });
           return false;
         }
         const state = passwordAttemptManager.recordFailedAttempt(targetFile.id);
         const usedAttempts =
-          SECURITY_LIMITS.maxPasswordAttemptsPerDocument - state.remainingAttempts;
+          SECURITY_LIMITS.maxPasswordAttemptsPerDocument -
+          state.remainingAttempts;
         set({
           isVerifyingPassword: false,
           passwordAttempts: usedAttempts,
@@ -457,12 +533,34 @@ export const useProcessingStore = create<ProcessingStoreState>((set, get) => ({
       }
 
       passwordAttemptManager.clearAttempts(targetFile.id);
+      const updatedFiles = get().files.map((file) =>
+        file.id === targetFile.id
+          ? {
+              ...file,
+              pageCount: res.outputPageCount,
+              validationWarnings: res.warnings,
+            }
+          : file,
+      );
+      const batch = BatchValidator.validateBatch({
+        toolId: get().toolId ?? "",
+        deviceLimits,
+        fileSizesBytes: updatedFiles.map((f) => f.sizeBytes),
+        pdfPageCounts: updatedFiles.map((f) => f.pageCount ?? 0),
+      });
+      if (!batch.valid) {
+        set({ isVerifyingPassword: false, passwordError: batch.reason });
+        return false;
+      }
+      set({ files: updatedFiles });
       const nextUnlocked = {
         ...get().unlockedBytesByFileId,
         [targetFile.id]: res.outputs[0].bytes,
       };
       const nextRemaining = get().files.find(
-        (f) => get().encryptionInfoByFileId[f.id]?.isEncrypted && !nextUnlocked[f.id]
+        (f) =>
+          get().encryptionInfoByFileId[f.id]?.isEncrypted &&
+          !nextUnlocked[f.id],
       );
       const nextWarnings = [
         ...new Set([
@@ -497,10 +595,15 @@ export const useProcessingStore = create<ProcessingStoreState>((set, get) => ({
       });
       return true;
     } catch {
-      if (version !== selectionVersion || get().pendingPasswordFileId !== targetFile.id) return false;
+      if (
+        version !== selectionVersion ||
+        get().pendingPasswordFileId !== targetFile.id
+      )
+        return false;
       set({
         isVerifyingPassword: false,
-        passwordError: "We couldn’t check the password. Try again or choose another PDF.",
+        passwordError:
+          "We couldn’t check the password. Try again or choose another PDF.",
       });
       return false;
     }
@@ -540,13 +643,14 @@ export const useProcessingStore = create<ProcessingStoreState>((set, get) => ({
       if (controller.signal.aborted) return;
       const generatedTotalBytes = Math.max(
         1_000,
-        Math.round(originalTotalBytes * 0.58)
+        Math.round(originalTotalBytes * 0.58),
       );
       const reductionPercent =
         originalTotalBytes > 0
           ? Math.round(
-              ((originalTotalBytes - generatedTotalBytes) / originalTotalBytes) *
-                100
+              ((originalTotalBytes - generatedTotalBytes) /
+                originalTotalBytes) *
+                100,
             )
           : 0;
 
@@ -554,10 +658,12 @@ export const useProcessingStore = create<ProcessingStoreState>((set, get) => ({
         [
           `PDFToolkit Preview\nTool: ${toolId}\nNote: Demonstration preview for tools not yet enabled.\n`,
         ],
-        { type: "text/plain" }
+        { type: "text/plain" },
       );
       const objectUrl =
-        typeof URL !== "undefined" ? URL.createObjectURL(previewBlob) : undefined;
+        typeof URL !== "undefined"
+          ? URL.createObjectURL(previewBlob)
+          : undefined;
 
       set({
         lifecycle: "COMPLETED",

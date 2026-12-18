@@ -27,42 +27,29 @@ const MAX_FILENAME_LENGTH = 150;
 
 export class FilenameSanitizer {
   static sanitize(rawFilename: string, expectedExtension?: string): string {
-    const normalized = rawFilename.normalize("NFKC");
-    // Strip directory components & path traversal
-    const baseOnly = normalized
-      .replace(/\\/g, "/")
-      .split("/")
-      .pop() ?? "file";
-
-    // Remove control characters and unsafe filesystem characters
-    const cleaned = baseOnly
-      .replace(/[\u0000-\u001f\u007f]/g, "")
-      .replace(/[<>:"/\\|?*]/g, "_")
-      .replace(/\.\.+/g, ".")
-      .trim();
-
-    const lastDot = cleaned.lastIndexOf(".");
-    let stem = lastDot > 0 ? cleaned.slice(0, lastDot) : cleaned;
-    let ext = lastDot > 0 ? cleaned.slice(lastDot + 1).toLowerCase() : "";
-
-    // Prevent deceptive double extensions like report.exe.pdf -> report_exe.pdf
-    stem = stem.replace(/\./g, "_").replace(/^\.+/, "").trim();
-    if (!stem) {
-      stem = "document";
+    const cleaned = (rawFilename.split(/[\\/]/).pop() ?? "")
+      .replace(
+        /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\u200f\u061c]/g,
+        "",
+      )
+      .replace(/[<>:"|?*]/g, "_")
+      .replace(/[. ]+$/, "");
+    const dot = cleaned.lastIndexOf(".");
+    let stem =
+      (dot > 0 ? cleaned.slice(0, dot) : cleaned).replace(/[. ]+$/, "") ||
+      "document";
+    if (WINDOWS_RESERVED_NAMES.has(stem.split(".")[0]!.trim().toUpperCase())) {
+      stem = stem.replace(/^[^.]+/, "$&_file");
     }
-
-    if (WINDOWS_RESERVED_NAMES.has(stem.toUpperCase())) {
-      stem = `${stem}_file`;
-    }
-
-    if (expectedExtension) {
-      ext = expectedExtension.toLowerCase().replace(/[^a-z0-9]/g, "");
-    } else {
-      ext = ext.replace(/[^a-z0-9]/g, "");
-    }
-
-    const suffix = ext ? `.${ext}` : "";
-    const maxStemLen = Math.max(1, MAX_FILENAME_LENGTH - suffix.length);
-    return `${stem.slice(0, maxStemLen)}${suffix}`;
+    const ext =
+      expectedExtension?.toLowerCase().replace(/[^a-z0-9]/g, "") ??
+      (dot > 0 ? cleaned.slice(dot + 1) : "");
+    const suffix = ext
+      ? "." + [...ext].slice(0, MAX_FILENAME_LENGTH - 2).join("")
+      : "";
+    return (
+      [...stem].slice(0, MAX_FILENAME_LENGTH - [...suffix].length).join("") +
+      suffix
+    );
   }
 }

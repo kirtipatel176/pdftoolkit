@@ -24,7 +24,7 @@ export class PDFResourceLimitManager {
     ) {
       return {
         allowed: false,
-        reason: "PDF stream exceeds 32 MB decoded stream limit.",
+        reason: "PDF stream exceeds 64 MB decoded stream limit.",
       };
     }
     if (
@@ -33,7 +33,7 @@ export class PDFResourceLimitManager {
     ) {
       return {
         allowed: false,
-        reason: "Total PDF decoded stream data exceeds 128 MB limit.",
+        reason: "Total PDF decoded stream data exceeds 256 MB limit.",
       };
     }
     return { allowed: true };

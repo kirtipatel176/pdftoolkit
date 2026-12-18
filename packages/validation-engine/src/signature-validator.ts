@@ -5,7 +5,10 @@ export type DetectedBinaryFormat = "pdf" | "jpg" | "png" | "webp" | "heic";
 
 const HEIC_BRANDS = new Set(["heic", "heix", "hevc", "hevx", "mif1", "msf1"]);
 
-function startsWithBytes(bytes: Uint8Array, prefix: readonly number[]): boolean {
+function startsWithBytes(
+  bytes: Uint8Array,
+  prefix: readonly number[],
+): boolean {
   if (bytes.length < prefix.length) return false;
   for (let i = 0; i < prefix.length; i++) {
     if (bytes[i] !== prefix[i]) return false;
@@ -22,16 +25,9 @@ function asciiSlice(bytes: Uint8Array, start: number, end: number): string {
   return out;
 }
 
-function isDangerousTextPayload(bytes: Uint8Array): boolean {
-  const sample = asciiSlice(bytes, 0, Math.min(bytes.length, 256))
-    .trimStart()
-    .toLowerCase();
-  return (
-    sample.startsWith("<svg") ||
-    sample.startsWith("<?xml") ||
-    sample.startsWith("<!doctype html") ||
-    sample.startsWith("<html") ||
-    sample.startsWith("<script")
+export function pdfHeader(bytes: Uint8Array) {
+  return /%PDF-(1\.[0-7]|2\.0)(?!\d)/.exec(
+    asciiSlice(bytes, 0, Math.min(1024, bytes.length)),
   );
 }
 
@@ -59,7 +55,7 @@ function isExecutableOrArchive(bytes: Uint8Array): string | null {
 export class SignatureValidator {
   static inspect(
     bytes: Uint8Array,
-    originalFilename: string
+    originalFilename: string,
   ): FileSignatureValidationResult {
     const sanitizedFilename = FilenameSanitizer.sanitize(originalFilename);
 
@@ -81,27 +77,6 @@ export class SignatureValidator {
         detectedExtension: null,
         sanitizedFilename,
         reasons: [`Rejected disallowed binary format: ${dangerousBinary}.`],
-      };
-    }
-
-    if (isDangerousTextPayload(bytes)) {
-      return {
-        valid: false,
-        detectedMimeType: null,
-        detectedExtension: null,
-        sanitizedFilename,
-        reasons: ["Rejected SVG/HTML/XML text payload."],
-      };
-    }
-
-    // PDF: %PDF-
-    if (startsWithBytes(bytes, [0x25, 0x50, 0x44, 0x46, 0x2d])) {
-      return {
-        valid: true,
-        detectedMimeType: "application/pdf",
-        detectedExtension: "pdf",
-        sanitizedFilename: FilenameSanitizer.sanitize(originalFilename, "pdf"),
-        reasons: [],
       };
     }
 
@@ -153,11 +128,22 @@ export class SignatureValidator {
           detectedExtension: "heic",
           sanitizedFilename: FilenameSanitizer.sanitize(
             originalFilename,
-            "heic"
+            "heic",
           ),
           reasons: [],
         };
       }
+    }
+
+    // PDF: %PDF-
+    if (pdfHeader(bytes)) {
+      return {
+        valid: true,
+        detectedMimeType: "application/pdf",
+        detectedExtension: "pdf",
+        sanitizedFilename: FilenameSanitizer.sanitize(originalFilename, "pdf"),
+        reasons: [],
+      };
     }
 
     return {

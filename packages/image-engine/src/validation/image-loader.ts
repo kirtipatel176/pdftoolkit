@@ -57,7 +57,7 @@ export class ImageSecurityLoader {
     allowedFormats: readonly SupportedFormat[],
     deviceLimits: DeviceProcessingLimits
   ): ValidatedImageFile {
-    const check = SecurityValidationPipeline.validateFileBytes({
+    const check = SecurityValidationPipeline.validateImageBytes({
       bytes: file.bytes,
       filename: file.filename,
       allowedFormats,

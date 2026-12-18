@@ -25,7 +25,7 @@ export class ImageZipBundleManager {
       if (totalRawBytes > GLOBAL_PROCESSING_LIMITS.maxOutputSizeBytes) {
         throw new ImageLoadError(
           "OUTPUT_SIZE_EXCEEDED",
-          "Combined ZIP contents exceed the 50 MB archive limit."
+          "Combined ZIP contents exceed the maximum archive limit."
         );
       }
 
@@ -48,7 +48,7 @@ export class ImageZipBundleManager {
     if (zipBytes.length > GLOBAL_PROCESSING_LIMITS.maxOutputSizeBytes) {
       throw new ImageLoadError(
         "OUTPUT_SIZE_EXCEEDED",
-        "Generated ZIP archive exceeds the 50 MB limit."
+        "Generated ZIP archive exceeds the maximum limit."
       );
     }
 

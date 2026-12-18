@@ -23,7 +23,7 @@ import {
 import type { ToolDefinition, ToolFaqItem } from "@pdftoolkit/types";
 import { SponsoredToolLink } from "@/components/ads/sponsored-tool-link";
 import { AdvertisementSlot } from "@/components/ads/advertisement-slot";
-import { WorkspaceLaunchButton } from "./workspace-launch-button";
+import { UploadLimits, WorkspaceLaunchButton } from "./workspace-launch-button";
 import { getFileSelectionLabel, PDF_TOOL_COPY } from "./pdf-tool-copy";
 import { getPdfToolInputLimits } from "./pdf-tool-limits";
 import { ToolIcon } from "./tool-icon";
@@ -214,11 +214,7 @@ export function PdfToolLanding({
             <p className="mt-2 text-xs leading-relaxed text-[var(--color-body)]">
               <span className="font-semibold">Supported: {inputLabel}</span> →{" "}
               <span>{outputLabel}</span> ·{" "}
-              <span className="font-semibold">Desktop limits</span> ·{" "}
-              {limits.text}
-              <span className="mt-0.5 block">
-                Limits may be lower on your device.
-              </span>
+              <UploadLimits toolId={tool.id} />
             </p>
           </div>
           <p className="mt-3 inline-flex items-center justify-center gap-2 text-xs font-medium text-[var(--color-body)] sm:text-sm">

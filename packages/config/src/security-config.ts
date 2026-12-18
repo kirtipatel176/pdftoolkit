@@ -3,21 +3,9 @@ import type {
   SecurityErrorCode,
   SecurityLimits,
 } from "@pdftoolkit/types";
-import { COMPRESSION_LIMITS, GLOBAL_PROCESSING_LIMITS, kbToBytes, mbToBytes } from "./limits";
+import { COMPRESSION_LIMITS, GLOBAL_PROCESSING_LIMITS, kbToBytes, SECURITY_LIMITS } from "./limits";
 
-export const PHASE3_SECURITY_LIMITS: SecurityLimits = {
-  maxDecodedStreamBytes: mbToBytes(32),
-  maxTotalDecodedDataBytes: mbToBytes(128),
-  maxPdfObjects: 50_000,
-  maxNestingDepth: 50,
-  maxRenderedPixelsPerPage: 20_000_000,
-  maxTotalRenderedPixelsPerJob: 200_000_000,
-  maxPasswordAttemptsPerDocument: 5,
-  passwordRetryCooldownSeconds: 60,
-  anonymousSessionDurationSeconds: 30 * 60,
-  downloadAuthorizationDurationSeconds: 60,
-  serverOutputRetentionSeconds: 15 * 60,
-};
+export const PHASE3_SECURITY_LIMITS: SecurityLimits = SECURITY_LIMITS;
 
 export const FUTURE_BACKEND_SECURITY_LIMITS: FutureBackendSecurityLimits = {
   generalApiRpmPerSession: 60,
@@ -32,7 +20,7 @@ export const FUTURE_BACKEND_SECURITY_LIMITS: FutureBackendSecurityLimits = {
 };
 
 export const PROTECT_PDF_PASSWORD_POLICY = {
-  minLength: 12,
+  minLength: 8,
   maxLength: 64,
   maxUtf8Bytes: 127,
   targetAlgorithm: "AES-256",
@@ -150,7 +138,7 @@ export const SECURITY_ERROR_CATALOG: Record<
   UNSUPPORTED_ACTIVE_CONTENT: {
     title: "Unsupported active content",
     message:
-      "This PDF contains active scripts, launch actions, or embedded files that cannot be safely processed.",
+      "This PDF can launch programs or contains an embedded executable, so it was rejected.",
   },
   PDF_PASSWORD_REQUIRED: {
     title: "Password required",

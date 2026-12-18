@@ -13,6 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import {
+  DECIMAL_MB,
   DEVICE_PROCESSING_LIMITS,
   DOWNLOAD_AD_CONFIG,
   PROTECT_PDF_PASSWORD_POLICY,
@@ -336,8 +337,8 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
         const bytes =
           firstValidatedUnlockedBytes ??
           new Uint8Array(await firstValidatedPdf.file.arrayBuffer());
-        const { PDFRenderingEngine } = await import("@pdftoolkit/pdf-engine");
-        const count = await PDFRenderingEngine.getPageCount(bytes);
+        const count = firstValidatedPdf.pageCount;
+        if (!count) throw new Error("Missing validated PDF page count");
         if (!active) return;
         setPrimaryPdfBytes(bytes);
         setPrimaryPageCount(count);
@@ -372,6 +373,9 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
 
   const inputLimits = getPdfToolInputLimits(tool, deviceLimits);
   const isMultiFile = tool.limits.maxFiles > 1;
+  const selectedBytes = files.reduce((sum, file) => sum + file.sizeBytes, 0);
+  const selectedPagesCount = files.reduce((sum, file) => sum + (file.pageCount ?? 0), 0);
+  const byteCap = isMultiFile ? inputLimits.maxBatchSizeBytes : inputLimits.maxFileSizeBytes;
   const actionLabel = PDF_TOOL_COPY[toolId]?.action ?? tool.name;
   const canConfigure = files.length > 0;
   const showFilePanels = !isRunning && !processingResult;
@@ -433,8 +437,8 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
   }
   if (toolId === "protect-pdf") {
     const { minLength, maxLength, maxUtf8Bytes } = PROTECT_PDF_PASSWORD_POLICY;
-    if (isPrimaryEncrypted && !protectState.existingPassword) settingsIssues["protect-existing-password"] = "Enter the PDF’s current password.";
-    if (protectState.userPassword.length < minLength || protectState.userPassword.length > maxLength) {
+    if (primaryEncInfo?.requiresPassword && !protectState.existingPassword) settingsIssues["protect-existing-password"] = "Enter the PDF’s current password.";
+    if ([...protectState.userPassword].length < minLength || [...protectState.userPassword].length > maxLength) {
       settingsIssues["protect-new-password"] = `Use a password with ${minLength} to ${maxLength} characters.`;
     } else if (new TextEncoder().encode(protectState.userPassword).length > maxUtf8Bytes) {
       settingsIssues["protect-new-password"] = "Use fewer characters or choose a shorter password.";
@@ -443,11 +447,15 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
     }
   }
   if (toolId === "unlock-pdf" && isPrimaryEncrypted) {
-    if (!unlockState.password) settingsIssues["unlock-pdf-password"] = "Enter the PDF’s current password.";
+    if (primaryEncInfo?.requiresPassword && !unlockState.password) settingsIssues["unlock-pdf-password"] = "Enter the PDF’s current password.";
     if (!unlockState.confirmAuthorized) settingsIssues["unlock-confirm-authorized"] = "Confirm that you have permission to unlock this PDF.";
   }
-  if (reprotectEnabled && reprotectPassword.length < PROTECT_PDF_PASSWORD_POLICY.minLength) {
-    settingsIssues["reprotect-password"] = `Use at least ${PROTECT_PDF_PASSWORD_POLICY.minLength} characters to protect the new PDF.`;
+  if (reprotectEnabled) {
+    const { minLength, maxLength, maxUtf8Bytes } = PROTECT_PDF_PASSWORD_POLICY;
+    const length = [...reprotectPassword].length;
+    if (length < minLength || length > maxLength || new TextEncoder().encode(reprotectPassword).length > maxUtf8Bytes) {
+      settingsIssues["reprotect-password"] = `Use ${minLength}–${maxLength} characters and at most ${maxUtf8Bytes} UTF-8 bytes.`;
+    }
   }
   if (toolId === "add-page-numbers") {
     const numberFields = [
@@ -667,10 +675,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
         files: inputFiles,
         deviceLimits,
         signal: controller.signal,
-        reprotectPassword:
-          reprotectEnabled && reprotectPassword.length >= 12
-            ? reprotectPassword
-            : undefined,
+        reprotectPassword: reprotectEnabled ? reprotectPassword : undefined,
         onProgress: (pct: number | null, stage: string) => {
           if (controller.signal.aborted || activeJobIdRef.current !== jobId) {
             return;
@@ -685,6 +690,25 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
         return;
       }
 
+      if (res.success) {
+        // Report the selected file sizes even when validation removed attachments.
+        res.originalTotalBytes = selectedBytes;
+        for (const report of res.compressionReports ?? []) {
+          const file = files.find(item => item.id === report.fileId);
+          if (!file) continue;
+          report.originalBytes = file.sizeBytes;
+          if (res.encryptionApplied && res.outputs[0]) {
+            const index = files.indexOf(file);
+            report.compressedBytes = res.outputs[index]?.bytes.length ?? report.compressedBytes;
+            if (report.targetSizeBytes) {
+              report.targetAchieved = report.compressedBytes <= report.targetSizeBytes;
+              report.targetDifferenceBytes = report.compressedBytes - report.targetSizeBytes;
+            }
+          }
+          report.savedBytes = file.sizeBytes - report.compressedBytes;
+          report.reductionPercent = Number((100 * report.savedBytes / file.sizeBytes).toFixed(1));
+        }
+      }
       setEngineResult(res);
 
       // Clear short-lived password fields immediately after processing
@@ -819,16 +843,13 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
             <h2 className="text-sm font-bold text-[var(--color-heading)]">
               {toolId === "merge-pdf" ? "Arrange files" : "Selected files"} ({files.length})
             </h2>
-            <div className="flex items-center gap-3 text-xs text-[var(--color-muted)]">
-              <span>
-                Total:{" "}
-                {formatDecimalBytes(
-                  files.reduce((s, f) => s + f.sizeBytes, 0)
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
+              <span role="status">
+                {inputLimits.pageCap && files.every(file => file.pageCount !== undefined) && (
+                  <>Pages {selectedPagesCount}/{inputLimits.pageCap} · </>
                 )}
+                {selectedBytes < 0.01 * DECIMAL_MB ? "<0.01" : Number((selectedBytes / DECIMAL_MB).toFixed(2))}/{byteCap / DECIMAL_MB} MB
               </span>
-              {effectivePrimaryPageCount > 0 && files.length === 1 && (
-                <span>{effectivePrimaryPageCount} pages</span>
-              )}
               <button
                 type="button"
                 onClick={() => {
@@ -1130,7 +1151,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
           <ProtectPdfPanel
             value={protectState}
             onChange={setProtectState}
-            isAlreadyEncrypted={isPrimaryEncrypted}
+            isAlreadyEncrypted={Boolean(primaryEncInfo?.requiresPassword)}
           />
         )}
 
@@ -1566,7 +1587,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                   autoComplete="new-password"
                   value={reprotectPassword}
                   onChange={(e) => setReprotectPassword(e.target.value)}
-                  placeholder="Enter 12–64 char AES-256 password"
+                  placeholder="Enter an 8–64 character password"
                   className="h-9 w-full rounded border border-[var(--color-input-border)] bg-[var(--color-surface)] px-2.5 text-xs"
                 />
               )}
