@@ -6,7 +6,7 @@ export const PUBLIC_SECURITY_HEADERS: Record<string, string> = {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data: https:",
     "font-src 'self'",
-    "connect-src 'self' https://www.google-analytics.com https://cloudflareinsights.com https://bauval.org https://abscloud.org https://www.highperformanceformat.com https://www.topcreativeformat.com",
+    "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://cloudflareinsights.com https://bauval.org https://abscloud.org https://www.highperformanceformat.com https://www.topcreativeformat.com",
     "frame-src 'self' https://bauval.org https://araplhn.org https://www.highperformanceformat.com https://www.topcreativeformat.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",

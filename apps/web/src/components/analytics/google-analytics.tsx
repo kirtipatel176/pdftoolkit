@@ -3,10 +3,24 @@
 import * as React from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
+import { DOMAIN_CONFIG } from "@pdftoolkit/config";
 import { useAdConsent } from "@/hooks/use-ad-consent";
 
 const GTM_ID_PATTERN = /^GTM-[A-Z0-9]+$/i;
 const GA_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]+$/i;
+const PRODUCTION_GA_MEASUREMENT_ID = "G-QFM1C4NWRK";
+
+function subscribeToOrigin() {
+  return () => {};
+}
+
+function isProductionOrigin() {
+  return window.location.origin === DOMAIN_CONFIG.canonicalOrigin;
+}
+
+function getServerOriginSnapshot() {
+  return false;
+}
 
 function getValidatedGtmId(): string | null {
   const raw = process.env.NEXT_PUBLIC_GTM_ID?.trim();
@@ -27,13 +41,23 @@ export function GoogleAnalytics() {
   const pathname = usePathname();
   const { analyticsConsentGranted } = useAdConsent();
   const gtmId = getValidatedGtmId();
-  const gaMeasurementId = getValidatedGaMeasurementId();
+  const productionOrigin = React.useSyncExternalStore(
+    subscribeToOrigin,
+    isProductionOrigin,
+    getServerOriginSnapshot,
+  );
+  const gaMeasurementId =
+    getValidatedGaMeasurementId() ??
+    (productionOrigin && !gtmId ? PRODUCTION_GA_MEASUREMENT_ID : null);
+  const analyticsAllowed =
+    analyticsConsentGranted && !pathname?.startsWith("/workspace");
 
-  if (
-    !analyticsConsentGranted ||
-    pathname?.startsWith("/workspace") ||
-    (!gtmId && !gaMeasurementId)
-  ) {
+  React.useLayoutEffect(() => {
+    if (!gaMeasurementId) return;
+    Reflect.set(window, `ga-disable-${gaMeasurementId}`, !analyticsAllowed);
+  }, [analyticsAllowed, gaMeasurementId]);
+
+  if (!analyticsAllowed || (!gtmId && !gaMeasurementId)) {
     return null;
   }
 
@@ -41,7 +65,11 @@ export function GoogleAnalytics() {
     "window.dataLayer = window.dataLayer || [];",
     "function gtag(){window.dataLayer.push(arguments);}",
     "gtag('js', new Date());",
-    ...(gaMeasurementId ? [`gtag('config', '${gaMeasurementId}');`] : []),
+    ...(gaMeasurementId
+      ? [
+          `gtag('config', '${gaMeasurementId}', { allow_google_signals: false, allow_ad_personalization_signals: false });`,
+        ]
+      : []),
   ].join("\n");
 
   return (
