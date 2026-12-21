@@ -134,9 +134,9 @@ export const PDF_TOOL_COPY: Partial<Record<string, PdfToolCopy>> = {
   "resize-image": {
     heading: "Resize Image",
     description:
-      "Change image dimensions by pixels, percentage, or fit presets while preserving aspect ratio.",
-    configure: "Set dimensions",
-    instruction: "Enter width/height, pick a preset, or resize by percentage.",
+      "Resize by pixels or percentage, fit a frame, or aim for a file size in KB or MB.",
+    configure: "Set image size",
+    instruction: "Choose dimensions or select KB / MB to set a file size target.",
     action: "Resize Image",
     related: "compress-image",
   },

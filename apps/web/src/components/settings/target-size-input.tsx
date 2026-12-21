@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { COMPRESSION_LIMITS, DECIMAL_KB, DECIMAL_MB } from "@pdftoolkit/config";
 import type { SizeUnit } from "@pdftoolkit/types";
 
 interface TargetSizeInputProps {
@@ -18,6 +19,7 @@ export function TargetSizeInput({
   onUnitChange,
   error,
 }: TargetSizeInputProps) {
+  const bytesPerUnit = unit === "MB" ? DECIMAL_MB : DECIMAL_KB;
   return (
     <div className="space-y-1.5">
       <label
@@ -30,8 +32,9 @@ export function TargetSizeInput({
         <input
           id="target-size-input"
           type="number"
-          min={1}
-          max={unit === "MB" ? 50 : 50000}
+          min={COMPRESSION_LIMITS.minTargetSizeBytes / bytesPerUnit}
+          max={COMPRESSION_LIMITS.maxTargetSizeBytes / bytesPerUnit}
+          step="any"
           value={value ?? ""}
           placeholder={unit === "KB" ? "e.g. 200" : "e.g. 1"}
           onChange={(e) => {

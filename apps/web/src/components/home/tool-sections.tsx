@@ -7,6 +7,7 @@ import {
   getToolsByCategory,
 } from "@pdftoolkit/tool-registry";
 import type { ToolDefinition } from "@pdftoolkit/types";
+import { ImageTargetLinks } from "@/components/tools/image-target-links";
 import { ToolCard } from "@/components/tools/tool-card";
 
 interface SectionBlockProps {
@@ -79,6 +80,7 @@ export function ImageToolsHomeSection() {
             <ToolCard key={tool.id} tool={tool} />
           ))}
         </div>
+        <ImageTargetLinks />
       </div>
     </section>
   );

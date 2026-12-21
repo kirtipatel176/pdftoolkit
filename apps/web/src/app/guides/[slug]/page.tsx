@@ -9,6 +9,7 @@ import {
   buildBreadcrumbJsonLd,
   buildWebPageJsonLd,
   getCompressionTargetPage,
+  IMAGE_TARGET_PAGES,
   getGuideBySlug,
   getPublishedGuides,
 } from "@pdftoolkit/seo";
@@ -79,7 +80,8 @@ export default async function GuideArticlePage({
     return tool ? [tool] : [];
   });
   const presets = (guide.targetPresetSlugs ?? []).flatMap((presetSlug) => {
-    const preset = getCompressionTargetPage(presetSlug);
+    const preset = getCompressionTargetPage(presetSlug) ??
+      IMAGE_TARGET_PAGES.find((p) => p.slug === presetSlug && getEnabledToolById(p.toolId));
     return preset ? [preset] : [];
   });
   const otherGuides = getPublishedGuides()
@@ -187,6 +189,11 @@ export default async function GuideArticlePage({
                     {paragraph}
                   </p>
                 ))}
+                {section.source && (
+                  <a className="inline-block text-sm underline" href={section.source.href}>
+                    {section.source.label}
+                  </a>
+                )}
                 {section.bullets && section.bullets.length > 0 && (
                   <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-[var(--color-body)]">
                     {section.bullets.map((bullet) => (

@@ -26,6 +26,7 @@ import { AdvertisementSlot } from "@/components/ads/advertisement-slot";
 import { UploadLimits, WorkspaceLaunchButton } from "./workspace-launch-button";
 import { getFileSelectionLabel, PDF_TOOL_COPY } from "./pdf-tool-copy";
 import { getPdfToolInputLimits } from "./pdf-tool-limits";
+import { ImageTargetLinks } from "./image-target-links";
 import { ToolIcon } from "./tool-icon";
 
 function MergeIllustration() {
@@ -343,6 +344,13 @@ export function PdfToolLanding({
               </Link>
             ))}
           </div>
+        </section>
+      )}
+
+      {(tool.id === "resize-image" || tool.id === "compress-image") && (
+        <section className="pdf-tool-section" aria-labelledby="image-size-guides">
+          <h2 id="image-size-guides">Image size guides</h2>
+          <ImageTargetLinks />
         </section>
       )}
 

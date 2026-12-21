@@ -21,6 +21,7 @@ import {
   getCompressionTargetPage,
   type CompressionTargetPageSpec,
 } from "./compression-pages";
+export { IMAGE_TARGET_PAGES } from "./image-target-pages";
 import {
   PLANNED_PDF_TOOL_ROADMAP,
   type PlannedPdfToolSeoSpec,
@@ -49,10 +50,10 @@ export type {
 };
 
 export const HOMEPAGE_SEO = {
-  title: "PDFToolkit – Free Online PDF Tools & PDF Converter",
+  title: "PDFToolkit: Free Online PDF Tools, No File Upload",
   h1: "Free Online PDF and Image Tools",
   description:
-    "Merge, split, compress, convert and edit PDF files online for free. Use PDF and image tools without installing software or creating an account.",
+    "Merge, split, compress and convert PDFs and images for free in your browser. No file uploads, sign-up or watermarks. Choose a tool to get started.",
   canonicalUrl: `${DOMAIN_CONFIG.canonicalOrigin}/`,
   siteName: DOMAIN_CONFIG.brandName,
   ogImage: "/og-image.png",

@@ -1026,14 +1026,15 @@ export const VERIFIED_TOOL_SEO_CONTENT: Record<string, VerifiedToolSeoContent> =
       "resize photo for application form",
     ],
     shortDescription:
-      "Free online image resizer to change photo dimensions in pixels or percentage without losing aspect ratio. Browser-only resizing for JPG, PNG and WebP.",
+      "Resize JPG, PNG and WebP images by pixels or percentage, or set a file size target in KB or MB. Processing stays in your browser.",
     steps: [
       "Open the Resize Image workspace and select one or more JPG, PNG, or WebP images.",
-      "Choose resize by pixels, percentage, fit within dimensions, or fill dimensions, or pick a social/web preset.",
-      "Toggle aspect ratio lock and optional upscaling protection, then click Resize Image to download.",
+      "Choose Pixels, %, Fit or Fill for dimensions. For a file size limit, choose KB / MB and enter the maximum size per image.",
+      "Choose your output format, click Resize Image, then check the result before downloading.",
     ],
     settingsInfo: [
       "Resize by exact pixel width/height, percentage (1–1000%), Fit-within, or Fill-cover modes.",
+      "KB / MB adjusts compression and can reduce dimensions if needed. Targets from 10 KB to 20 MB are best effort.",
       "Quick dimension presets including 1920×1080, 1280×720, 1080×1080, 1080×1350, 1080×1920, 800×600, and 512×512.",
       "Lock or unlock aspect ratio and prevent accidental upscaling of smaller photos.",
       "Supports batch resizing up to 10 images with ZIP archive download.",
@@ -1428,7 +1429,12 @@ export const TOOL_SEO_REGISTRY: readonly ToolSeoRegistryEntry[] = TOOL_REGISTRY.
       implementationStatus: tool.status,
       verificationStatus: tool.verificationStatus ?? "pending",
       indexingEligibility: indexable,
-      lastModified: indexable ? "2026-12-16" : LAST_MEANINGFUL_SEO_UPDATE,
+      lastModified: !indexable
+        ? LAST_MEANINGFUL_SEO_UPDATE
+        : ["compress-image", "resize-image", "compress-pdf", "merge-pdf", "split-pdf",
+            "jpg-to-pdf", "pdf-to-jpg", "unlock-pdf", "protect-pdf"].includes(tool.id)
+          ? "2026-12-21"
+          : "2026-12-16",
     };
   }
 );

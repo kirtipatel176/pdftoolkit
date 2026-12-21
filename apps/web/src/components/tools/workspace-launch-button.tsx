@@ -47,7 +47,7 @@ export function WorkspaceLaunchButton({
   );
 
   const parsedTarget =
-    slug === "compress-pdf" || slug === "compress-image"
+    slug === "compress-pdf" || slug === "compress-image" || slug === "resize-image"
       ? parseCompressTargetQuery(search)
       : null;
   const href = parsedTarget

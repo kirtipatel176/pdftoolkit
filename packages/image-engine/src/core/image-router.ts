@@ -20,6 +20,9 @@ export class ImageProcessingRouter {
       case "compress-image":
         return processCompressImage(ctx, settings as ImageCompressSettings);
       case "resize-image":
+        if ((settings as ImageResizeSettings | ImageCompressSettings).mode === "target-size") {
+          return processCompressImage(ctx, settings as ImageCompressSettings);
+        }
         return processResizeImage(ctx, settings as ImageResizeSettings);
       case "crop-image":
         return processCropImage(ctx, settings as ImageCropSettings);

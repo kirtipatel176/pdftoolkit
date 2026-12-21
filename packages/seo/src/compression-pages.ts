@@ -12,6 +12,11 @@ export interface CompressionTargetPageSpec {
   readonly primaryKeyword: string;
   readonly summary: string;
   readonly bestFor: readonly string[];
+  readonly example?: {
+    readonly input: string;
+    readonly result: string;
+    readonly ifOver: string;
+  };
   readonly tips: readonly string[];
   readonly qualityExpectation: string;
   readonly relatedPresetSlugs: readonly string[];
@@ -26,10 +31,15 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     targetValue: 50,
     unit: "kb",
     label: "50 KB",
-    seoTitle: "Compress PDF to 50KB Online Free",
+    seoTitle: "Compress PDF to 50KB Free – No Upload",
     h1: "Compress PDF to 50KB",
     metaDescription:
-      "Reduce PDF file size toward 50KB for strict document upload limits. Adjust compression settings and download your smaller PDF online.",
+      "Shrink a PDF toward 50KB for forms and portals in your browser. See a tested example and check that small print is readable before submitting.",
+    example: {
+      input: "one page with a 480 × 480 image",
+      result: "693 KB to 8 KB",
+      ifOver: "If the file is still over 50 KB, check for blank pages or scanner borders. Rescan just the document and check the smallest numbers at full size.",
+    },
     primaryKeyword: "compress pdf to 50kb",
     summary:
       "Designed for strict portal fields that cap single-page ID slips, admit cards, or declaration PDFs at 50 KB.",
@@ -76,10 +86,15 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     targetValue: 100,
     unit: "kb",
     label: "100 KB",
-    seoTitle: "Compress PDF to 100KB Online Free",
+    seoTitle: "Compress PDF to 100KB Free – For Online Forms",
     h1: "Compress PDF to 100KB",
     metaDescription:
-      "Reduce your PDF file size toward 100KB for online applications, exam forms and document uploads. Adjust compression and download your smaller PDF.",
+      "Reduce a PDF toward 100KB for exam, job and government forms in your browser. Check the actual size and readability before submitting.",
+    example: {
+      input: "one page with a 750 × 750 image",
+      result: "1.7 MB to 15 KB",
+      ifOver: "If you miss 100 KB, export the form directly to PDF from the original document. A screenshot of the same form stores each letter as pixels.",
+    },
     primaryKeyword: "compress pdf to 100kb",
     summary:
       "Built for government portals, scholarship forms, and university admissions that enforce a 100 KB document cap.",
@@ -136,10 +151,15 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     targetValue: 200,
     unit: "kb",
     label: "200 KB",
-    seoTitle: "Compress PDF to 200KB Online Free",
+    seoTitle: "Compress PDF to 200KB Free – No Upload",
     h1: "Compress PDF to 200KB",
     metaDescription:
-      "Compress PDF documents toward 200KB for registration forms, applications and document submissions. Check the output size before downloading.",
+      "Reduce a PDF toward 200KB for applications and document uploads. See a two-page example and compare the original and final sizes in your browser.",
+    example: {
+      input: "two pages, each with a 900 × 900 image",
+      result: "4.9 MB to 19 KB",
+      ifOver: "If the file exceeds 200 KB, inspect each scan for large backgrounds. Try grayscale if colour is optional, then check stamps and signatures on every page.",
+    },
     primaryKeyword: "compress pdf to 200kb",
     summary:
       "The most versatile target for multi-page resumes, transcripts, and portal uploads requiring under 200 KB.",
