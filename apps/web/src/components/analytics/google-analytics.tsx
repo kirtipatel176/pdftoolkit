@@ -8,7 +8,6 @@ import { useAdConsent } from "@/hooks/use-ad-consent";
 
 const GTM_ID_PATTERN = /^GTM-[A-Z0-9]+$/i;
 const GA_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]+$/i;
-const PRODUCTION_GA_MEASUREMENT_ID = "G-QFM1C4NWRK";
 
 function subscribeToOrigin() {
   return () => {};
@@ -35,6 +34,7 @@ function getValidatedGaMeasurementId(): string | null {
 /**
  * Loads Google Tag Manager and Google Analytics 4 (gtag.js) on public pages
  * when configured via NEXT_PUBLIC_GTM_ID and/or NEXT_PUBLIC_GA_MEASUREMENT_ID.
+ * The direct GA4 tag only runs on the canonical production origin.
  * Excluded on /workspace/* routes to preserve isolated CSP and privacy boundaries.
  */
 export function GoogleAnalytics() {
@@ -46,9 +46,9 @@ export function GoogleAnalytics() {
     isProductionOrigin,
     getServerOriginSnapshot,
   );
-  const gaMeasurementId =
-    getValidatedGaMeasurementId() ??
-    (productionOrigin && !gtmId ? PRODUCTION_GA_MEASUREMENT_ID : null);
+  const gaMeasurementId = productionOrigin
+    ? getValidatedGaMeasurementId()
+    : null;
   const analyticsAllowed =
     analyticsConsentGranted && !pathname?.startsWith("/workspace");
 
