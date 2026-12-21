@@ -8,7 +8,7 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { useHydrated } from "@/hooks/use-hydrated";
-import {targets, type Target} from "@pdftoolkit/tool-registry";
+import { targets, type Target } from "@pdftoolkit/tool-registry";
 import type { ToolDefinition } from "@pdftoolkit/types";
 import { detectClientDeviceLimits } from "@/lib/device-limits";
 import { getPdfToolInputLimits } from "../tools/pdf-tool-limits";
@@ -97,15 +97,53 @@ function message(e: unknown) {
     : "We couldn't open this file. Try downloading it again.";
 }
 
-export function Studio({tool, preset}: {tool:ToolDefinition; preset?:string}){
- const [slug]=useState(()=>preset??(typeof window==="undefined"?null:new URLSearchParams(window.location.search).get("preset")));
- const initial=targets.find(t=>t.slug===slug && t.toolId===tool.id);
- const [manual]=useState(()=>typeof window==="undefined"||preset||tool.id!=="exam-photo-signature-resizer"?null:new URLSearchParams(window.location.search).get("application"));
- const manualNotice=notices.find(n=>n.status==="manual"&&n.name===manual);
- return <Editor key={initial?.slug??tool.id} tool={tool} initial={initial} manual={manualNotice} embedded={Boolean(preset)}/>;
+export function Studio({
+  tool,
+  preset,
+}: {
+  tool: ToolDefinition;
+  preset?: string;
+}) {
+  const [slug] = useState(
+    () =>
+      preset ??
+      (typeof window === "undefined"
+        ? null
+        : new URLSearchParams(window.location.search).get("preset")),
+  );
+  const initial = targets.find((t) => t.slug === slug && t.toolId === tool.id);
+  const [manual] = useState(() =>
+    typeof window === "undefined" ||
+    preset ||
+    tool.id !== "exam-photo-signature-resizer"
+      ? null
+      : new URLSearchParams(window.location.search).get("application"),
+  );
+  const manualNotice = notices.find(
+    (n) => n.status === "manual" && n.name === manual,
+  );
+  return (
+    <Editor
+      key={initial?.slug ?? tool.id}
+      tool={tool}
+      initial={initial}
+      manual={manualNotice}
+      embedded={Boolean(preset)}
+    />
+  );
 }
-function Editor({tool,initial,manual,embedded}:{tool:ToolDefinition;initial?:Target;manual?:Notice;embedded:boolean}) {
- const Root=embedded?"section":"main";
+function Editor({
+  tool,
+  initial,
+  manual,
+  embedded,
+}: {
+  tool: ToolDefinition;
+  initial?: Target;
+  manual?: Notice;
+  embedded: boolean;
+}) {
+  const Root = embedded ? "section" : "main";
   const interactive = useHydrated();
   const id = tool.id;
   const prepare = [
@@ -125,9 +163,10 @@ function Editor({tool,initial,manual,embedded}:{tool:ToolDefinition;initial?:Tar
     "watermark-image",
     "add-text-to-image",
   ].includes(id);
-  const initialNotice=initial?.notice??manual??notices[0]!;
- const initialSignature=id==="signature-resizer"||initialNotice.live==="only";
- const [notice, setNotice] = useState(initialNotice);
+  const initialNotice = initial?.notice ?? manual ?? notices[0]!;
+  const initialSignature =
+    id === "signature-resizer" || initialNotice.live === "only";
+  const [notice, setNotice] = useState(initialNotice);
   const [sig, setSig] = useState(initialSignature);
   const rule = activeRule(notice, sig);
   const [generation, setGeneration] = useState(0);
@@ -152,15 +191,36 @@ function Editor({tool,initial,manual,embedded}:{tool:ToolDefinition;initial?:Tar
       ...(id === "sign-pdf" ? { method: "Draw", font: "cursive" } : {}),
     };
   }
-  function settingsFor(n:Notice,signature:boolean):Settings{
- const r=activeRule(n,signature);
- const base=start(signature);
- if(r)return {...base,width:r.size[0],height:r.size[1],unit:r.unit,min:r.kb?.[0]??0,max:r.kb?.[1]??0};
- if(initial && initial.group!=="exam" && n===initialNotice && signature===initialSignature)
- return {...base,width:initial.width!,height:initial.height!,unit:initial.unit!,dpi:initial.dpi??300,min:initial.minKB??0,max:initial.maxKB??0};
- return base;
- }
- const [s,set]=useState(()=>settingsFor(notice,sig));
+  function settingsFor(n: Notice, signature: boolean): Settings {
+    const r = activeRule(n, signature);
+    const base = start(signature);
+    if (r)
+      return {
+        ...base,
+        width: r.size[0],
+        height: r.size[1],
+        unit: r.unit,
+        min: r.kb?.[0] ?? 0,
+        max: r.kb?.[1] ?? 0,
+      };
+    if (
+      initial &&
+      initial.group !== "exam" &&
+      n === initialNotice &&
+      signature === initialSignature
+    )
+      return {
+        ...base,
+        width: initial.width!,
+        height: initial.height!,
+        unit: initial.unit!,
+        dpi: initial.dpi ?? 300,
+        min: initial.minKB ?? 0,
+        max: initial.maxKB ?? 0,
+      };
+    return base;
+  }
+  const [s, set] = useState(() => settingsFor(notice, sig));
   const [items, setItems] = useState<Item[]>([]),
     [documentData, setDocument] = useState<DocumentData>();
   const [asset, setAsset] = useState<HTMLImageElement>(),
@@ -253,13 +313,13 @@ function Editor({tool,initial,manual,embedded}:{tool:ToolDefinition;initial?:Tar
     setNotice(initialNotice);
     setSig(initialSignature);
     setItems((list) => list.map((item) => ({ ...item, frame: initialFrame })));
-    set(settingsFor(initialNotice,initialSignature));
+    set(settingsFor(initialNotice, initialSignature));
     setGeneration((n) => n + 1);
   }
   function resetFiles() {
     cancel();
     invalidate();
-    if(initial) resetSettings();
+    if (initial) resetSettings();
     setItems([]);
     setDocument(undefined);
     setAsset(undefined);
@@ -287,7 +347,7 @@ function Editor({tool,initial,manual,embedded}:{tool:ToolDefinition;initial?:Tar
     setNotice(n);
     setSig(signature);
     setPrint(false);
-    set(settingsFor(n,signature));
+    set(settingsFor(n, signature));
   }
   useEffect(
     () => () => {
@@ -569,21 +629,33 @@ function Editor({tool,initial,manual,embedded}:{tool:ToolDefinition;initial?:Tar
   const props = { s, update };
   const movable = prepare || collage || marks;
   const filename =
-    (notice.slug==="upsc-photo-signature-resizer"?(sig?"signature":"photo"):id) + "." + (result?.blob.type === "application/pdf" ? "pdf" : s.format);
+    (notice.slug === "upsc-photo-signature-resizer"
+      ? sig
+        ? "signature"
+        : "photo"
+      : id) +
+    "." +
+    (result?.blob.type === "application/pdf" ? "pdf" : s.format);
   const outputPdf = pdf || toPdf;
   const canProcess =
     !previewError && !status && (!marks || !pdf || !!pageImage) && !issue;
   return (
-    <Root id={embedded?undefined:"main-content"} className="studio" style={embedded?{minHeight:0,paddingBlock:1}:undefined}>
-      {!embedded && <header>
-        <a href={"/" + id + "/"} aria-label="Back to tool">
-          <ArrowLeft size={22} />
-        </a>
-        <h1>{tool.name}</h1>
-        <span>
-          <LockKeyhole size={17} /> Private processing
-        </span>
-      </header>}
+    <Root
+      id={embedded ? undefined : "main-content"}
+      className="studio"
+      style={embedded ? { minHeight: 0, paddingBlock: 1 } : undefined}
+    >
+      {!embedded && (
+        <header>
+          <a href={"/" + id + "/"} aria-label="Back to tool">
+            <ArrowLeft size={22} />
+          </a>
+          <h1>{tool.name}</h1>
+          <span>
+            <LockKeyhole size={17} /> Private processing
+          </span>
+        </header>
+      )}
       {!interactive ? (
         <div className="box animate-pulse mx-auto mt-6 min-h-64" role="status">
           Preparing the private workspace…

@@ -1,5 +1,5 @@
 "use client";
-import {photoTargets,signatureTargets} from "@pdftoolkit/tool-registry";
+import { photoTargets, signatureTargets } from "@pdftoolkit/tool-registry";
 import { useRef, useState } from "react";
 import { initialFrame, type Frame, type Settings } from "./image";
 import {
@@ -187,13 +187,16 @@ export function NoticePicker({
                 <p>{rule.guidance}</p>
                 <p>
                   {rule.min
-                    ? rule.min.join(" × ") + (rule.max?" to "+rule.max.join(" × "):" minimum") +
+                    ? rule.min.join(" × ") +
+                      (rule.max ? " to " + rule.max.join(" × ") : " minimum") +
                       " px"
                     : rule.size.join(" × ") +
                       " " +
                       rule.unit +
                       " (" +
-                      (rule.kind==="general"?"editable starting size":rule.kind) +
+                      (rule.kind === "general"
+                        ? "editable starting size"
+                        : rule.kind) +
                       ")"}{" "}
                   {rule.ratio && " · Width/height " + rule.ratio.join("–")}{" "}
                   {rule.kb && " · JPG " + rule.kb.join("–") + " KB"}
@@ -273,7 +276,14 @@ export function Dimensions({
 }: { signature: boolean; rule?: Rule } & Props) {
   const [custom, setCustom] = useState(false);
   const ratio = useRef<number | null>(null);
-  const sizes = signature ? signatures : [...photos,...photoTargets.filter(t=>t.width===600).map(t=>[t.width!,t.height!,t.unit!] as const)];
+  const sizes = signature
+    ? signatures
+    : [
+        ...photos,
+        ...photoTargets
+          .filter((t) => t.width === 600)
+          .map((t) => [t.width!, t.height!, t.unit!] as const),
+      ];
   const labels = sizes.map(([w, h, u]) => w + " × " + h + " " + u);
   const dim = (key: "width" | "height", v: number) => {
     const other = key === "width" ? "height" : "width";
@@ -408,17 +418,29 @@ export function Dimensions({
       {!rule?.kb && (
         <>
           <div className="chips">
-            {[5, 10, 15, 20, 25, 30, 40, 50, 100,150,200].map((n) => (
+            {[5, 10, 15, 20, 25, 30, 40, 50, 100, 150, 200].map((n) => (
               <button
                 type="button"
                 key={n}
                 aria-pressed={!s.min && s.max === n}
-                onClick={() => update({ min:0,max: n })}
+                onClick={() => update({ min: 0, max: n })}
               >
                 {n} KB
               </button>
             ))}
-{signature && signatureTargets.filter(t=>t.minKB).map(t=><button key={t.slug} type="button" aria-pressed={s.min===t.minKB&&s.max===t.maxKB} onClick={()=>update({min:t.minKB!,max:t.maxKB!})}>{t.label}</button>)}
+            {signature &&
+              signatureTargets
+                .filter((t) => t.minKB)
+                .map((t) => (
+                  <button
+                    key={t.slug}
+                    type="button"
+                    aria-pressed={s.min === t.minKB && s.max === t.maxKB}
+                    onClick={() => update({ min: t.minKB!, max: t.maxKB! })}
+                  >
+                    {t.label}
+                  </button>
+                ))}
           </div>
           <div className="pair">
             <Numeric

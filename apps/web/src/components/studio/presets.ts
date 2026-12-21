@@ -1,5 +1,13 @@
-import type {Unit,Size,Rule} from "@pdftoolkit/tool-registry";
-export {activeRule,notices,matchesNotice,type Unit,type Size,type Rule,type Notice} from "@pdftoolkit/tool-registry";
+import type { Unit, Size, Rule } from "@pdftoolkit/tool-registry";
+export {
+  activeRule,
+  notices,
+  matchesNotice,
+  type Unit,
+  type Size,
+  type Rule,
+  type Notice,
+} from "@pdftoolkit/tool-registry";
 export const mm = (unit: Unit, dpi: number) =>
   ({ px: 25.4 / dpi, mm: 1, cm: 10, in: 25.4 })[unit];
 export function pixels(value: number, unit: Unit, dpi: number) {

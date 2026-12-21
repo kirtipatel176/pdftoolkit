@@ -4,10 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search, X } from "lucide-react";
-import {
-  getEnabledTools,
-  searchTools,
-} from "@pdftoolkit/tool-registry";
+import { getEnabledTools, searchTools } from "@pdftoolkit/tool-registry";
 import type { ToolDefinition } from "@pdftoolkit/types";
 import { useHomeStore, type PdfNavFilter } from "@/stores/home-store";
 import { ToolCard } from "@/components/tools/tool-card";
@@ -56,7 +53,7 @@ export function HeroSearch({ heading }: { heading: string }) {
   const enabledTools = React.useMemo(() => getEnabledTools(), []);
   const hasImageTools = React.useMemo(
     () => enabledTools.some((t) => t.category === "image"),
-    [enabledTools]
+    [enabledTools],
   );
 
   React.useEffect(() => {
@@ -89,12 +86,14 @@ export function HeroSearch({ heading }: { heading: string }) {
         { id: "convert" as const, label: "Convert PDF" },
         { id: "compress" as const, label: "Compress PDF" },
         { id: "security" as const, label: "PDF Security" },
-        ...(hasImageTools ? [{ id: "image" as const, label: "Image Tools" }] : []),
+        ...(hasImageTools
+          ? [{ id: "image" as const, label: "Image Tools" }]
+          : []),
       ].map((tab) => ({
         ...tab,
         count: enabledTools.filter((t) => matchesHomeGroup(t, tab.id)).length,
       })),
-    [enabledTools, hasImageTools]
+    [enabledTools, hasImageTools],
   );
 
   React.useEffect(() => {
@@ -230,14 +229,17 @@ export function HeroSearch({ heading }: { heading: string }) {
                     if (e.key === "ArrowDown") {
                       e.preventDefault();
                       setActiveIndex((prev) =>
-                        dropdownTools.length === 0 ? -1 : (prev + 1) % dropdownTools.length
+                        dropdownTools.length === 0
+                          ? -1
+                          : (prev + 1) % dropdownTools.length,
                       );
                     } else if (e.key === "ArrowUp") {
                       e.preventDefault();
                       setActiveIndex((prev) =>
                         dropdownTools.length === 0
                           ? -1
-                          : (prev - 1 + dropdownTools.length) % dropdownTools.length
+                          : (prev - 1 + dropdownTools.length) %
+                            dropdownTools.length,
                       );
                     }
                   }}
@@ -299,7 +301,11 @@ export function HeroSearch({ heading }: { heading: string }) {
                     {dropdownTools.map((tool, index) => {
                       const isHighlighted = index === activeIndex;
                       return (
-                        <li key={tool.id} role="option" aria-selected={isHighlighted}>
+                        <li
+                          key={tool.id}
+                          role="option"
+                          aria-selected={isHighlighted}
+                        >
                           <Link
                             href={`/${tool.slug}/`}
                             onClick={() => setIsDropdownOpen(false)}
@@ -312,7 +318,10 @@ export function HeroSearch({ heading }: { heading: string }) {
                           >
                             <div className="flex min-w-0 items-center gap-3">
                               <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
-                                <ToolIcon name={tool.icon} className="h-4 w-4" />
+                                <ToolIcon
+                                  name={tool.icon}
+                                  className="h-4 w-4"
+                                />
                               </span>
                               <div className="min-w-0">
                                 <p className="truncate text-sm font-semibold text-[var(--color-heading)]">
@@ -372,9 +381,7 @@ export function HeroSearch({ heading }: { heading: string }) {
             )}
 
             <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs text-[var(--color-muted)]">
-              <span className="font-medium">
-                Try:
-              </span>
+              <span className="font-medium">Try:</span>
               {QUICK_SUGGESTIONS.map((item) => (
                 <button
                   key={item.label}
@@ -406,17 +413,19 @@ export function HeroSearch({ heading }: { heading: string }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setSelectedCategory(tab.id)}
-                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer sm:text-sm ${active
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] cursor-pointer sm:text-sm ${
+                    active
                       ? "border-[var(--color-secondary)] bg-[var(--color-secondary)] text-[var(--color-surface)]"
                       : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-body)] hover:bg-[var(--color-tertiary)]/50 hover:text-[var(--color-heading)]"
-                    }`}
+                  }`}
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[11px] ${active
+                    className={`rounded-full px-1.5 py-0.5 text-[11px] ${
+                      active
                         ? "bg-white/20 text-white"
                         : "bg-[var(--color-background)] text-[var(--color-muted)]"
-                      }`}
+                    }`}
                   >
                     {tab.count}
                   </span>
@@ -450,7 +459,8 @@ export function HeroSearch({ heading }: { heading: string }) {
                   </strong>
                   ?
                 </span>
-                {(!targetPresetHint.wantsImage || targetPresetHint.wantsPdf) && (
+                {(!targetPresetHint.wantsImage ||
+                  targetPresetHint.wantsPdf) && (
                   <Link
                     href={`/compress-pdf/?target=${targetPresetHint.val}&unit=${targetPresetHint.unit}`}
                     className="font-semibold text-[var(--color-primary)] hover:underline"
@@ -459,15 +469,17 @@ export function HeroSearch({ heading }: { heading: string }) {
                     {targetPresetHint.unit.toUpperCase()} target →
                   </Link>
                 )}
-                {hasImageTools && (!targetPresetHint.wantsPdf || targetPresetHint.wantsImage) && (
-                  <Link
-                    href={`/compress-image/?target=${targetPresetHint.val}&unit=${targetPresetHint.unit}`}
-                    className="font-semibold text-[var(--color-primary)] hover:underline"
-                  >
-                    Open Compress Image with {targetPresetHint.val}{" "}
-                    {targetPresetHint.unit.toUpperCase()} target →
-                  </Link>
-                )}
+                {hasImageTools &&
+                  (!targetPresetHint.wantsPdf ||
+                    targetPresetHint.wantsImage) && (
+                    <Link
+                      href={`/compress-image/?target=${targetPresetHint.val}&unit=${targetPresetHint.unit}`}
+                      className="font-semibold text-[var(--color-primary)] hover:underline"
+                    >
+                      Open Compress Image with {targetPresetHint.val}{" "}
+                      {targetPresetHint.unit.toUpperCase()} target →
+                    </Link>
+                  )}
               </div>
             )}
 
@@ -483,7 +495,8 @@ export function HeroSearch({ heading }: { heading: string }) {
                   No tools matched &ldquo;{searchQuery}&rdquo;.
                 </p>
                 <p className="mt-1 text-xs text-[var(--color-muted)]">
-                  Try searching for merge, split, compress, resize, crop, jpg to png, or webp.
+                  Try searching for merge, split, compress, resize, crop, jpg to
+                  png, or webp.
                 </p>
               </div>
             )}

@@ -18,13 +18,13 @@ The following seven guides from the 73-URL sitemap were absent from the 66 examp
 
 The production export has 78 sitemap entries. All 78 had a unique title, unique description, one H1, matching canonical and no robots meta noindex. Five pages are new.
 
-| Path | Target tested | Downloaded JPEG |
-| --- | --- | --- |
-| `/resize-image-by-kb/` | 75 KB custom | 70,523 bytes |
-| `/resize-image-to-20kb/` | 20 KB | 19,108 bytes |
-| `/resize-image-to-50kb/` | 50 KB | 49,837 bytes |
-| `/resize-image-to-100kb/` | 100 KB | 99,953 bytes |
-| `/compress-image-to-50kb/` | 50 KB | 49,837 bytes |
+| Path                       | Target tested | Downloaded JPEG |
+| -------------------------- | ------------- | --------------- |
+| `/resize-image-by-kb/`     | 75 KB custom  | 70,523 bytes    |
+| `/resize-image-to-20kb/`   | 20 KB         | 19,108 bytes    |
+| `/resize-image-to-50kb/`   | 50 KB         | 49,837 bytes    |
+| `/resize-image-to-100kb/`  | 100 KB        | 99,953 bytes    |
+| `/compress-image-to-50kb/` | 50 KB         | 49,837 bytes    |
 
 The 360 px Chromium test used a generated 900 × 600 JPEG of 478,340 bytes with dimension reduction allowed. A separate regression test checked that a 320 × 24 signature image retained its dimensions at 20 KB. File sizes vary by input and browser.
 
