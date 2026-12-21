@@ -24,7 +24,8 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     targetSizeBytes: kbToBytes(100),
     label: "100 KB",
     title: "Compress PDF to 100 KB",
-    description: "Popular target for government and university application forms.",
+    description:
+      "Popular target for government and university application forms.",
     seoTitle: "Compress PDF to 100KB Free – For Online Forms",
     seoDescription:
       "Reduce a PDF toward 100KB for exam, job and government forms in your browser. Check the actual size and readability before submitting.",
@@ -108,7 +109,8 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     targetSizeBytes: mbToBytes(5),
     label: "5 MB",
     title: "Compress PDF to 5 MB",
-    description: "Light optimization for large print-ready or multi-chapter PDFs.",
+    description:
+      "Light optimization for large print-ready or multi-chapter PDFs.",
     seoTitle: "Compress PDF to 5MB Online Free – PDFToolkit",
     seoDescription:
       "Reduce your PDF file size toward 5MB using our online PDF compressor. Adjust compression settings and download your optimized document.",
@@ -137,7 +139,8 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     targetSizeBytes: kbToBytes(20),
     label: "20 KB",
     title: "Compress Image to 20 KB",
-    description: "Common exam portal requirement for passport photos and signatures.",
+    description:
+      "Common exam portal requirement for passport photos and signatures.",
     seoTitle: "Compress Image to 20 KB Online Free | PDFToolkit",
     seoDescription: "Resize and compress application photos toward 20 KB.",
     relatedToolId: "compress-image",
@@ -165,7 +168,8 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     title: "Compress Image to 50 KB",
     description: "Target 50 KB for a small graphic or photo.",
     seoTitle: "Compress Image to 50KB – JPG, PNG and WebP",
-    seoDescription: "Try a 50 KB compression target without changing width or height. Compare output formats for a transparent graphic or a small website image.",
+    seoDescription:
+      "Try a 50 KB compression target without changing width or height. Compare output formats for a transparent graphic or a small website image.",
     relatedToolId: "compress-image",
     status: "available",
   },
@@ -189,7 +193,8 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     targetSizeBytes: kbToBytes(150),
     label: "150 KB",
     title: "Compress Image to 150 KB",
-    description: "Balanced file size for e-commerce product thumbnails and resumes.",
+    description:
+      "Balanced file size for e-commerce product thumbnails and resumes.",
     seoTitle: "Compress Image to 150 KB Online Free | PDFToolkit",
     seoDescription: "Compress images toward 150 KB for fast web uploads.",
     relatedToolId: "compress-image",
@@ -256,7 +261,8 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     title: "Compress Image to 2 MB",
     description: "Preserve maximum detail for high-resolution photography.",
     seoTitle: "Compress Image to 2 MB Online Free | PDFToolkit",
-    seoDescription: "Reduce oversized photos below 2 MB while preserving detail.",
+    seoDescription:
+      "Reduce oversized photos below 2 MB while preserving detail.",
     relatedToolId: "compress-image",
     status: "available",
   },

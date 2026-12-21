@@ -7,12 +7,12 @@ import { PDFLoadError } from "../core/pdf-loader";
 export class ZipBundleManager {
   static createArchive(
     files: readonly PDFGeneratedFile[],
-    archiveFilename: string
+    archiveFilename: string,
   ): PDFGeneratedFile {
     if (files.length === 0) {
       throw new PDFLoadError(
         "ZIP_GENERATION_FAILED",
-        "No files provided for ZIP archive."
+        "No files provided for ZIP archive.",
       );
     }
 
@@ -25,7 +25,7 @@ export class ZipBundleManager {
       if (totalRawBytes > GLOBAL_PROCESSING_LIMITS.maxOutputSizeBytes) {
         throw new PDFLoadError(
           "OUTPUT_SIZE_EXCEEDED",
-          "Combined ZIP contents exceed the maximum archive limit."
+          "Combined ZIP contents exceed the maximum archive limit.",
         );
       }
 
@@ -50,7 +50,7 @@ export class ZipBundleManager {
     if (zipBytes.length > GLOBAL_PROCESSING_LIMITS.maxOutputSizeBytes) {
       throw new PDFLoadError(
         "OUTPUT_SIZE_EXCEEDED",
-        "Generated ZIP archive exceeds the maximum limit."
+        "Generated ZIP archive exceeds the maximum limit.",
       );
     }
 

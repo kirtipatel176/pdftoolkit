@@ -47,7 +47,7 @@ export function DownloadAdControllerView({
   );
   const resetDownload = useDownloadStore((s) => s.resetDownload);
   const detachOutput = useDownloadStore((s) => s.detachOutput);
-  const { consentGranted, region, openConsentPrompt } =
+  const { consentGranted, consentAnswered, region, openConsentPrompt } =
     useAdvertisementContext();
   const [expiredJobId, setExpiredJobId] = React.useState<string | null>(null);
   const [sponsorState, setSponsorState] = React.useState<{
@@ -101,7 +101,11 @@ export function DownloadAdControllerView({
       return;
     }
 
-    if (requiresAdvertisingConsentForDownload(region) && !consentGranted) {
+    if (
+      requiresAdvertisingConsentForDownload(region) &&
+      !consentAnswered &&
+      !consentGranted
+    ) {
       setSponsorState({
         jobId: result.jobId,
         opened: false,

@@ -1,5 +1,11 @@
 import { COMPRESSION_LIMITS } from "@pdftoolkit/config";
-import { PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream } from "pdf-lib";
+import {
+  PDFDict,
+  PDFDocument,
+  PDFName,
+  PDFNumber,
+  PDFRawStream,
+} from "pdf-lib";
 import { PDFEncryptionInspector } from "../encryption/encryption-inspector";
 import { QpdfEngineAdapter } from "../wasm/engine-adapter";
 import type {
@@ -14,7 +20,7 @@ export class PDFCompressionStrategyManager {
   static async analyzeDocument(
     bytes: Uint8Array,
     password?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<PdfDocumentAnalysis> {
     const warnings: string[] = [];
     const enc = await PDFEncryptionInspector.inspectBytes(bytes);
@@ -44,7 +50,11 @@ export class PDFCompressionStrategyManager {
       };
     }
 
-    const qpdfInfo = await QpdfEngineAdapter.inspectJson(bytes, password, signal);
+    const qpdfInfo = await QpdfEngineAdapter.inspectJson(
+      bytes,
+      password,
+      signal,
+    );
     const doc = await PDFDocument.load(bytes, {
       ignoreEncryption: false,
       updateMetadata: false,
@@ -79,7 +89,8 @@ export class PDFCompressionStrategyManager {
 
     for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
       if (obj instanceof PDFDict) {
-        hasDigitalSignatures ||= obj.has(PDFName.of("ByteRange")) ||
+        hasDigitalSignatures ||=
+          obj.has(PDFName.of("ByteRange")) ||
           obj.lookup(PDFName.of("Type")) === PDFName.of("Sig") ||
           obj.lookup(PDFName.of("FT")) === PDFName.of("Sig");
       }
@@ -95,7 +106,8 @@ export class PDFCompressionStrategyManager {
       const hVal = obj.dict.get(PDFName.of("Height"));
       const bpcVal = obj.dict.get(PDFName.of("BitsPerComponent"));
       const filter = obj.dict.get(PDFName.of("Filter"))?.toString() ?? "Raw";
-      const cs = obj.dict.get(PDFName.of("ColorSpace"))?.toString() ?? "Unknown";
+      const cs =
+        obj.dict.get(PDFName.of("ColorSpace"))?.toString() ?? "Unknown";
 
       const imgBytes = obj.contents.length;
       totalEmbeddedImageBytes += imgBytes;
@@ -116,13 +128,15 @@ export class PDFCompressionStrategyManager {
     const hasTextOrVectors =
       qpdfInfo.fontObjectsCount > 0 || qpdfInfo.estimatedContentStreamBytes > 0;
 
-    const imageRatio = bytes.length > 0 ? totalEmbeddedImageBytes / bytes.length : 0;
+    const imageRatio =
+      bytes.length > 0 ? totalEmbeddedImageBytes / bytes.length : 0;
 
     let classification: PdfDocumentClassification;
     if (embeddedImages.length === 0) {
-      classification = hasObjectStreams && bytes.length < 50_000
-        ? "already-optimized"
-        : "text-heavy";
+      classification =
+        hasObjectStreams && bytes.length < 50_000
+          ? "already-optimized"
+          : "text-heavy";
     } else if (
       embeddedImages.length >= pages.length &&
       qpdfInfo.fontObjectsCount === 0 &&
@@ -137,17 +151,20 @@ export class PDFCompressionStrategyManager {
 
     if (hasDigitalSignatures) {
       warnings.push(
-        "Digital signature detected; compressing this PDF may invalidate the signature."
+        "Digital signature detected; compressing this PDF may invalidate the signature.",
       );
     }
     if (qpdfInfo.hasAcroForm) {
       warnings.push(
-        "Interactive forms detected; structure-preserving compression will keep form fields intact."
+        "Interactive forms detected; structure-preserving compression will keep form fields intact.",
       );
     }
-    if (classification === "text-heavy" || classification === "already-optimized") {
+    if (
+      classification === "text-heavy" ||
+      classification === "already-optimized"
+    ) {
       warnings.push(
-        "Document is predominantly text/vector or already compact; size reduction may be modest."
+        "Document is predominantly text/vector or already compact; size reduction may be modest.",
       );
     }
 
@@ -178,7 +195,7 @@ export class PDFCompressionStrategyManager {
 
   static resolveSettingsForMode(
     settings: PdfCompressionSettings,
-    analysis: PdfDocumentAnalysis
+    analysis: PdfDocumentAnalysis,
   ): ResolvedCompressionParams {
     const mode = settings.mode;
 
@@ -210,7 +227,8 @@ export class PDFCompressionStrategyManager {
         downsampleImages: true,
         recompressImages: true,
         allowRasterizeFallback: Boolean(settings.allowRasterizeFallback),
-        strategyLabel: "Maximum Compression (Aggressive Downsample + Recompression)",
+        strategyLabel:
+          "Maximum Compression (Aggressive Downsample + Recompression)",
       };
     }
 
@@ -218,7 +236,10 @@ export class PDFCompressionStrategyManager {
       return {
         imageQuality: Math.min(
           100,
-          Math.max(10, settings.imageQuality ?? COMPRESSION_LIMITS.defaultImageQuality)
+          Math.max(
+            10,
+            settings.imageQuality ?? COMPRESSION_LIMITS.defaultImageQuality,
+          ),
         ),
         imageDpi: settings.imageDpi ?? COMPRESSION_LIMITS.defaultImageDpi,
         grayscale: Boolean(settings.grayscale),

@@ -1,7 +1,10 @@
 import type { ProcessingErrorCode } from "@pdftoolkit/types";
 
 export class PDFLoadError extends Error {
-  constructor(public readonly code: ProcessingErrorCode, message: string) {
+  constructor(
+    public readonly code: ProcessingErrorCode,
+    message: string,
+  ) {
     super(message);
   }
 }
@@ -25,7 +28,9 @@ export interface QpdfRuntimeInstance {
   FS: QpdfFileSystem;
 }
 
-type QpdfModuleFactory = (options: Record<string, unknown>) => Promise<QpdfRuntimeInstance>;
+type QpdfModuleFactory = (
+  options: Record<string, unknown>,
+) => Promise<QpdfRuntimeInstance>;
 
 let cachedFactoryPromise: Promise<QpdfModuleFactory> | null = null;
 let cachedWasmUrl: string | null = null;
@@ -48,10 +53,18 @@ function getNodeProcess(): NodeProcessLike | undefined {
 
 function getBrowserBaseOrigin(): string {
   if (configuredBrowserOrigin) return configuredBrowserOrigin;
-  if (typeof window !== "undefined" && window.location?.origin && window.location.origin !== "null") {
+  if (
+    typeof window !== "undefined" &&
+    window.location?.origin &&
+    window.location.origin !== "null"
+  ) {
     return window.location.origin;
   }
-  if (typeof self !== "undefined" && self.location?.origin && self.location.origin !== "null") {
+  if (
+    typeof self !== "undefined" &&
+    self.location?.origin &&
+    self.location.origin !== "null"
+  ) {
     return self.location.origin;
   }
   return "";
@@ -77,7 +90,9 @@ async function resolveNodeFactoryAndWasmPath(): Promise<{
   const nodePathId = "node:" + "path";
 
   const mod = (await import(/* webpackIgnore: true */ nodeModuleId)) as {
-    createRequire: (url: string) => ((id: string) => unknown) & { resolve: (id: string) => string };
+    createRequire: (
+      url: string,
+    ) => ((id: string) => unknown) & { resolve: (id: string) => string };
   };
   const fs = (await import(/* webpackIgnore: true */ nodeFsId)) as {
     existsSync: (p: string) => boolean;
@@ -98,23 +113,24 @@ async function resolveNodeFactoryAndWasmPath(): Promise<{
   } catch {
     const candidateJs = path.resolve(
       cwd,
-      "packages/pdf-engine/node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.js"
+      "packages/pdf-engine/node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.js",
     );
     const candidateWasm = path.resolve(
       cwd,
-      "packages/pdf-engine/node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.wasm"
+      "packages/pdf-engine/node_modules/@neslinesli93/qpdf-wasm/dist/qpdf.wasm",
     );
     if (!fs.existsSync(candidateJs) || !fs.existsSync(candidateWasm)) {
       throw new PDFLoadError(
         "WASM_INITIALIZATION_FAILED",
-        "Could not locate QPDF WASM assets in the current environment."
+        "Could not locate QPDF WASM assets in the current environment.",
       );
     }
     qpdfJsPath = candidateJs;
     qpdfWasmPath = candidateWasm;
   }
 
-  const loaded = req(qpdfJsPath) as QpdfModuleFactory | { default: QpdfModuleFactory };
+  const loaded = req(qpdfJsPath) as
+    QpdfModuleFactory | { default: QpdfModuleFactory };
   const factory = typeof loaded === "function" ? loaded : loaded.default;
   return { factory, wasmPath: qpdfWasmPath };
 }
@@ -141,7 +157,7 @@ async function loadQpdfResources(): Promise<{
         if (typeof m.default !== "function") {
           throw new PDFLoadError(
             "WASM_INITIALIZATION_FAILED",
-            "Browser QPDF WASM loader did not export a factory function."
+            "Browser QPDF WASM loader did not export a factory function.",
           );
         }
         return m.default;
@@ -187,7 +203,7 @@ export async function runIsolatedQpdf(params: {
     if (err instanceof PDFLoadError) throw err;
     throw new PDFLoadError(
       "WASM_INITIALIZATION_FAILED",
-      "Could not initialize the browser PDF WebAssembly engine."
+      "Could not initialize the browser PDF WebAssembly engine.",
     );
   }
 

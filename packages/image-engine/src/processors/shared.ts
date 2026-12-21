@@ -24,7 +24,10 @@ export function resolveCodec(ctx: ImageProcessContext): ImageCodec {
 
 export function throwIfAborted(signal?: AbortSignal): void {
   if (signal?.aborted) {
-    throw new ImageLoadError("PROCESSING_CANCELLED", "Processing cancelled by user.");
+    throw new ImageLoadError(
+      "PROCESSING_CANCELLED",
+      "Processing cancelled by user.",
+    );
   }
 }
 
@@ -43,7 +46,10 @@ export function buildOutputFilename(params: {
       : customBase
     : `${params.sourceFilename.replace(/\.[^.]+$/, "")}-${params.suffix}`;
 
-  return FilenameSanitizer.sanitize(`${stemSource}.${params.format}`, params.format);
+  return FilenameSanitizer.sanitize(
+    `${stemSource}.${params.format}`,
+    params.format,
+  );
 }
 
 export function validateImageOutput(file: ImageGeneratedFile): void {
@@ -56,7 +62,7 @@ export function validateImageOutput(file: ImageGeneratedFile): void {
   if (!check.valid) {
     throw new ImageLoadError(
       "OUTPUT_VALIDATION_FAILED",
-      check.reason ?? "Generated image failed output validation."
+      check.reason ?? "Generated image failed output validation.",
     );
   }
 }
@@ -82,9 +88,15 @@ export function finalizeImageResult(params: {
     validateImageOutput(zipBundle);
   }
 
-  const cap=outputSizeLimit(ctx.deviceLimits.maxBatchSizeBytes);
-  if (outputs.reduce((sum,output)=>sum+output.bytes.length,0)>cap || (zipBundle?.bytes.length ?? 0)>cap) {
-    throw new ImageLoadError("OUTPUT_SIZE_EXCEEDED","Output exceeds the device size limit.");
+  const cap = outputSizeLimit(ctx.deviceLimits.maxBatchSizeBytes);
+  if (
+    outputs.reduce((sum, output) => sum + output.bytes.length, 0) > cap ||
+    (zipBundle?.bytes.length ?? 0) > cap
+  ) {
+    throw new ImageLoadError(
+      "OUTPUT_SIZE_EXCEEDED",
+      "Output exceeds the device size limit.",
+    );
   }
   const firstOut = outputs[0];
   return {
@@ -118,18 +130,25 @@ export function buildFailedResult(params: {
   fallbackCode: ImageProcessResult["errorCode"];
 }): ImageProcessResult {
   const code =
-    params.err instanceof ImageLoadError ? params.err.code : params.fallbackCode;
+    params.err instanceof ImageLoadError
+      ? params.err.code
+      : params.fallbackCode;
   return {
     jobId: params.ctx.jobId,
     toolId: params.ctx.toolId,
     success: false,
     outputs: [],
-    originalTotalBytes: params.ctx.files.reduce((s, f) => s + f.bytes.length, 0),
+    originalTotalBytes: params.ctx.files.reduce(
+      (s, f) => s + f.bytes.length,
+      0,
+    ),
     generatedTotalBytes: 0,
     durationMs: Date.now() - params.startedAt,
     warnings: [],
     errorCode: code,
     errorMessage:
-      params.err instanceof Error ? params.err.message : "Image processing failed.",
+      params.err instanceof Error
+        ? params.err.message
+        : "Image processing failed.",
   };
 }

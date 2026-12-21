@@ -18,7 +18,7 @@ export class PasswordAttemptManager {
     }
     return Math.max(
       0,
-      PHASE3_SECURITY_LIMITS.maxPasswordAttemptsPerDocument - rec.attempts
+      PHASE3_SECURITY_LIMITS.maxPasswordAttemptsPerDocument - rec.attempts,
     );
   }
 
@@ -34,7 +34,7 @@ export class PasswordAttemptManager {
 
   recordFailedAttempt(
     documentKey: string,
-    now = Date.now()
+    now = Date.now(),
   ): { remainingAttempts: number; lockedUntilMs: number | null } {
     const current = this.records.get(documentKey) ?? {
       attempts: 0,
@@ -54,7 +54,7 @@ export class PasswordAttemptManager {
     return {
       remainingAttempts: Math.max(
         0,
-        PHASE3_SECURITY_LIMITS.maxPasswordAttemptsPerDocument - nextAttempts
+        PHASE3_SECURITY_LIMITS.maxPasswordAttemptsPerDocument - nextAttempts,
       ),
       lockedUntilMs,
     };
@@ -96,7 +96,7 @@ export class PDFPasswordHandler {
         verified: false,
         locked: false,
         remainingAttempts: this.attemptManager.getRemainingAttempts(
-          params.documentKey
+          params.documentKey,
         ),
         reason: "Password cannot be empty.",
       };
@@ -118,7 +118,8 @@ export class PDFPasswordHandler {
       return {
         verified: true,
         locked: false,
-        remainingAttempts: PHASE3_SECURITY_LIMITS.maxPasswordAttemptsPerDocument,
+        remainingAttempts:
+          PHASE3_SECURITY_LIMITS.maxPasswordAttemptsPerDocument,
       };
     }
 

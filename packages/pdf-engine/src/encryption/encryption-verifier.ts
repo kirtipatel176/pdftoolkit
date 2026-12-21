@@ -1,5 +1,8 @@
 import { PDFDocument } from "pdf-lib";
-import { OutputValidationEngine, PDFEncryptionDetector } from "@pdftoolkit/security-engine";
+import {
+  OutputValidationEngine,
+  PDFEncryptionDetector,
+} from "@pdftoolkit/security-engine";
 import { QpdfEngineAdapter } from "../wasm/engine-adapter";
 
 export interface EncryptionVerificationResult {
@@ -30,7 +33,7 @@ export class PDFEncryptionVerifier {
   static async verifyEncryptedOutput(
     encryptedBytes: Uint8Array,
     expectedUserPassword: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<EncryptionVerificationResult> {
     const staticInfo = await PDFEncryptionDetector.detect(encryptedBytes);
     if (!staticInfo.isEncrypted || !staticInfo.supported) {
@@ -39,14 +42,15 @@ export class PDFEncryptionVerifier {
         opensWithCorrectPassword: false,
         rejectsEmptyPassword: false,
         rejectsWrongPassword: false,
-        reason: "Output PDF does not contain a valid Standard encryption dictionary.",
+        reason:
+          "Output PDF does not contain a valid Standard encryption dictionary.",
       };
     }
 
     const emptyCheck = await QpdfEngineAdapter.checkIntegrity(
       encryptedBytes,
       "",
-      signal
+      signal,
     );
     const rejectsEmptyPassword = !emptyCheck.valid;
 
@@ -55,18 +59,22 @@ export class PDFEncryptionVerifier {
     const wrongCheck = await QpdfEngineAdapter.checkIntegrity(
       encryptedBytes,
       wrongPassword,
-      signal
+      signal,
     );
     const rejectsWrongPassword = !wrongCheck.valid;
 
     const correctCheck = await QpdfEngineAdapter.checkIntegrity(
       encryptedBytes,
       expectedUserPassword,
-      signal
+      signal,
     );
     const opensWithCorrectPassword = correctCheck.valid;
 
-    if (!opensWithCorrectPassword || !rejectsEmptyPassword || !rejectsWrongPassword) {
+    if (
+      !opensWithCorrectPassword ||
+      !rejectsEmptyPassword ||
+      !rejectsWrongPassword
+    ) {
       return {
         valid: false,
         opensWithCorrectPassword,
@@ -80,7 +88,7 @@ export class PDFEncryptionVerifier {
     const info = await QpdfEngineAdapter.inspectJson(
       encryptedBytes,
       expectedUserPassword,
-      signal
+      signal,
     );
 
     if (
@@ -97,9 +105,24 @@ export class PDFEncryptionVerifier {
       };
     }
 
-    const plain = await QpdfEngineAdapter.decrypt(encryptedBytes,expectedUserPassword,signal);
-    const content = await OutputValidationEngine.validate({bytes:plain,expectedFilename:"result.pdf",expectedFormat:"pdf"});
-    if (!content.valid) return {valid:false,opensWithCorrectPassword,rejectsEmptyPassword,rejectsWrongPassword,reason:content.reason};
+    const plain = await QpdfEngineAdapter.decrypt(
+      encryptedBytes,
+      expectedUserPassword,
+      signal,
+    );
+    const content = await OutputValidationEngine.validate({
+      bytes: plain,
+      expectedFilename: "result.pdf",
+      expectedFormat: "pdf",
+    });
+    if (!content.valid)
+      return {
+        valid: false,
+        opensWithCorrectPassword,
+        rejectsEmptyPassword,
+        rejectsWrongPassword,
+        reason: content.reason,
+      };
 
     return {
       valid: true,
@@ -118,7 +141,7 @@ export class PDFEncryptionVerifier {
    */
   static async verifyDecryptedOutput(
     decryptedBytes: Uint8Array,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DecryptionVerificationResult> {
     const staticInfo = await PDFEncryptionDetector.detect(decryptedBytes);
     if (staticInfo.isEncrypted) {
@@ -133,7 +156,7 @@ export class PDFEncryptionVerifier {
     const check = await QpdfEngineAdapter.checkIntegrity(
       decryptedBytes,
       undefined,
-      signal
+      signal,
     );
     if (!check.valid) {
       return {

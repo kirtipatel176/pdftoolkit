@@ -13,16 +13,20 @@ import { makeTextHeavyPdf } from "../../fixtures/pdf-fixtures";
 
 describe("PDF Encryption (AES-256) & Authorized Decryption", () => {
   it("enforces password policy (8-64 chars, UTF-8 byte cap, mismatch, CSPRNG)", () => {
-    for (const length of [7,8,12,64,65]) {
+    for (const length of [7, 8, 12, 64, 65]) {
       const password = "a".repeat(length);
-      expect(PDFPasswordManager.validateNewPassword(password,password).valid).toBe(length>=8 && length<=64);
+      expect(
+        PDFPasswordManager.validateNewPassword(password, password).valid,
+      ).toBe(length >= 8 && length <= 64);
     }
     expect(PDFPasswordManager.validateNewPassword("short", "short").valid).toBe(
-      false
+      false,
     );
     expect(
-      PDFPasswordManager.validateNewPassword("ValidPassword12", "Different12345")
-        .errorCode
+      PDFPasswordManager.validateNewPassword(
+        "ValidPassword12",
+        "Different12345",
+      ).errorCode,
     ).toBe("PASSWORD_MISMATCH");
 
     // 40 4-byte emojis = 40 chars (<=64) but 160 UTF-8 bytes (>127 byte AES-256 cap)
@@ -33,19 +37,32 @@ describe("PDF Encryption (AES-256) & Authorized Decryption", () => {
 
     const generated = PDFPasswordManager.generateSecurePassword(16);
     expect(generated.length).toBe(16);
-    expect(PDFPasswordManager.validateNewPassword(generated, generated).valid).toBe(
-      true
-    );
+    expect(
+      PDFPasswordManager.validateNewPassword(generated, generated).valid,
+    ).toBe(true);
   });
 
   it("accepts a 127-byte Unicode password and rejects 128 bytes", async () => {
-    const password="अ".repeat(42)+"a";
-    const longer=password+"b";
-    expect(PDFPasswordManager.validateNewPassword(longer,longer).valid).toBe(false);
-    const result=await PDFProcessingRouter.execute({
-      jobId:"boundary",toolId:"protect-pdf",deviceLimits:DEVICE_PROCESSING_LIMITS.desktop,
-      files:[{id:"boundary",filename:"test.pdf",bytes:await makeTextHeavyPdf(1)}],
-    }, {userPassword:password,confirmPassword:password});
+    const password = "अ".repeat(42) + "a";
+    const longer = password + "b";
+    expect(PDFPasswordManager.validateNewPassword(longer, longer).valid).toBe(
+      false,
+    );
+    const result = await PDFProcessingRouter.execute(
+      {
+        jobId: "boundary",
+        toolId: "protect-pdf",
+        deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
+        files: [
+          {
+            id: "boundary",
+            filename: "test.pdf",
+            bytes: await makeTextHeavyPdf(1),
+          },
+        ],
+      },
+      { userPassword: password, confirmPassword: password },
+    );
     expect(result.success).toBe(true);
   });
 
@@ -71,7 +88,7 @@ describe("PDF Encryption (AES-256) & Authorized Decryption", () => {
           form: false,
           assemble: false,
         },
-      }
+      },
     );
 
     expect(encRes.success).toBe(true);
@@ -90,7 +107,7 @@ describe("PDF Encryption (AES-256) & Authorized Decryption", () => {
     // Independent verification
     const verified = await PDFEncryptionVerifier.verifyEncryptedOutput(
       encBytes,
-      userPw
+      userPw,
     );
     expect(verified.valid).toBe(true);
     expect(verified.opensWithCorrectPassword).toBe(true);
@@ -101,7 +118,7 @@ describe("PDF Encryption (AES-256) & Authorized Decryption", () => {
 
     const inspected = await PDFEncryptionInspector.inspectWithEngine(
       encBytes,
-      userPw
+      userPw,
     );
     expect(inspected.isEncrypted).toBe(true);
     expect(inspected.capabilities?.extract).toBe(false);
@@ -112,10 +129,12 @@ describe("PDF Encryption (AES-256) & Authorized Decryption", () => {
       {
         jobId: "job-unlock-1",
         toolId: "unlock-pdf",
-        files: [{ id: "f2", filename: "contract-protected.pdf", bytes: encBytes }],
+        files: [
+          { id: "f2", filename: "contract-protected.pdf", bytes: encBytes },
+        ],
         deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
       },
-      { password: userPw, confirmAuthorized: true }
+      { password: userPw, confirmAuthorized: true },
     );
 
     expect(decRes.success).toBe(true);
@@ -139,7 +158,7 @@ describe("PDF Encryption (AES-256) & Authorized Decryption", () => {
       {
         userPassword: "CorrectPassword123!",
         confirmPassword: "CorrectPassword123!",
-      }
+      },
     );
     expect(encRes.success).toBe(true);
     const encBytes = encRes.outputs[0]!.bytes;
@@ -154,7 +173,7 @@ describe("PDF Encryption (AES-256) & Authorized Decryption", () => {
           deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
         },
         { password: "WrongPassword999" },
-        attempts
+        attempts,
       );
       expect(fail.success).toBe(false);
       expect(fail.errorCode).toBe("INVALID_PDF_PASSWORD");
@@ -168,7 +187,7 @@ describe("PDF Encryption (AES-256) & Authorized Decryption", () => {
         deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
       },
       { password: "WrongPassword999" },
-      attempts
+      attempts,
     );
     expect(fifth.success).toBe(false);
     expect(fifth.errorCode).toBe("PASSWORD_ATTEMPT_LIMIT");
@@ -183,12 +202,12 @@ describe("PDF Encryption (AES-256) & Authorized Decryption", () => {
         files: [{ id: "f1", filename: "plain.pdf", bytes: plain }],
         deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
       },
-      { password: "" }
+      { password: "" },
     );
     expect(res.success).toBe(true);
     expect(res.wasInputEncrypted).toBe(false);
     expect(
-      res.warnings.some((w) => w.toLowerCase().includes("not encrypted"))
+      res.warnings.some((w) => w.toLowerCase().includes("not encrypted")),
     ).toBe(true);
   });
 });

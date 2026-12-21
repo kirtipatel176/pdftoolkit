@@ -37,7 +37,7 @@ export class ImageSecurityLoader {
   static validateBatch(
     toolId: string,
     files: readonly ImageInputFile[],
-    deviceLimits: DeviceProcessingLimits
+    deviceLimits: DeviceProcessingLimits,
   ): void {
     const batchCheck = BatchValidator.validateBatch({
       toolId,
@@ -47,7 +47,7 @@ export class ImageSecurityLoader {
     if (!batchCheck.valid) {
       throw new ImageLoadError(
         (batchCheck.errorCode as ProcessingErrorCode) ?? "BATCH_LIMIT_EXCEEDED",
-        batchCheck.reason ?? "Batch limit exceeded."
+        batchCheck.reason ?? "Batch limit exceeded.",
       );
     }
   }
@@ -55,7 +55,7 @@ export class ImageSecurityLoader {
   static validateFile(
     file: ImageInputFile,
     allowedFormats: readonly SupportedFormat[],
-    deviceLimits: DeviceProcessingLimits
+    deviceLimits: DeviceProcessingLimits,
   ): ValidatedImageFile {
     const check = SecurityValidationPipeline.validateImageBytes({
       bytes: file.bytes,
@@ -66,14 +66,15 @@ export class ImageSecurityLoader {
     });
 
     if (!check.accepted || !check.detectedFormat || !check.imageInfo) {
-      const code = (check.errorCode as ProcessingErrorCode) ?? "IMAGE_LOAD_FAILED";
+      const code =
+        (check.errorCode as ProcessingErrorCode) ?? "IMAGE_LOAD_FAILED";
       throw new ImageLoadError(
         code === ("INVALID_FILE_TYPE" as ProcessingErrorCode)
           ? "UNSUPPORTED_FORMAT"
           : code === ("UNSAFE_FILE" as ProcessingErrorCode)
             ? "UNSAFE_DOCUMENT"
             : code,
-        check.userMessage ?? "Unable to validate selected image."
+        check.userMessage ?? "Unable to validate selected image.",
       );
     }
 

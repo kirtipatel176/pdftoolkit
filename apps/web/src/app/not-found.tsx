@@ -6,7 +6,9 @@ export default function NotFound() {
       <h1 className="text-3xl font-bold text-[var(--color-heading)]">
         Page not found
       </h1>
-      <p className="mt-3">Check the address or choose a PDF tool to continue.</p>
+      <p className="mt-3">
+        Check the address or choose a PDF tool to continue.
+      </p>
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <Link
           href="/tools/"

@@ -14,13 +14,16 @@ import { processConvertImage } from "../processors/convert-image";
 export class ImageProcessingRouter {
   static async execute(
     ctx: ImageProcessContext,
-    settings: unknown
+    settings: unknown,
   ): Promise<ImageProcessResult> {
     switch (ctx.toolId) {
       case "compress-image":
         return processCompressImage(ctx, settings as ImageCompressSettings);
       case "resize-image":
-        if ((settings as ImageResizeSettings | ImageCompressSettings).mode === "target-size") {
+        if (
+          (settings as ImageResizeSettings | ImageCompressSettings).mode ===
+          "target-size"
+        ) {
           return processCompressImage(ctx, settings as ImageCompressSettings);
         }
         return processResizeImage(ctx, settings as ImageResizeSettings);

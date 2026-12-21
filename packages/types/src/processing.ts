@@ -42,11 +42,7 @@ export type ProcessingStageId =
   | "ready";
 
 export type ProcessingStageStatus =
-  | "pending"
-  | "active"
-  | "completed"
-  | "failed"
-  | "cancelled";
+  "pending" | "active" | "completed" | "failed" | "cancelled";
 
 export interface ProcessingStageItem {
   id: ProcessingStageId;

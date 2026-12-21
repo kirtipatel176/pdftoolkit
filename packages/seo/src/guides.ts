@@ -121,7 +121,11 @@ export const SEO_GUIDE_STRUCTURE: readonly SeoGuideOutline[] = [
       "Shrink oversized PDF attachments to fit 5 MB, 10 MB, or 20 MB email limits quickly in your browser.",
     primaryKeyword: "reduce pdf size for email",
     targetToolIds: ["compress-pdf", "split-pdf"],
-    targetPresetSlugs: ["compress-pdf-to-5mb", "compress-pdf-to-2mb", "compress-pdf-to-1mb"],
+    targetPresetSlugs: [
+      "compress-pdf-to-5mb",
+      "compress-pdf-to-2mb",
+      "compress-pdf-to-1mb",
+    ],
     status: "published",
     publishedDate: "2026-12-13",
     modifiedDate: "2026-12-13",
@@ -616,7 +620,11 @@ export const SEO_GUIDE_STRUCTURE: readonly SeoGuideOutline[] = [
       "Convert scanned photos, merge certificates in order, and compress your final PDF to fit 100 KB or 200 KB application portal rules.",
     primaryKeyword: "pdf for online application",
     targetToolIds: ["jpg-to-pdf", "merge-pdf", "compress-pdf"],
-    targetPresetSlugs: ["compress-pdf-to-200kb", "compress-pdf-to-100kb", "compress-pdf-to-50kb"],
+    targetPresetSlugs: [
+      "compress-pdf-to-200kb",
+      "compress-pdf-to-100kb",
+      "compress-pdf-to-50kb",
+    ],
     status: "published",
     publishedDate: "2026-12-13",
     modifiedDate: "2026-12-21",
@@ -635,7 +643,8 @@ export const SEO_GUIDE_STRUCTURE: readonly SeoGuideOutline[] = [
           "For a larger scan, try 200 KB and inspect the downloaded marks, roll number and seals. If the result falls below the minimum, go back to the original and use lighter compression. Check the current portal for your application year.",
         ],
         source: {
-          label: "JEE Main 2026 Information Bulletin, application instructions, Step 2 (PDF)",
+          label:
+            "JEE Main 2026 Information Bulletin, application instructions, Step 2 (PDF)",
           href: "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/10/202510311145384616.pdf",
         },
       },
@@ -860,7 +869,11 @@ export const SEO_GUIDE_STRUCTURE: readonly SeoGuideOutline[] = [
       "Set an image width or height in pixels, keep its proportions, and use cropping when a form requires an exact aspect ratio.",
     primaryKeyword: "resize image to specific pixels",
     targetToolIds: ["resize-image", "crop-image", "compress-image"],
-    targetPresetSlugs: ["resize-image-to-20kb", "resize-image-to-50kb", "resize-image-to-100kb"],
+    targetPresetSlugs: [
+      "resize-image-to-20kb",
+      "resize-image-to-50kb",
+      "resize-image-to-100kb",
+    ],
     image: "/og/how-to-resize-images-to-pixel-dimensions.webp",
     status: "published",
     publishedDate: "2026-12-16",
@@ -880,7 +893,8 @@ export const SEO_GUIDE_STRUCTURE: readonly SeoGuideOutline[] = [
           "Set any required crop and dimensions first. Then use KB / MB with dimension reduction disabled. Check the file properties before submitting, especially when a minimum size is listed.",
         ],
         source: {
-          label: "JEE Main 2026 Information Bulletin, application instructions, Step 2 (PDF)",
+          label:
+            "JEE Main 2026 Information Bulletin, application instructions, Step 2 (PDF)",
           href: "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/10/202510311145384616.pdf",
         },
       },
@@ -1020,6 +1034,6 @@ export function getPublishedGuides(): readonly SeoGuideOutline[] {
 
 export function getGuideBySlug(slug: string): SeoGuideOutline | undefined {
   return SEO_GUIDE_STRUCTURE.find(
-    (g) => g.slug === slug && g.status === "published"
+    (g) => g.slug === slug && g.status === "published",
   );
 }

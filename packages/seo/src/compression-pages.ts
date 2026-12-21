@@ -38,7 +38,8 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     example: {
       input: "one page with a 480 × 480 image",
       result: "693 KB to 8 KB",
-      ifOver: "If the file is still over 50 KB, check for blank pages or scanner borders. Rescan just the document and check the smallest numbers at full size.",
+      ifOver:
+        "If the file is still over 50 KB, check for blank pages or scanner borders. Rescan just the document and check the smallest numbers at full size.",
     },
     primaryKeyword: "compress pdf to 50kb",
     summary:
@@ -55,7 +56,11 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     ],
     qualityExpectation:
       "Reaching 50 KB on scanned image PDFs requires aggressive image downsampling and lower DPI. Native digital text PDFs compress much more cleanly than camera scans.",
-    relatedPresetSlugs: ["compress-pdf-to-100kb", "compress-pdf-to-200kb", "compress-pdf-to-300kb"],
+    relatedPresetSlugs: [
+      "compress-pdf-to-100kb",
+      "compress-pdf-to-200kb",
+      "compress-pdf-to-300kb",
+    ],
     relatedGuideSlug: "how-to-compress-pdf-to-100kb",
     faqs: [
       {
@@ -93,7 +98,8 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     example: {
       input: "one page with a 750 × 750 image",
       result: "1.7 MB to 15 KB",
-      ifOver: "If you miss 100 KB, export the form directly to PDF from the original document. A screenshot of the same form stores each letter as pixels.",
+      ifOver:
+        "If you miss 100 KB, export the form directly to PDF from the original document. A screenshot of the same form stores each letter as pixels.",
     },
     primaryKeyword: "compress pdf to 100kb",
     summary:
@@ -110,11 +116,16 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     ],
     qualityExpectation:
       "At 100 KB, a short text document may stay clear while a scan can lose detail. Check names, ID numbers and small print in the downloaded copy.",
-    relatedPresetSlugs: ["compress-pdf-to-50kb", "compress-pdf-to-200kb", "compress-pdf-to-300kb"],
+    relatedPresetSlugs: [
+      "compress-pdf-to-50kb",
+      "compress-pdf-to-200kb",
+      "compress-pdf-to-300kb",
+    ],
     relatedGuideSlug: "how-to-compress-pdf-to-100kb",
     faqs: [
       {
-        question: "How do I compress a PDF to 100 KB without losing readability?",
+        question:
+          "How do I compress a PDF to 100 KB without losing readability?",
         answer:
           "Launch the 100 KB workspace, add your PDF, and let PDFToolkit optimize streams and embedded images iteratively. For text-based resumes, text stays vector-sharp.",
       },
@@ -129,7 +140,8 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
           "Scanned pages are images, and detailed text or several pages can use more than 100 KB even after compression. Keep the original, remove unnecessary pages if the recipient allows it, and check the smallest text in the result before uploading.",
       },
       {
-        question: "How does PDFToolkit handle a certificate during compression?",
+        question:
+          "How does PDFToolkit handle a certificate during compression?",
         answer:
           "The compression workspace processes the selected certificate in your browser. Check the downloaded copy before sharing it.",
       },
@@ -158,7 +170,8 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     example: {
       input: "two pages, each with a 900 × 900 image",
       result: "4.9 MB to 19 KB",
-      ifOver: "If the file exceeds 200 KB, inspect each scan for large backgrounds. Try grayscale if colour is optional, then check stamps and signatures on every page.",
+      ifOver:
+        "If the file exceeds 200 KB, inspect each scan for large backgrounds. Try grayscale if colour is optional, then check stamps and signatures on every page.",
     },
     primaryKeyword: "compress pdf to 200kb",
     summary:
@@ -175,7 +188,11 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     ],
     qualityExpectation:
       "200 KB strikes an ideal balance between readable scanned pages and strict online portal requirements.",
-    relatedPresetSlugs: ["compress-pdf-to-100kb", "compress-pdf-to-300kb", "compress-pdf-to-500kb"],
+    relatedPresetSlugs: [
+      "compress-pdf-to-100kb",
+      "compress-pdf-to-300kb",
+      "compress-pdf-to-500kb",
+    ],
     relatedGuideSlug: "how-to-compress-pdf-to-200kb",
     faqs: [
       {
@@ -224,7 +241,11 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     ],
     qualityExpectation:
       "300 KB preserves sharper embedded images for stamps, seals, and multi-page scans than tighter 50–100 KB targets.",
-    relatedPresetSlugs: ["compress-pdf-to-200kb", "compress-pdf-to-500kb", "compress-pdf-to-1mb"],
+    relatedPresetSlugs: [
+      "compress-pdf-to-200kb",
+      "compress-pdf-to-500kb",
+      "compress-pdf-to-1mb",
+    ],
     relatedGuideSlug: "how-to-compress-pdf-to-200kb",
     faqs: [
       {
@@ -268,7 +289,11 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     ],
     qualityExpectation:
       "At 500 KB, multi-page documents usually keep crisp typography and clean embedded graphics with minimal visible compression.",
-    relatedPresetSlugs: ["compress-pdf-to-200kb", "compress-pdf-to-300kb", "compress-pdf-to-1mb"],
+    relatedPresetSlugs: [
+      "compress-pdf-to-200kb",
+      "compress-pdf-to-300kb",
+      "compress-pdf-to-1mb",
+    ],
     relatedGuideSlug: "how-to-compress-pdf-without-losing-quality",
     faqs: [
       {
@@ -278,8 +303,7 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
       },
       {
         question: "Can I batch-compress several PDFs to 500 KB?",
-        answer:
-          "Yes, up to 5 PDFs per batch on desktop.",
+        answer: "Yes, up to 5 PDFs per batch on desktop.",
       },
       {
         question: "Does compression work offline after the page loads?",
@@ -312,7 +336,11 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     ],
     qualityExpectation:
       "1 MB preserves strong visual detail for multi-page illustrated PDFs while still cutting bloated export sizes dramatically.",
-    relatedPresetSlugs: ["compress-pdf-to-500kb", "compress-pdf-to-2mb", "compress-pdf-to-5mb"],
+    relatedPresetSlugs: [
+      "compress-pdf-to-500kb",
+      "compress-pdf-to-2mb",
+      "compress-pdf-to-5mb",
+    ],
     relatedGuideSlug: "how-to-compress-pdf-without-losing-quality",
     faqs: [
       {
@@ -327,8 +355,7 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
       },
       {
         question: "Are my files uploaded to cloud storage?",
-        answer:
-          "No. Everything executes locally inside your browser.",
+        answer: "No. Everything executes locally inside your browser.",
       },
     ],
   },
@@ -356,7 +383,11 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     ],
     qualityExpectation:
       "At 2 MB, most brochures and portfolios retain near-original visual clarity across dozens of pages.",
-    relatedPresetSlugs: ["compress-pdf-to-1mb", "compress-pdf-to-5mb", "compress-pdf-to-500kb"],
+    relatedPresetSlugs: [
+      "compress-pdf-to-1mb",
+      "compress-pdf-to-5mb",
+      "compress-pdf-to-500kb",
+    ],
     relatedGuideSlug: "how-to-reduce-pdf-size-for-email",
     faqs: [
       {
@@ -395,7 +426,11 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     ],
     qualityExpectation:
       "5 MB applies light, high-fidelity optimization that keeps detailed photography and vector illustrations crisp.",
-    relatedPresetSlugs: ["compress-pdf-to-2mb", "compress-pdf-to-1mb", "compress-pdf-to-500kb"],
+    relatedPresetSlugs: [
+      "compress-pdf-to-2mb",
+      "compress-pdf-to-1mb",
+      "compress-pdf-to-500kb",
+    ],
     relatedGuideSlug: "how-to-reduce-pdf-size-for-email",
     faqs: [
       {
@@ -413,7 +448,7 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
 ];
 
 export function getCompressionTargetPage(
-  slug: string
+  slug: string,
 ): CompressionTargetPageSpec | undefined {
   return COMPRESSION_TARGET_PAGES.find((p) => p.slug === slug);
 }

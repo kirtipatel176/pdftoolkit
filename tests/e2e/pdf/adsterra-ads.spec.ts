@@ -165,11 +165,20 @@ test.describe("Configured advertising", () => {
     // GA is deliberately disabled on localhost. Serve the tested export under
     // the canonical origin without reaching production or sending any events.
     await page.route("https://pdftoolkit.in/**", async (route) => {
-      const { pathname, search } = new URL(route.request().url());
-      const response = await page.request.get(
-        "http://127.0.0.1:4173" + pathname + search,
-      );
-      await route.fulfill({ response });
+      try {
+        const { pathname, search } = new URL(route.request().url());
+        const response = await page.request.get(
+          "http://127.0.0.1:4173" + pathname + search,
+        );
+        const body = await response.body();
+        await route.fulfill({
+          status: response.status(),
+          headers: response.headers(),
+          body,
+        });
+      } catch {
+        await route.abort().catch(() => {});
+      }
     });
     const analytics = page.locator("#google-analytics-gtag");
     await page.goto("https://pdftoolkit.in/merge-pdf/");
