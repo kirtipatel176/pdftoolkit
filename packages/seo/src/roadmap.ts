@@ -6,7 +6,14 @@ export interface PlannedPdfToolSeoSpec {
   readonly metaDescription: string;
   readonly primaryKeyword: string;
   readonly secondaryKeywords: readonly string[];
-  readonly category: "Convert to PDF" | "Convert from PDF" | "Edit PDF" | "PDF Security" | "Optimize PDF" | "Organize PDF" | "Advanced PDF";
+  readonly category:
+    | "Convert to PDF"
+    | "Convert from PDF"
+    | "Edit PDF"
+    | "PDF Security"
+    | "Optimize PDF"
+    | "Organize PDF"
+    | "Advanced PDF";
   readonly status: "planned";
   readonly indexingEligibility: false;
   readonly priority: "P2" | "P3";
@@ -26,7 +33,12 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Convert PDF to an editable Word document online. Keep your text and layout, then download the DOCX.",
     primaryKeyword: "pdf to word",
-    secondaryKeywords: ["pdf to word online", "pdf to word free", "convert pdf to docx", "pdf to editable word"],
+    secondaryKeywords: [
+      "pdf to word online",
+      "pdf to word free",
+      "convert pdf to docx",
+      "pdf to editable word",
+    ],
     category: "Convert from PDF",
     status: "planned",
     indexingEligibility: false,
@@ -40,7 +52,12 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Turn DOC and DOCX files into clean PDFs online. Fonts and layout stay ready to share or print.",
     primaryKeyword: "word to pdf",
-    secondaryKeywords: ["word to pdf online", "word to pdf free", "docx to pdf converter", "doc to pdf"],
+    secondaryKeywords: [
+      "word to pdf online",
+      "word to pdf free",
+      "docx to pdf converter",
+      "doc to pdf",
+    ],
     category: "Convert to PDF",
     status: "planned",
     indexingEligibility: false,
@@ -54,7 +71,12 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Pull tables from your PDF into an editable Excel sheet. Save time on retyping data.",
     primaryKeyword: "pdf to excel",
-    secondaryKeywords: ["pdf to excel online", "pdf to xlsx", "extract tables from pdf", "pdf spreadsheet converter"],
+    secondaryKeywords: [
+      "pdf to excel online",
+      "pdf to xlsx",
+      "extract tables from pdf",
+      "pdf spreadsheet converter",
+    ],
     category: "Convert from PDF",
     status: "planned",
     indexingEligibility: false,
@@ -68,7 +90,12 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Convert Excel spreadsheets to tidy PDF files that are easy to share and print.",
     primaryKeyword: "excel to pdf",
-    secondaryKeywords: ["excel to pdf online", "xlsx to pdf", "xls to pdf", "spreadsheet to pdf"],
+    secondaryKeywords: [
+      "excel to pdf online",
+      "xlsx to pdf",
+      "xls to pdf",
+      "spreadsheet to pdf",
+    ],
     category: "Convert to PDF",
     status: "planned",
     indexingEligibility: false,
@@ -82,7 +109,11 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Turn PDF pages into editable PowerPoint slides you can update and present.",
     primaryKeyword: "pdf to ppt",
-    secondaryKeywords: ["pdf to pptx", "pdf to powerpoint free", "convert pdf to presentation"],
+    secondaryKeywords: [
+      "pdf to pptx",
+      "pdf to powerpoint free",
+      "convert pdf to presentation",
+    ],
     category: "Convert from PDF",
     status: "planned",
     indexingEligibility: false,
@@ -96,7 +127,12 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Convert PPT and PPTX presentations to PDF while keeping each slide neat and shareable.",
     primaryKeyword: "ppt to pdf",
-    secondaryKeywords: ["ppt to pdf online", "pptx to pdf", "powerpoint to pdf free", "convert slides to pdf"],
+    secondaryKeywords: [
+      "ppt to pdf online",
+      "pptx to pdf",
+      "powerpoint to pdf free",
+      "convert slides to pdf",
+    ],
     category: "Convert to PDF",
     status: "planned",
     indexingEligibility: false,
@@ -110,35 +146,12 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Add text, images, shapes and highlights to your PDF right in the browser.",
     primaryKeyword: "edit pdf",
-    secondaryKeywords: ["edit pdf online", "free pdf editor", "add text to pdf", "annotate pdf online"],
-    category: "Edit PDF",
-    status: "planned",
-    indexingEligibility: false,
-    priority: "P2",
-  },
-  {
-    id: "sign-pdf",
-    name: "Sign PDF",
-    slug: "sign-pdf",
-    seoTitle: "Sign PDF Online – Add Your E-Signature Free",
-    metaDescription:
-      "Draw, type or upload your signature and place it on any PDF page in a few clicks.",
-    primaryKeyword: "sign pdf",
-    secondaryKeywords: ["sign pdf online", "add signature to pdf", "electronic signature pdf", "e-sign pdf"],
-    category: "Edit PDF",
-    status: "planned",
-    indexingEligibility: false,
-    priority: "P2",
-  },
-  {
-    id: "watermark-pdf",
-    name: "Watermark PDF",
-    slug: "watermark-pdf",
-    seoTitle: "Add Watermark to PDF Online Free",
-    metaDescription:
-      "Stamp a text or image watermark on your PDF. Choose position, size and transparency.",
-    primaryKeyword: "add watermark to pdf",
-    secondaryKeywords: ["watermark pdf online", "pdf watermark free", "add text watermark to pdf"],
+    secondaryKeywords: [
+      "edit pdf online",
+      "free pdf editor",
+      "add text to pdf",
+      "annotate pdf online",
+    ],
     category: "Edit PDF",
     status: "planned",
     indexingEligibility: false,
@@ -152,7 +165,12 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Turn scanned PDFs into searchable, selectable text with online OCR.",
     primaryKeyword: "ocr pdf",
-    secondaryKeywords: ["ocr pdf online", "free pdf ocr", "scanned pdf to text", "searchable pdf converter"],
+    secondaryKeywords: [
+      "ocr pdf online",
+      "free pdf ocr",
+      "scanned pdf to text",
+      "searchable pdf converter",
+    ],
     category: "Edit PDF",
     status: "planned",
     indexingEligibility: false,
@@ -166,7 +184,12 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Paste a page address and save the web page as a PDF for offline reading or records.",
     primaryKeyword: "html to pdf",
-    secondaryKeywords: ["html to pdf online", "webpage to pdf", "url to pdf", "convert html file to pdf"],
+    secondaryKeywords: [
+      "html to pdf online",
+      "webpage to pdf",
+      "url to pdf",
+      "convert html file to pdf",
+    ],
     category: "Convert to PDF",
     status: "planned",
     indexingEligibility: false,
@@ -180,7 +203,12 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Cut extra margins or select the area to keep on one page or all pages.",
     primaryKeyword: "crop pdf",
-    secondaryKeywords: ["crop pdf online", "trim pdf margins", "remove white margins from pdf", "crop pdf pages"],
+    secondaryKeywords: [
+      "crop pdf online",
+      "trim pdf margins",
+      "remove white margins from pdf",
+      "crop pdf pages",
+    ],
     category: "Organize PDF",
     status: "planned",
     indexingEligibility: false,
@@ -194,7 +222,12 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Try to recover pages and content from a PDF that will not open correctly.",
     primaryKeyword: "repair pdf",
-    secondaryKeywords: ["repair pdf online", "repair damaged pdf", "fix corrupted pdf", "recover pdf file"],
+    secondaryKeywords: [
+      "repair pdf online",
+      "repair damaged pdf",
+      "fix corrupted pdf",
+      "recover pdf file",
+    ],
     category: "Optimize PDF",
     status: "planned",
     indexingEligibility: false,
@@ -208,7 +241,11 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Convert your PDF to the PDF/A format used for long-term document storage.",
     primaryKeyword: "pdf to pdfa",
-    secondaryKeywords: ["convert pdf to pdf/a", "pdf archive converter", "pdf/a converter online"],
+    secondaryKeywords: [
+      "convert pdf to pdf/a",
+      "pdf archive converter",
+      "pdf/a converter online",
+    ],
     category: "Convert from PDF",
     status: "planned",
     indexingEligibility: false,
@@ -222,7 +259,11 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Permanently remove private text and images from your PDF before you share it.",
     primaryKeyword: "redact pdf",
-    secondaryKeywords: ["redact pdf online", "black out text in pdf", "permanent pdf redaction"],
+    secondaryKeywords: [
+      "redact pdf online",
+      "black out text in pdf",
+      "permanent pdf redaction",
+    ],
     category: "PDF Security",
     status: "planned",
     indexingEligibility: false,
@@ -236,7 +277,11 @@ export const PLANNED_PDF_TOOL_ROADMAP: readonly PlannedPdfToolSeoSpec[] = [
     metaDescription:
       "Check two PDF versions side by side and spot what changed.",
     primaryKeyword: "compare pdf",
-    secondaryKeywords: ["compare pdf online", "compare two pdf files", "find differences between pdf files"],
+    secondaryKeywords: [
+      "compare pdf online",
+      "compare two pdf files",
+      "find differences between pdf files",
+    ],
     category: "Advanced PDF",
     status: "planned",
     indexingEligibility: false,

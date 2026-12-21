@@ -7,11 +7,9 @@ import {
   Check,
   ChevronRight,
   LockKeyhole,
-  Minimize2,
   Minus,
   Plus,
   ShieldCheck,
-  Upload,
 } from "lucide-react";
 import { DOMAIN_CONFIG } from "@pdftoolkit/config";
 import { getToolById } from "@pdftoolkit/tool-registry";
@@ -23,7 +21,7 @@ import {
   getCompressionTargetPage,
   getGuideBySlug,
 } from "@pdftoolkit/seo";
-import { AdvertisementSlot } from "@/components/ads/advertisement-slot";
+import { PdfToolWorkspace } from "../workspace/pdf-tool-workspace";
 import { UploadLimits } from "./workspace-launch-button";
 
 export function getCompressTargetMetadata(slug: string): Metadata {
@@ -104,15 +102,11 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
   ];
 
   return (
-    <div className="pdf-tool-page">
+    <div className="pdf-tool-page" data-processing-preset={slug}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-
-      <div className="container-pdftoolkit hidden lg:block">
-        <AdvertisementSlot placement="TOOL_TOP" className="pt-3" />
-      </div>
 
       <div className="container-pdftoolkit">
         <nav
@@ -165,31 +159,6 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
             {spec.summary}
           </p>
 
-          <div className="mt-5 rounded-[12px] border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-5 sm:px-8 sm:py-7">
-            <span className="mx-auto flex size-12 items-center justify-center rounded-[10px] bg-[var(--color-primary-light)] text-[var(--color-primary-hover)]">
-              <Minimize2 className="size-6" aria-hidden="true" />
-            </span>
-            <p className="mt-3 text-sm font-semibold text-[var(--color-heading)]">
-              Target Size Pre-Selected: {spec.label}
-            </p>
-            <div className="mt-3.5">
-              <a
-                href={workspaceHref}
-                className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--color-action)] px-6 text-base font-semibold text-white hover:bg-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-action)] sm:w-auto sm:min-w-[232px]"
-              >
-                <Upload className="size-[18px] shrink-0" aria-hidden="true" />
-                <span>Select PDF files</span>
-              </a>
-            </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-[var(--color-body)]">
-              <span className="font-semibold">Supported: PDF</span> ·{" "}
-              <UploadLimits toolId={compressTool.id} />
-              <span className="mt-0.5 block">
-                Target sizes are best-effort goals; if {spec.label} cannot be reached cleanly, you receive the closest valid compressed PDF.
-              </span>
-            </p>
-          </div>
-
           <p className="mt-3 inline-flex items-center justify-center gap-2 text-xs font-medium text-[var(--color-body)] sm:text-sm">
             <LockKeyhole
               className="size-4 shrink-0 text-[var(--color-success)]"
@@ -200,9 +169,45 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
         </section>
       </div>
 
-      <div className="container-pdftoolkit">
-        <AdvertisementSlot placement="TOOL_CONTENT" className="my-3" />
-      </div>
+      <PdfToolWorkspace
+        key={slug}
+        toolId="compress-pdf"
+        preset={{ target: spec.targetValue, unit: spec.unit }}
+      />
+      <section className="pdf-tool-section space-y-3">
+        <h2>How to compress your PDF to {spec.label}</h2>
+        <ol className="list-decimal space-y-1 pl-5">
+          <li>Select the original PDF and check the number of pages.</li>
+          <li>
+            Review the {spec.label} target or set your own limit, then compress.
+          </li>
+          <li>
+            Compare the actual size and inspect small text in the downloaded
+            file.
+          </li>
+        </ol>
+        <table className="text-left text-sm">
+          <tbody>
+            <tr>
+              <th className="pr-4" scope="row">
+                Output
+              </th>
+              <td>PDF · up to {spec.label} per file where possible</td>
+            </tr>
+            <tr>
+              <th className="pr-4" scope="row">
+                Input
+              </th>
+              <td>
+                <UploadLimits toolId={compressTool.id} />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <a href={workspaceHref} className="inline-block underline">
+          Open a separate {spec.label} workspace
+        </a>
+      </section>
 
       <section className="pdf-tool-section" aria-labelledby="target-best-for">
         <h2 id="target-best-for">Best uses for {spec.label} PDF compression</h2>
@@ -220,11 +225,15 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
       </section>
 
       {spec.example && (
-        <section className="pdf-tool-section space-y-3" aria-labelledby="target-example">
+        <section
+          className="pdf-tool-section space-y-3"
+          aria-labelledby="target-example"
+        >
           <h2 id="target-example">A {spec.label} test in the browser</h2>
           <p>
-            Our sample PDF had {spec.example.input}. It went from {spec.example.result}.
-            We downloaded and reopened the result to check the page count.
+            Our sample PDF had {spec.example.input}. It went from{" "}
+            {spec.example.result}. We downloaded and reopened the result to
+            check the page count.
           </p>
           <Image
             src={`/pdf-example-${spec.targetValue}kb.png`}
@@ -235,8 +244,9 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
             className="h-auto max-w-full"
           />
           <p>
-            This generated sample used selectable text and uncompressed colour gradients.
-            Photos and scans usually contain more detail and may shrink much less.
+            This generated sample used selectable text and uncompressed colour
+            gradients. Photos and scans usually contain more detail and may
+            shrink much less.
           </p>
           <p>{spec.example.ifOver}</p>
         </section>
@@ -256,7 +266,10 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
         <div className="mt-3 space-y-2.5 text-[15px] leading-relaxed text-[var(--color-body)]">
           <p>{spec.qualityExpectation}</p>
           <p>
-            After processing, the result screen displays your original file size, requested {spec.label} target, actual compressed size, and compression percentage—plus an immediate notice if the target could not be met and a Change Settings action to adjust options.
+            After processing, the result screen displays your original file
+            size, requested {spec.label} target, actual compressed size, and
+            compression percentage—plus an immediate notice if the target could
+            not be met and a Change Settings action to adjust options.
           </p>
           <p className="flex items-start gap-2">
             <ShieldCheck
@@ -264,13 +277,17 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
               aria-hidden="true"
             />
             <span>
-              All QPDF WebAssembly compression runs locally on your device inside an ad-free isolated workspace with zero server storage.
+              All QPDF WebAssembly compression runs locally on your device
+              inside an ad-free isolated workspace with zero server storage.
             </span>
           </p>
         </div>
       </section>
 
-      <section className="pdf-tool-section" aria-labelledby="target-other-sizes">
+      <section
+        className="pdf-tool-section"
+        aria-labelledby="target-other-sizes"
+      >
         <h2 id="target-other-sizes">Other PDF target sizes &amp; tools</h2>
         <div className="mt-3 flex flex-wrap gap-2">
           {relatedPresets.map((preset) => (
@@ -308,8 +325,9 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
           {COMPRESSION_TARGET_PAGES.map((p) => (
             <Link
               key={p.slug}
+              aria-current={slug === p.slug ? "page" : undefined}
               href={`/${p.slug}/`}
-              className="hover:text-[var(--color-primary)] hover:underline"
+              className="hover:text-[var(--color-primary)] hover:underline aria-[current=page]:font-bold aria-[current=page]:underline"
             >
               {p.label}
             </Link>

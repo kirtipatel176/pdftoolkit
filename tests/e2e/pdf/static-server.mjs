@@ -1,3 +1,4 @@
+import { createGzip } from "node:zlib";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,10 +14,14 @@ const cspFor = (rule) =>
 const publicCsp = cspFor("/*");
 const workspaceCsp = cspFor("/workspace/*");
 const redirects = new Map(
-  fs.readFileSync(path.join(OUT_DIR, "_redirects"), "utf8").trim().split(/\r?\n/).map((line) => {
-    const [source, location, status] = line.split(/\s+/);
-    return [source, { location, status: Number(status) }];
-  })
+  fs
+    .readFileSync(path.join(OUT_DIR, "_redirects"), "utf8")
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => {
+      const [source, location, status] = line.split(/\s+/);
+      return [source, { location, status: Number(status) }];
+    }),
 );
 
 const MIME_TYPES = {
@@ -60,13 +65,23 @@ const server = http.createServer((req, res) => {
   const ext = path.extname(filePath).toLowerCase();
   const documentCsp = urlPath.startsWith("/workspace/")
     ? [publicCsp, workspaceCsp].filter(Boolean).join(", ")
-    : publicCsp;
+    : [publicCsp, cspFor(urlPath)].filter(Boolean).join(", ");
+  // Exercise HTTP content negotiation for text assets in the static export.
+  const gzip =
+    /\bgzip\b/.test(req.headers["accept-encoding"] || "") &&
+    [".js", ".mjs", ".html", ".css", ".svg", ".json", ".xml", ".txt"].includes(
+      ext,
+    );
   res.writeHead(200, {
+    Vary: "Accept-Encoding",
+    ...(gzip && { "Content-Encoding": "gzip" }),
     "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
     "Cross-Origin-Opener-Policy": "same-origin",
-    ...(ext === ".html" && documentCsp && { "Content-Security-Policy": documentCsp }),
+    ...(ext === ".html" &&
+      documentCsp && { "Content-Security-Policy": documentCsp }),
   });
-  fs.createReadStream(filePath).pipe(res);
+  const stream = fs.createReadStream(filePath);
+  (gzip ? stream.pipe(createGzip()) : stream).pipe(res);
 });
 
 server.listen(PORT, "127.0.0.1", () => {

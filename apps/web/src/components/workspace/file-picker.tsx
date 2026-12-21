@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, GripVertical, Upload } from "lucide-react";
 import { formatDecimalBytes } from "@pdftoolkit/config";
 import type { SupportedFormat, WorkspaceFile } from "@pdftoolkit/types";
 import { getFileSelectionLabel } from "@/components/tools/pdf-tool-copy";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { Button } from "@/components/ui/button";
 import {
   FilePreviewPlaceholder,
@@ -83,7 +84,21 @@ export function FileDropzone({
 }: FileDropzoneProps) {
   const [dragging, setDragging] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const acceptAttr = allowedFormats.flatMap((format) => format === "jpg" ? [".jpg", ".jpeg"] : [`.${format}`]).join(",");
+  const ready = useHydrated();
+  if (!ready)
+    return (
+      <div
+        role="status"
+        className="grid min-h-44 place-items-center rounded-lg border border-dashed border-[var(--color-border)] text-sm"
+      >
+        Preparing file selection…
+      </div>
+    );
+  const acceptAttr = allowedFormats
+    .flatMap((format) =>
+      format === "jpg" ? [".jpg", ".jpeg"] : [`.${format}`],
+    )
+    .join(",");
   const formatLabel = allowedFormats.map((f) => f.toUpperCase()).join(" / ");
 
   return (
@@ -129,11 +144,16 @@ export function FileDropzone({
             label={getFileSelectionLabel(allowedFormats, multiple)}
             inputRef={inputRef}
           />
-          {selectionHint && <p className="mt-2.5 text-sm font-medium">{selectionHint}</p>}
+          {selectionHint && (
+            <p className="mt-2.5 text-sm font-medium">{selectionHint}</p>
+          )}
           <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-body)]">
-            {limitsText ?? `${formatLabel} · ${formatDecimalBytes(maxFileSizeBytes)} per file${multiple && maxFiles ? ` · Up to ${maxFiles} files` : ""}`}
+            {limitsText ??
+              `${formatLabel} · ${formatDecimalBytes(maxFileSizeBytes)} per file${multiple && maxFiles ? ` · Up to ${maxFiles} files` : ""}`}
           </p>
-          <p className="mt-1 hidden text-xs text-[var(--color-muted)] pointer-fine:block">You can also drag files here.</p>
+          <p className="mt-1 hidden text-xs text-[var(--color-muted)] pointer-fine:block">
+            You can also drag files here.
+          </p>
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -176,7 +196,10 @@ export function FileCard({
     >
       <FilePreviewPlaceholder extension={file.extension} />
       <div className="min-w-0 flex-1">
-        <p title={file.name} className="truncate text-sm font-medium text-[var(--color-heading)]">
+        <p
+          title={file.name}
+          className="truncate text-sm font-medium text-[var(--color-heading)]"
+        >
           {file.name}
         </p>
         <div className="flex flex-wrap items-center gap-x-1.5">
@@ -229,18 +252,26 @@ export function ReorderableFileList({
   const [overIndex, setOverIndex] = React.useState<number | null>(null);
 
   const [announcement, setAnnouncement] = React.useState("");
-  const touchDrag = React.useRef<{ index: number; pointerId: number } | null>(null);
-  const controlClass = "inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--color-heading)] hover:bg-[var(--color-background)] disabled:opacity-25";
+  const touchDrag = React.useRef<{ index: number; pointerId: number } | null>(
+    null,
+  );
+  const controlClass =
+    "inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--color-heading)] hover:bg-[var(--color-background)] disabled:opacity-25";
 
   function move(from: number, to: number) {
     if (from === to || !files[from] || !files[to]) return;
     onReorder(from, to);
-    setAnnouncement(`${files[from].name} moved to position ${to + 1} of ${files.length}.`);
+    setAnnouncement(
+      `${files[from].name} moved to position ${to + 1} of ${files.length}.`,
+    );
   }
 
   function rowAtPointer(event: React.PointerEvent) {
-    const row = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-file-index]");
-    return row?.parentElement?.getAttribute("aria-label") === "Reorderable file list"
+    const row = document
+      .elementFromPoint(event.clientX, event.clientY)
+      ?.closest("[data-file-index]");
+    return row?.parentElement?.getAttribute("aria-label") ===
+      "Reorderable file list"
       ? Number(row.getAttribute("data-file-index"))
       : null;
   }
@@ -255,87 +286,104 @@ export function ReorderableFileList({
 
   return (
     <>
-    <p className="sr-only" role="status">{announcement}</p>
-    <ul aria-label="Reorderable file list" className="space-y-2.5">
-      {files.map((file, index) => (
-        <FileCard
-          key={file.id}
-          file={file}
-          listIndex={index}
-          onRemove={() => onRemove(file.id)}
-          className={
-            dragIndex === index
-              ? "opacity-50"
-              : overIndex === index && dragIndex !== null && dragIndex !== index
-              ? "border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/30"
-              : ""
-          }
-          dragProps={{
-            draggable: true,
-            onDragStart: (e) => {
-              e.dataTransfer.effectAllowed = "move";
-              e.dataTransfer.setData("text/plain", String(index));
-              setDragIndex(index);
-            },
-            onDragOver: (e) => {
-              e.preventDefault();
-              e.dataTransfer.dropEffect = "move";
-              if (overIndex !== index) setOverIndex(index);
-            },
-            onDragLeave: (e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-                setOverIndex((prev) => (prev === index ? null : prev));
-              }
-            },
-            onDrop: (e) => {
-              e.preventDefault();
-              if (dragIndex !== null) move(dragIndex, index);
-              stopDrag();
-            },
-            onDragEnd: () => {
-              setDragIndex(null);
-              setOverIndex(null);
-            },
-          }}
-          reorderControls={
-            <div className="flex shrink-0 items-center">
-              <span
-                aria-hidden="true"
-                className="flex size-11 touch-none select-none items-center justify-center text-[var(--color-muted)] pointer-fine:size-6 pointer-fine:cursor-grab"
-                onPointerDown={(event) => {
-                  if (event.pointerType === "mouse" || !event.isPrimary) return;
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                  touchDrag.current = { index, pointerId: event.pointerId };
-                  setDragIndex(index);
-                }}
-                onPointerMove={(event) => {
-                  if (touchDrag.current?.pointerId === event.pointerId) {
-                    setOverIndex(rowAtPointer(event));
-                  }
-                }}
-                onPointerUp={(event) => {
-                  const drag = touchDrag.current;
-                  if (drag?.pointerId !== event.pointerId) return;
-                  const target = rowAtPointer(event);
-                  if (target !== null) move(drag.index, target);
-                  stopDrag();
-                }}
-                onPointerCancel={stopDrag}
-                onLostPointerCapture={stopDrag}
-              >
-                <GripVertical className="size-4" />
-              </span>
-              <button type="button" disabled={index === 0} onClick={() => move(index, index - 1)} aria-label={`Move ${file.name} up`} className={controlClass}>
-                <ArrowUp className="size-4" aria-hidden="true" />
-              </button>
-              <button type="button" disabled={index === files.length - 1} onClick={() => move(index, index + 1)} aria-label={`Move ${file.name} down`} className={controlClass}>
-                <ArrowDown className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-          }
-        />
-      ))}
-    </ul>
+      <p className="sr-only" role="status">
+        {announcement}
+      </p>
+      <ul aria-label="Reorderable file list" className="space-y-2.5">
+        {files.map((file, index) => (
+          <FileCard
+            key={file.id}
+            file={file}
+            listIndex={index}
+            onRemove={() => onRemove(file.id)}
+            className={
+              dragIndex === index
+                ? "opacity-50"
+                : overIndex === index &&
+                    dragIndex !== null &&
+                    dragIndex !== index
+                  ? "border-[var(--color-primary)] ring-2 ring-[var(--color-primary)]/30"
+                  : ""
+            }
+            dragProps={{
+              draggable: true,
+              onDragStart: (e) => {
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", String(index));
+                setDragIndex(index);
+              },
+              onDragOver: (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+                if (overIndex !== index) setOverIndex(index);
+              },
+              onDragLeave: (e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                  setOverIndex((prev) => (prev === index ? null : prev));
+                }
+              },
+              onDrop: (e) => {
+                e.preventDefault();
+                if (dragIndex !== null) move(dragIndex, index);
+                stopDrag();
+              },
+              onDragEnd: () => {
+                setDragIndex(null);
+                setOverIndex(null);
+              },
+            }}
+            reorderControls={
+              <div className="flex shrink-0 items-center">
+                <span
+                  aria-hidden="true"
+                  className="flex size-11 touch-none select-none items-center justify-center text-[var(--color-muted)] pointer-fine:size-6 pointer-fine:cursor-grab"
+                  onPointerDown={(event) => {
+                    if (event.pointerType === "mouse" || !event.isPrimary)
+                      return;
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    touchDrag.current = { index, pointerId: event.pointerId };
+                    setDragIndex(index);
+                  }}
+                  onPointerMove={(event) => {
+                    if (touchDrag.current?.pointerId === event.pointerId) {
+                      setOverIndex(rowAtPointer(event));
+                    }
+                  }}
+                  onPointerUp={(event) => {
+                    const drag = touchDrag.current;
+                    if (drag?.pointerId !== event.pointerId) return;
+                    const target = rowAtPointer(event);
+                    if (target !== null) move(drag.index, target);
+                    stopDrag();
+                  }}
+                  onPointerCancel={stopDrag}
+                  onLostPointerCapture={stopDrag}
+                >
+                  <GripVertical className="size-4" />
+                </span>
+                <button
+                  type="button"
+                  disabled={index === 0}
+                  onClick={() => move(index, index - 1)}
+                  aria-label={`Move ${file.name} up`}
+                  className={controlClass}
+                >
+                  <ArrowUp className="size-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  disabled={index === files.length - 1}
+                  onClick={() => move(index, index + 1)}
+                  aria-label={`Move ${file.name} down`}
+                  className={controlClass}
+                >
+                  <ArrowDown className="size-4" aria-hidden="true" />
+                </button>
+              </div>
+            }
+          />
+        ))}
+      </ul>
     </>
   );
 }

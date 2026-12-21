@@ -1,6 +1,9 @@
 import * as React from "react";
 import { ShieldCheck, Cpu, LockKeyhole, Trash2 } from "lucide-react";
-import { GLOBAL_PROCESSING_LIMITS, formatDecimalBytes } from "@pdftoolkit/config";
+import {
+  GLOBAL_PROCESSING_LIMITS,
+  formatDecimalBytes,
+} from "@pdftoolkit/config";
 
 const TRUST_PILLARS = [
   {
@@ -8,7 +11,7 @@ const TRUST_PILLARS = [
     bg: "bg-[#2563EB]",
     title: "Browser-First Processing",
     description:
-      "All 14 PDF tools run locally inside your browser using JavaScript, Web Workers, PDF.js, pdf-lib, and QPDF WebAssembly.",
+      "All PDF tools run locally inside your browser using JavaScript, Web Workers, PDF.js, pdf-lib, and QPDF WebAssembly.",
   },
   {
     icon: LockKeyhole,
@@ -29,9 +32,9 @@ const TRUST_PILLARS = [
     bg: "bg-[#7C3AED]",
     title: "Strict File & Stream Limits",
     description: `Decimal limits enforced: ${formatDecimalBytes(
-      GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes
+      GLOBAL_PROCESSING_LIMITS.maxPdfFileSizeBytes,
     )} per PDF, ${formatDecimalBytes(
-      GLOBAL_PROCESSING_LIMITS.maxBatchSizeBytes
+      GLOBAL_PROCESSING_LIMITS.maxBatchSizeBytes,
     )} batch cap, and ${GLOBAL_PROCESSING_LIMITS.maxPdfPagesPerFile} pages per PDF on desktop.`,
   },
 ];

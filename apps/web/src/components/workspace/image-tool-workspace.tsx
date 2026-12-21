@@ -12,6 +12,7 @@ import {
   Unlock,
 } from "lucide-react";
 import {
+  COMPRESSION_LIMITS,
   DEVICE_PROCESSING_LIMITS,
   GLOBAL_PROCESSING_LIMITS,
   formatDecimalBytes,
@@ -19,7 +20,13 @@ import {
   mbToBytes,
 } from "@pdftoolkit/config";
 import { triggerBrowserDownload } from "@pdftoolkit/download-manager";
-import { getEnabledToolById, getToolById } from "@pdftoolkit/tool-registry";
+import {
+  fileSize,
+  imageTargets,
+  pixelTargets,
+  getEnabledToolById,
+  getToolById,
+} from "@pdftoolkit/tool-registry";
 import type {
   ProcessingErrorInfo,
   ProcessingResult,
@@ -91,36 +98,16 @@ function subscribeDeviceSize(onChange: () => void) {
 
 const getServerDeviceLimits = () => DEVICE_PROCESSING_LIMITS.desktop;
 
-const COMPRESS_IMAGE_PRESETS: ReadonlyArray<{
-  label: string;
-  value: number;
-  unit: SizeUnit;
-}> = [
-  { label: "10 KB", value: 10, unit: "KB" },
-  { label: "20 KB", value: 20, unit: "KB" },
-  { label: "30 KB", value: 30, unit: "KB" },
-  { label: "50 KB", value: 50, unit: "KB" },
-  { label: "100 KB", value: 100, unit: "KB" },
-  { label: "150 KB", value: 150, unit: "KB" },
-  { label: "200 KB", value: 200, unit: "KB" },
-  { label: "300 KB", value: 300, unit: "KB" },
-  { label: "500 KB", value: 500, unit: "KB" },
-  { label: "1 MB", value: 1, unit: "MB" },
-  { label: "2 MB", value: 2, unit: "MB" },
-];
-
-const RESIZE_PRESETS: ReadonlyArray<{
-  label: string;
-  width: number;
-  height: number;
-}> = [
-  { label: "1920 × 1080", width: 1920, height: 1080 },
-  { label: "1280 × 720", width: 1280, height: 720 },
-  { label: "1080 × 1080", width: 1080, height: 1080 },
+const COMPRESS_IMAGE_PRESETS = imageTargets.map((t) => fileSize(t.maxKB!));
+const RESIZE_PRESETS = [
+  ...pixelTargets.map((t) => ({
+    label: t.label,
+    width: t.width!,
+    height: t.height!,
+  })),
   { label: "1080 × 1350", width: 1080, height: 1350 },
   { label: "1080 × 1920", width: 1080, height: 1920 },
   { label: "800 × 600", width: 800, height: 600 },
-  { label: "512 × 512", width: 512, height: 512 },
 ];
 
 const CROP_ASPECT_OPTIONS: ReadonlyArray<{
@@ -147,7 +134,7 @@ function createResultObjectUrl(res: ImageProcessResult): string | undefined {
 }
 
 function createFirstImagePreviewUrl(
-  res: ImageProcessResult
+  res: ImageProcessResult,
 ): string | undefined {
   const first = res.outputs[0];
   if (!first || typeof URL === "undefined") return undefined;
@@ -161,7 +148,7 @@ function triggerIndividualDownload(file: ImageGeneratedFile): void {
   triggerBrowserDownload(
     new Uint8Array(file.bytes),
     file.filename,
-    file.mimeType
+    file.mimeType,
   );
 }
 
@@ -175,8 +162,14 @@ function computePreviewResizeDims(params: {
   lockAspectRatio: boolean;
   preventUpscaling: boolean;
 }): { width: number; height: number } {
-  const { sourceWidth, sourceHeight, mode, percentage, lockAspectRatio, preventUpscaling } =
-    params;
+  const {
+    sourceWidth,
+    sourceHeight,
+    mode,
+    percentage,
+    lockAspectRatio,
+    preventUpscaling,
+  } = params;
   let w = sourceWidth;
   let h = sourceHeight;
 
@@ -186,7 +179,8 @@ function computePreviewResizeDims(params: {
     h = Math.max(1, Math.round(sourceHeight * f));
   } else if (mode === "fit") {
     const bw = params.width && params.width > 0 ? params.width : sourceWidth;
-    const bh = params.height && params.height > 0 ? params.height : sourceHeight;
+    const bh =
+      params.height && params.height > 0 ? params.height : sourceHeight;
     const scale = Math.min(bw / sourceWidth, bh / sourceHeight);
     w = Math.max(1, Math.round(sourceWidth * scale));
     h = Math.max(1, Math.round(sourceHeight * scale));
@@ -194,8 +188,12 @@ function computePreviewResizeDims(params: {
     w = Math.max(1, Math.round(params.width || sourceWidth));
     h = Math.max(1, Math.round(params.height || sourceHeight));
   } else {
-    const reqW = params.width && params.width > 0 ? Math.round(params.width) : undefined;
-    const reqH = params.height && params.height > 0 ? Math.round(params.height) : undefined;
+    const reqW =
+      params.width && params.width > 0 ? Math.round(params.width) : undefined;
+    const reqH =
+      params.height && params.height > 0
+        ? Math.round(params.height)
+        : undefined;
     if (lockAspectRatio) {
       if (reqW && !reqH) {
         w = reqW;
@@ -263,7 +261,15 @@ function ManagedBlobImg({
 
 const noopSubscribe = () => () => {};
 
-export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
+export function ImageToolWorkspace({
+  toolId,
+  preset,
+}: {
+  toolId: ImageToolId;
+  preset?: string;
+}) {
+  const embedded = Boolean(preset);
+  const Root = embedded ? "section" : "main";
   const tool = getToolById(toolId);
   const {
     lifecycle,
@@ -283,11 +289,11 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
   const deviceLimits = React.useSyncExternalStore(
     subscribeDeviceSize,
     detectClientDeviceLimits,
-    getServerDeviceLimits
+    getServerDeviceLimits,
   );
 
   const [selectedFileId, setSelectedFileId] = React.useState<string | null>(
-    null
+    null,
   );
   const [naturalDimsById, setNaturalDimsById] = React.useState<
     Record<string, { width: number; height: number }>
@@ -296,7 +302,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
   // Processing job state
   const [isRunning, setIsRunning] = React.useState(false);
   const [progressPercent, setProgressPercent] = React.useState<number | null>(
-    null
+    null,
   );
   const [progressStage, setProgressStage] = React.useState<string>("");
   const [engineResult, setEngineResult] =
@@ -315,7 +321,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
     string | undefined
   >(undefined);
   const [jobError, setJobError] = React.useState<ProcessingErrorInfo | null>(
-    null
+    null,
   );
   const [showCancelDialog, setShowCancelDialog] = React.useState(false);
   const [focusStatus, setFocusStatus] = React.useState("");
@@ -330,15 +336,24 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
   const locationSearch = React.useSyncExternalStore(
     noopSubscribe,
     () => window.location.search,
-    () => ""
+    () => "",
   );
-  const queryTarget = React.useMemo(
-    () =>
-      (toolId === "compress-image" || toolId === "resize-image")
-        ? parseCompressTargetQuery(locationSearch)
-        : null,
-    [locationSearch, toolId]
-  );
+  const selected = new URLSearchParams(locationSearch).get("preset");
+  const dimension =
+    toolId === "resize-image"
+      ? pixelTargets.find((t) => t.slug === (preset ?? selected))
+      : undefined;
+  const maxKB = imageTargets.find((t) => t.slug === preset)?.maxKB;
+  const queryTarget = preset
+    ? maxKB
+      ? { target: maxKB, unit: "kb" }
+      : null
+    : (toolId === "compress-image" || toolId === "resize-image") && !dimension
+      ? parseCompressTargetQuery(
+          locationSearch,
+          COMPRESSION_LIMITS.minImageTargetSizeBytes,
+        )
+      : null;
 
   const [compressModeOverride, setCompressModeOverride] =
     React.useState<ImageCompressionMode | null>(null);
@@ -369,15 +384,20 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
     setTargetValueOverride(val);
   };
   const setTargetUnit = (unit: SizeUnit) => setTargetUnitOverride(unit);
-  const [allowDimensionScaling, setAllowDimensionScaling] =
-    React.useState(true);
+  const [allowDimensionScaling, setAllowDimensionScaling] = React.useState(
+    preset !== "compress-image-to-50kb",
+  );
   const [compressOutputFormat, setCompressOutputFormat] = React.useState<
     "original" | ImageFormat
   >("original");
 
   // Resize Image state
-  const [resizeModeOverride, setResizeMode] = React.useState<ImageResizeMode | "target-size" | null>(null);
-  const resizeMode = resizeModeOverride ?? (queryTarget ? "target-size" : "pixels");
+  const [resizeModeOverride, setResizeMode] = React.useState<
+    ImageResizeMode | "target-size" | null
+  >(null);
+  const resizeMode =
+    resizeModeOverride ??
+    (dimension ? "fill" : queryTarget ? "target-size" : "pixels");
   const [resizeWidthOverride, setResizeWidthOverride] = React.useState<
     number | undefined
   >(undefined);
@@ -386,7 +406,8 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
   >(undefined);
   const [resizePercentage, setResizePercentage] = React.useState(50);
   const [lockAspectRatio, setLockAspectRatio] = React.useState(true);
-  const [preventUpscaling, setPreventUpscaling] = React.useState(true);
+  const [preventOverride, setPreventUpscaling] = React.useState<boolean>();
+  const preventUpscaling = preventOverride ?? !dimension;
   const [resizeQuality, setResizeQuality] = React.useState(90);
   const [resizeOutputFormat, setResizeOutputFormat] = React.useState<
     "original" | ImageFormat
@@ -411,15 +432,15 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
         ? "webp"
         : "jpg";
   const [convertQuality, setConvertQuality] = React.useState(
-    defaultConvertFormat === "webp" ? 82 : 90
+    defaultConvertFormat === "webp" ? 82 : 90,
   );
   const [backgroundColor, setBackgroundColor] = React.useState("#FFFFFF");
   const [maintainDimensions, setMaintainDimensions] = React.useState(true);
   const [convertWidth, setConvertWidth] = React.useState<number | undefined>(
-    undefined
+    undefined,
   );
   const [convertHeight, setConvertHeight] = React.useState<number | undefined>(
-    undefined
+    undefined,
   );
 
   // Initialize tool store
@@ -440,11 +461,13 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
     files.find((f) => f.id === selectedFileId) ?? files[0];
 
   const activeNaturalDims = activeFile
-    ? naturalDimsById[activeFile.id] ?? activeFile.dimensions
+    ? (naturalDimsById[activeFile.id] ?? activeFile.dimensions)
     : undefined;
 
-  const resizeWidth = resizeWidthOverride ?? activeNaturalDims?.width;
-  const resizeHeight = resizeHeightOverride ?? activeNaturalDims?.height;
+  const resizeWidth =
+    resizeWidthOverride ?? dimension?.width ?? activeNaturalDims?.width;
+  const resizeHeight =
+    resizeHeightOverride ?? dimension?.height ?? activeNaturalDims?.height;
   const setResizeWidth = (w: number | undefined) => setResizeWidthOverride(w);
   const setResizeHeight = (h: number | undefined) => setResizeHeightOverride(h);
 
@@ -458,9 +481,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
           height: activeNaturalDims.height,
         }
       : { x: 0, y: 0, width: 100, height: 100 });
-  const setCropRect = (
-    updater: CropRect | ((prev: CropRect) => CropRect)
-  ) => {
+  const setCropRect = (updater: CropRect | ((prev: CropRect) => CropRect)) => {
     setCropRectOverride((prev) => {
       const base =
         prev ??
@@ -489,16 +510,23 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
     (toolId === "compress-image" && compressMode === "target-size") ||
     (toolId === "resize-image" && resizeMode === "target-size");
   const targetValidationError = isTargetSizeMode
-    ? validateCompressionTarget(targetValue, targetUnit)
+    ? validateCompressionTarget(
+        targetValue,
+        targetUnit,
+        COMPRESSION_LIMITS.minImageTargetSizeBytes,
+      )
     : null;
 
-  const activeFormat = activeFile?.extension === "jpeg" ? "jpg" : activeFile?.extension;
+  const activeFormat =
+    activeFile?.extension === "jpeg" ? "jpg" : activeFile?.extension;
   const effectiveCompressFormat =
     compressOutputFormat === "original" ? activeFormat : compressOutputFormat;
   const isPngCompression = effectiveCompressFormat === "png";
 
   const resizePreviewDims =
-    toolId === "resize-image" && resizeMode !== "target-size" && activeNaturalDims
+    toolId === "resize-image" &&
+    resizeMode !== "target-size" &&
+    activeNaturalDims
       ? computePreviewResizeDims({
           sourceWidth: activeNaturalDims.width,
           sourceHeight: activeNaturalDims.height,
@@ -513,9 +541,9 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
 
   const isResizeUpscaling = Boolean(
     resizePreviewDims &&
-      activeNaturalDims &&
-      (resizePreviewDims.width > activeNaturalDims.width ||
-        resizePreviewDims.height > activeNaturalDims.height)
+    activeNaturalDims &&
+    (resizePreviewDims.width > activeNaturalDims.width ||
+      resizePreviewDims.height > activeNaturalDims.height),
   );
 
   function handleAspectPresetChange(preset: CropAspectPreset) {
@@ -524,7 +552,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
     const ratio = aspectRatioFromPreset(
       preset,
       activeNaturalDims.width,
-      activeNaturalDims.height
+      activeNaturalDims.height,
     );
     if (!ratio) return;
     let w = activeNaturalDims.width;
@@ -582,7 +610,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
           filename: f.name,
           bytes: new Uint8Array(await f.file.arrayBuffer()),
           declaredMimeType: f.declaredMimeType,
-        }))
+        })),
       );
 
       let settings: Record<string, unknown> = {};
@@ -657,14 +685,16 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
             setProgressStage(stage);
           },
         },
-        settings
+        settings,
       );
 
       if (!res.success) {
         if (res.errorCode === "PROCESSING_CANCELLED") {
           setJobError(formatProcessingError("PROCESSING_CANCELLED"));
         } else {
-          setJobError(formatProcessingError(res.errorCode ?? "IMAGE_LOAD_FAILED"));
+          setJobError(
+            formatProcessingError(res.errorCode ?? "IMAGE_LOAD_FAILED"),
+          );
         }
         setFocusStatus("error");
         return;
@@ -712,6 +742,12 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
     setResizeWidthOverride(undefined);
     setResizeHeightOverride(undefined);
     setCropRectOverride(null);
+    setCompressModeOverride(null);
+    setTargetValueEdited(false);
+    setTargetUnitOverride(null);
+    setResizeMode(null);
+    setPreventUpscaling(undefined);
+    setAllowDimensionScaling(preset !== "compress-image-to-50kb");
     clearFiles();
   }
 
@@ -737,9 +773,10 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
   const reductionPercent =
     engineResult && engineResult.originalTotalBytes > 0
       ? Math.round(
-          ((engineResult.originalTotalBytes - engineResult.generatedTotalBytes) /
+          ((engineResult.originalTotalBytes -
+            engineResult.generatedTotalBytes) /
             engineResult.originalTotalBytes) *
-            1000
+            1000,
         ) / 10
       : 0;
 
@@ -792,36 +829,43 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
 
   return (
     <SecurityErrorBoundary>
-      <div className="pdf-tool-workspace flex min-h-dvh flex-col bg-[var(--color-background)]">
-        <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
-          <div className="container-pdftoolkit flex min-h-14 items-center gap-3">
-            <a
-              href={`/${tool.slug}/`}
-              aria-label={`Back to ${tool.name} information`}
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--color-heading)] hover:bg-[var(--color-background)]"
-            >
-              <ArrowLeft className="size-[19px]" aria-hidden="true" />
-            </a>
-            <h1 className="min-w-0 flex-1 text-lg font-semibold sm:text-xl">
-              {tool.name}
-            </h1>
-            <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-body)]">
-              <LockKeyhole
-                className="size-4 text-[var(--color-success)]"
-                aria-hidden="true"
-              />
-              <span className="hidden min-[360px]:inline">
-                Private browser processing
-              </span>
-              <span className="sr-only min-[360px]:hidden">
-                Private browser processing
-              </span>
-            </p>
-          </div>
-        </header>
+      <div
+        className={
+          "pdf-tool-workspace flex flex-col bg-[var(--color-background)]" +
+          (embedded ? "" : " min-h-dvh")
+        }
+      >
+        {!embedded && (
+          <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+            <div className="container-pdftoolkit flex min-h-14 items-center gap-3">
+              <a
+                href={`/${tool.slug}/`}
+                aria-label={`Back to ${tool.name} information`}
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--color-heading)] hover:bg-[var(--color-background)]"
+              >
+                <ArrowLeft className="size-[19px]" aria-hidden="true" />
+              </a>
+              <h1 className="min-w-0 flex-1 text-lg font-semibold sm:text-xl">
+                {tool.name}
+              </h1>
+              <p className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-body)]">
+                <LockKeyhole
+                  className="size-4 text-[var(--color-success)]"
+                  aria-hidden="true"
+                />
+                <span className="hidden min-[360px]:inline">
+                  Private browser processing
+                </span>
+                <span className="sr-only min-[360px]:hidden">
+                  Private browser processing
+                </span>
+              </p>
+            </div>
+          </header>
+        )}
 
-        <main
-          id="main-content"
+        <Root
+          id={embedded ? undefined : "main-content"}
           className="container-pdftoolkit w-full flex-1 py-4 sm:py-6"
         >
           {/* Status / Errors / Validation */}
@@ -829,12 +873,13 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
             {lifecycle === "VALIDATING" && (
               <FileValidationProgress state={securityLifecycle} />
             )}
-            {securityLifecycle === "VALIDATED" && securityWarnings.length > 0 && (
-              <SecurityInspectionPanel
-                securityState={securityLifecycle}
-                warnings={securityWarnings}
-              />
-            )}
+            {securityLifecycle === "VALIDATED" &&
+              securityWarnings.length > 0 && (
+                <SecurityInspectionPanel
+                  securityState={securityLifecycle}
+                  warnings={securityWarnings}
+                />
+              )}
             {lifecycle === "CLEANED_UP" && <CleanupStatus cleaned />}
 
             {rejectedFiles.length > 0 && (
@@ -868,14 +913,18 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
 
             {isRunning && (
               <ProcessingProgressCard
-                title={TOOL_PROCESSING_HEADINGS[toolId] ?? `Processing ${tool.name}`}
-                operationDescription={progressStage || "Processing your image..."}
+                title={
+                  TOOL_PROCESSING_HEADINGS[toolId] ?? `Processing ${tool.name}`
+                }
+                operationDescription={
+                  progressStage || "Processing your image..."
+                }
                 percent={progressPercent}
                 files={files}
                 stages={buildProcessingStages({
                   activeStage: inferStageIdFromMessage(
                     progressStage,
-                    progressPercent
+                    progressPercent,
                   ),
                   outcome: "running",
                 })}
@@ -896,6 +945,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
             <div className="space-y-6">
               <DownloadAdControllerView
                 result={mappedProcessingResult}
+                shareSource={primaryOutput}
                 adEligible={tool.adEligible}
                 onDownloaded={() => {}}
                 onProcessAnother={handleResetAll}
@@ -910,7 +960,8 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
               />
 
               {/* Before / After visual comparison for non-compression tools too */}
-              {toolId !== "compress-image" && !engineResult?.targetSizeBytes &&
+              {toolId !== "compress-image" &&
+                !engineResult?.targetSizeBytes &&
                 originalPreviewUrl &&
                 generatedPreviewUrl && (
                   <section className="mx-auto max-w-[640px] rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6 space-y-3">
@@ -1000,7 +1051,10 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                           onClick={() => triggerIndividualDownload(out)}
                           className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-button)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold text-[var(--color-heading)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] cursor-pointer"
                         >
-                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Download
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                           <span>Save</span>
                         </button>
                       </li>
@@ -1102,8 +1156,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                   <ul className="space-y-2">
                     {files.map((file) => {
                       const active = activeFile?.id === file.id;
-                      const dims =
-                        naturalDimsById[file.id] ?? file.dimensions;
+                      const dims = naturalDimsById[file.id] ?? file.dimensions;
                       return (
                         <li
                           key={file.id}
@@ -1129,7 +1182,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                                     : {
                                         ...prev,
                                         [file.id]: { width: w, height: h },
-                                      }
+                                      },
                                 );
                               }}
                               className="h-10 w-10 shrink-0 rounded-[4px] border border-[var(--color-border)] object-cover bg-white"
@@ -1175,7 +1228,8 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                     </span>
                     {activeNaturalDims && (
                       <span className="font-medium text-[var(--color-muted)] tabular-nums">
-                        {activeNaturalDims.width} × {activeNaturalDims.height} px
+                        {activeNaturalDims.width} × {activeNaturalDims.height}{" "}
+                        px
                         {resizePreviewDims
                           ? ` → ${resizePreviewDims.width} × ${resizePreviewDims.height} px`
                           : ""}
@@ -1194,7 +1248,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                       aspectRatio={aspectRatioFromPreset(
                         cropPreset,
                         activeNaturalDims.width,
-                        activeNaturalDims.height
+                        activeNaturalDims.height,
                       )}
                       zoom={cropZoom}
                       onChange={setCropRect}
@@ -1221,7 +1275,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                               : {
                                   ...prev,
                                   [activeFile.id]: { width: w, height: h },
-                                }
+                                },
                           );
                         }}
                         className="max-h-[460px] max-w-full object-contain"
@@ -1346,13 +1400,18 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                               PNG Optimization Method
                             </p>
                             <p className="text-[11px] text-[var(--color-muted)]">
-                              PNG is lossless, so quality sliders do not apply like JPG. Choose lossless metadata cleanup or indexed color reduction:
+                              PNG is lossless, so quality sliders do not apply
+                              like JPG. Choose lossless metadata cleanup or
+                              indexed color reduction:
                             </p>
                             <div className="grid grid-cols-2 gap-2">
                               {(
                                 [
                                   { id: "lossless", label: "Lossless" },
-                                  { id: "color-reduction", label: "Color Reduction" },
+                                  {
+                                    id: "color-reduction",
+                                    label: "Color Reduction",
+                                  },
                                 ] as const
                               ).map((m) => (
                                 <button
@@ -1385,11 +1444,21 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                                   }
                                   className="min-h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-white px-3 text-sm text-[var(--color-heading)]"
                                 >
-                                  <option value={256}>256 colors (Highest clarity)</option>
-                                  <option value={128}>128 colors (Balanced)</option>
-                                  <option value={64}>64 colors (Compact)</option>
-                                  <option value={32}>32 colors (Smaller)</option>
-                                  <option value={16}>16 colors (Smallest)</option>
+                                  <option value={256}>
+                                    256 colors (Highest clarity)
+                                  </option>
+                                  <option value={128}>
+                                    128 colors (Balanced)
+                                  </option>
+                                  <option value={64}>
+                                    64 colors (Compact)
+                                  </option>
+                                  <option value={32}>
+                                    32 colors (Smaller)
+                                  </option>
+                                  <option value={16}>
+                                    16 colors (Smallest)
+                                  </option>
                                 </select>
                               </div>
                             )}
@@ -1408,7 +1477,8 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                           <div className="flex flex-wrap gap-1.5">
                             {COMPRESS_IMAGE_PRESETS.map((p) => {
                               const selected =
-                                targetValue === p.value && targetUnit === p.unit;
+                                targetValue === p.value &&
+                                targetUnit === p.unit;
                               return (
                                 <button
                                   key={p.label}
@@ -1429,6 +1499,9 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                             })}
                           </div>
                           <TargetSizeInput
+                            minBytes={
+                              COMPRESSION_LIMITS.minImageTargetSizeBytes
+                            }
                             value={targetValue}
                             unit={targetUnit}
                             onValueChange={setTargetValue}
@@ -1445,7 +1518,8 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                               className="mt-0.5 accent-[var(--color-primary)]"
                             />
                             <span className="text-[var(--color-heading)]">
-                              Allow reducing image dimensions if quality adjustment alone cannot reach the target size
+                              Allow reducing image dimensions if quality
+                              adjustment alone cannot reach the target size
                             </span>
                           </label>
                         </div>
@@ -1463,7 +1537,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                           value={compressOutputFormat}
                           onChange={(e) =>
                             setCompressOutputFormat(
-                              e.target.value as "original" | ImageFormat
+                              e.target.value as "original" | ImageFormat,
                             )
                           }
                           className="min-h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-heading)]"
@@ -1554,9 +1628,9 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                                         1,
                                         Math.round(
                                           (nextW / activeNaturalDims.width) *
-                                            activeNaturalDims.height
-                                        )
-                                      )
+                                            activeNaturalDims.height,
+                                        ),
+                                      ),
                                     );
                                   }
                                 }}
@@ -1593,9 +1667,9 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                                         1,
                                         Math.round(
                                           (nextH / activeNaturalDims.height) *
-                                            activeNaturalDims.width
-                                        )
-                                      )
+                                            activeNaturalDims.width,
+                                        ),
+                                      ),
                                     );
                                   }
                                 }}
@@ -1640,7 +1714,8 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                                   key={preset.label}
                                   type="button"
                                   onClick={() => {
-                                    setResizeMode("fit");
+                                    setResizeMode("fill");
+                                    setPreventUpscaling(false);
                                     setResizeWidth(preset.width);
                                     setResizeHeight(preset.height);
                                   }}
@@ -1661,14 +1736,17 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                         <input
                           type="checkbox"
                           checked={preventUpscaling}
-                          onChange={(e) => setPreventUpscaling(e.target.checked)}
+                          onChange={(e) =>
+                            setPreventUpscaling(e.target.checked)
+                          }
                           className="h-4 w-4 accent-[var(--color-primary)]"
                         />
                       </label>
 
                       {isResizeUpscaling && (
                         <p className="rounded-[6px] border border-[var(--color-warning)]/30 bg-[var(--color-warning-bg)] p-2.5 text-[11px] text-[var(--color-body)]">
-                          Enlarging an image beyond its original resolution does not automatically restore lost detail.
+                          Enlarging an image beyond its original resolution does
+                          not automatically restore lost detail.
                         </p>
                       )}
 
@@ -1685,7 +1763,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                             value={resizeOutputFormat}
                             onChange={(e) =>
                               setResizeOutputFormat(
-                                e.target.value as "original" | ImageFormat
+                                e.target.value as "original" | ImageFormat,
                               )
                             }
                             className="min-h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-2.5 text-xs text-[var(--color-heading)]"
@@ -1774,10 +1852,13 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                                 1,
                                 Math.min(
                                   activeNaturalDims.width - cropRect.x,
-                                  Number(e.target.value) || 1
-                                )
+                                  Number(e.target.value) || 1,
+                                ),
                               );
-                              setCropRect((prev) => ({ ...prev, width: nextW }));
+                              setCropRect((prev) => ({
+                                ...prev,
+                                width: nextW,
+                              }));
                             }}
                             className="min-h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-heading)]"
                           />
@@ -1801,10 +1882,13 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                                 1,
                                 Math.min(
                                   activeNaturalDims.height - cropRect.y,
-                                  Number(e.target.value) || 1
-                                )
+                                  Number(e.target.value) || 1,
+                                ),
                               );
-                              setCropRect((prev) => ({ ...prev, height: nextH }));
+                              setCropRect((prev) => ({
+                                ...prev,
+                                height: nextH,
+                              }));
                             }}
                             className="min-h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-heading)]"
                           />
@@ -1848,7 +1932,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                             value={cropOutputFormat}
                             onChange={(e) =>
                               setCropOutputFormat(
-                                e.target.value as "original" | ImageFormat
+                                e.target.value as "original" | ImageFormat,
                               )
                             }
                             className="min-h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-2.5 text-xs text-[var(--color-heading)]"
@@ -1945,7 +2029,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                                       ? "Light"
                                       : "Black"}
                                 </button>
-                              )
+                              ),
                             )}
                           </div>
                         </div>
@@ -1953,7 +2037,9 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
 
                       {toolId === "jpg-to-png" && (
                         <p className="rounded-[6px] border border-[var(--color-border)] bg-[var(--color-background)] p-2.5 text-[11px] text-[var(--color-muted)]">
-                          Converting JPG to PNG avoids further JPEG compression loss, but does not restore detail already lost in the original JPG.
+                          Converting JPG to PNG avoids further JPEG compression
+                          loss, but does not restore detail already lost in the
+                          original JPG.
                         </p>
                       )}
 
@@ -1995,7 +2081,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                                 setConvertWidth(
                                   e.target.value === ""
                                     ? undefined
-                                    : Number(e.target.value)
+                                    : Number(e.target.value),
                                 )
                               }
                               className="min-h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-white px-3 text-sm"
@@ -2018,7 +2104,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                                 setConvertHeight(
                                   e.target.value === ""
                                     ? undefined
-                                    : Number(e.target.value)
+                                    : Number(e.target.value),
                                 )
                               }
                               className="min-h-10 w-full rounded-[var(--radius-button)] border border-[var(--color-input-border)] bg-white px-3 text-sm"
@@ -2046,7 +2132,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
               </aside>
             </div>
           )}
-        </main>
+        </Root>
 
         {files.length > 0 && !mappedProcessingResult && (
           <div className="pdf-workspace-action sticky bottom-0 z-20 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] lg:hidden">

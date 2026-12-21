@@ -7,7 +7,10 @@ test.describe("Adsterra Integration, Workspace Isolation & Responsive Guards", (
   test("never loads Adsterra scripts on homepage, tool pages, or secure workspaces while ads are disabled", async ({
     page,
   }) => {
-    test.skip(process.env.E2E_LIVE_ADS === "true", "Requires the ads-disabled build");
+    test.skip(
+      process.env.E2E_LIVE_ADS === "true",
+      "Requires the ads-disabled build",
+    );
     const requestedUrls: string[] = [];
     page.on("request", (req) => requestedUrls.push(req.url()));
 
@@ -16,7 +19,7 @@ test.describe("Adsterra Integration, Workspace Isolation & Responsive Guards", (
     await page.goto("/workspace/merge-pdf/");
 
     const matchedAdsterra = requestedUrls.filter((u) =>
-      ADSTERRA_HOSTS.some((h) => u.includes(h))
+      ADSTERRA_HOSTS.some((h) => u.includes(h)),
     );
     expect(matchedAdsterra).toEqual([]);
 
@@ -32,7 +35,7 @@ test.describe("Adsterra Integration, Workspace Isolation & Responsive Guards", (
       for (const w of widths) {
         await page.setViewportSize({ width: w, height: 900 });
         const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth > window.innerWidth
+          () => document.documentElement.scrollWidth > window.innerWidth,
         );
         expect(overflow, `Overflow at ${route} width ${w}px`).toBe(false);
       }
@@ -41,31 +44,39 @@ test.describe("Adsterra Integration, Workspace Isolation & Responsive Guards", (
 });
 
 test.describe("Configured advertising", () => {
-  test.skip(process.env.E2E_LIVE_ADS !== "true", "Requires the ads-enabled build");
+  test.skip(
+    process.env.E2E_LIVE_ADS !== "true",
+    "Requires the ads-enabled build",
+  );
 
   test.use({ timezoneId: "Asia/Kolkata" });
   test.beforeEach(async ({ context }) => {
     await context.route("https://www.googletagmanager.com/**", (route) =>
-      route.fulfill({ contentType: "application/javascript", body: "" })
+      route.fulfill({ contentType: "application/javascript", body: "" }),
     );
     await context.route("https://bauval.org/22/**", (route) =>
       route.fulfill({
         contentType: "application/javascript",
         body: 'document.write("<div>Test display banner</div>");',
-      })
+      }),
     );
     await context.route("https://bauval.org/21/**", (route) =>
       route.fulfill({
         contentType: "application/javascript",
         body: 'document.currentScript.parentElement.append("Test native banner");',
-      })
+      }),
     );
     await context.route("https://araplhn.org/**", (route) =>
-      route.fulfill({ contentType: "text/html", body: "<h1>Test advertiser</h1>" })
+      route.fulfill({
+        contentType: "text/html",
+        body: "<h1>Test advertiser</h1>",
+      }),
     );
   });
 
-  test("shows the direct sponsor before consent and real-format placements after consent", async ({ page }) => {
+  test("shows the direct sponsor before consent and real-format placements after consent", async ({
+    page,
+  }) => {
     const thirdPartyRequests: string[] = [];
     page.on("request", (request) => {
       if (ADSTERRA_HOSTS.includes(new URL(request.url()).hostname)) {
@@ -74,18 +85,26 @@ test.describe("Configured advertising", () => {
     });
     await page.setViewportSize({ width: 700, height: 900 });
     await page.goto("/");
-    await expect(page.getByRole("link", { name: /Test sponsor/ })).toBeAttached();
+    await expect(
+      page.getByRole("link", { name: /Test sponsor/ }),
+    ).toBeAttached();
     await page.getByRole("button", { name: "Reject Optional" }).click();
-    await expect(page.getByRole("link", { name: /Test sponsor/ })).toBeAttached();
+    await expect(
+      page.getByRole("link", { name: /Test sponsor/ }),
+    ).toBeAttached();
     expect(thirdPartyRequests).toEqual([]);
 
-    await page.evaluate(() => localStorage.removeItem("pdftoolkit_ad_consent_v1"));
+    await page.evaluate(() =>
+      localStorage.removeItem("pdftoolkit_ad_consent_v1"),
+    );
     await page.reload();
     await page.getByRole("button", { name: "Accept All" }).click();
     const top = page.locator('[data-ad-placement="HOME_TOP"]');
     await expect(top).toHaveCount(0);
     await page.setViewportSize({ width: 800, height: 900 });
-    await expect(top.frameLocator("iframe").getByText("Test display banner")).toBeVisible();
+    await expect(
+      top.frameLocator("iframe").getByText("Test display banner"),
+    ).toBeVisible();
     await expect(top).toHaveAttribute("data-ad-lifecycle", "DISPLAYED");
     const homeContent = page.locator('[data-ad-placement="HOME_CONTENT"]');
     await homeContent.scrollIntoViewIfNeeded();
@@ -93,22 +112,36 @@ test.describe("Configured advertising", () => {
 
     await page.locator('a[href="/merge-pdf/"]:visible').first().click();
     await expect(page).toHaveURL(/\/merge-pdf\/$/);
-    await expect(page.getByRole("link", { name: "Select PDF files" })).toBeInViewport();
+    await expect(
+      page.getByRole("link", { name: "Select PDF files" }),
+    ).toBeInViewport();
     await expect(page.locator('[data-ad-placement="TOOL_TOP"]')).toHaveCount(0);
     await page.setViewportSize({ width: 1280, height: 900 });
-    await expect(page.locator('[data-ad-placement="TOOL_TOP"]').frameLocator("iframe").getByText("Test display banner")).toBeVisible();
+    await expect(
+      page
+        .locator('[data-ad-placement="TOOL_TOP"]')
+        .frameLocator("iframe")
+        .getByText("Test display banner"),
+    ).toBeVisible();
     const toolContent = page.locator('[data-ad-placement="TOOL_CONTENT"]');
     await toolContent.scrollIntoViewIfNeeded();
     await expect(toolContent.getByText("Test native banner")).toBeVisible();
     await expect(page.locator("[data-ad-placement]")).toHaveCount(2);
 
     await page.goto("/tools/");
-    await expect(page.locator('[data-ad-placement="TOOL_TOP"]').frameLocator("iframe").getByText("Test display banner")).toBeVisible();
+    await expect(
+      page
+        .locator('[data-ad-placement="TOOL_TOP"]')
+        .frameLocator("iframe")
+        .getByText("Test display banner"),
+    ).toBeVisible();
   });
 
-  test("collapses an empty leaderboard response and keeps the lower ad available", async ({ page }) => {
+  test("collapses an empty leaderboard response and keeps the lower ad available", async ({
+    page,
+  }) => {
     await page.route("https://bauval.org/22/**", (route) =>
-      route.fulfill({ contentType: "application/javascript", body: "" })
+      route.fulfill({ contentType: "application/javascript", body: "" }),
     );
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/merge-pdf/");
@@ -122,24 +155,43 @@ test.describe("Configured advertising", () => {
     await expect(toolContent.getByText("Test native banner")).toBeVisible();
   });
 
-  test("keeps configured analytics consent and verification metadata", async ({ page }) => {
-    test.skip(process.env.E2E_VERIFY_ANALYTICS !== "true", "Requires test GA4 and GSC settings");
-    const analytics = page.locator("#google-analytics-gtag");
-    await page.goto("/merge-pdf/");
-    await expect(page.locator('meta[name="google-site-verification"]')).toHaveAttribute(
-      "content", "pdftoolkit-test-verification"
+  test("keeps configured analytics consent and verification metadata", async ({
+    page,
+  }) => {
+    test.skip(
+      process.env.E2E_VERIFY_ANALYTICS !== "true",
+      "Requires test GA4 and GSC settings",
     );
+    // GA is deliberately disabled on localhost. Serve the tested export under
+    // the canonical origin without reaching production or sending any events.
+    await page.route("https://pdftoolkit.in/**", async (route) => {
+      const { pathname, search } = new URL(route.request().url());
+      const response = await page.request.get(
+        "http://127.0.0.1:4173" + pathname + search,
+      );
+      await route.fulfill({ response });
+    });
+    const analytics = page.locator("#google-analytics-gtag");
+    await page.goto("https://pdftoolkit.in/merge-pdf/");
+    await expect(
+      page.locator('meta[name="google-site-verification"]'),
+    ).toHaveAttribute("content", "pdftoolkit-test-verification");
     await expect(analytics).toHaveCount(0);
     await page.getByRole("button", { name: "Accept All" }).click();
     await expect(analytics).toHaveAttribute("src", /G-PDFTOOLTEST$/);
     await page.getByRole("link", { name: "Select PDF files" }).click();
+    await expect(page).toHaveURL("https://pdftoolkit.in/workspace/merge-pdf/");
     await expect(analytics).toHaveCount(0);
   });
 
   for (const consent of ["Accept All", "Reject Optional"] as const) {
-    test(`downloads without sponsor redirects after choosing ${consent}`, async ({ page }) => {
+    test(`downloads without sponsor redirects after choosing ${consent}`, async ({
+      page,
+    }) => {
       let popupCount = 0;
-      page.on("popup", () => { popupCount += 1; });
+      page.on("popup", () => {
+        popupCount += 1;
+      });
 
       await page.goto("/");
       await page.getByRole("button", { name: consent, exact: true }).click();
@@ -152,16 +204,23 @@ test.describe("Configured advertising", () => {
           name,
           mimeType: "application/pdf",
           buffer: pdf,
-        }))
+        })),
       );
-      await page.getByRole("button", { name: "Merge PDF", exact: true }).click();
+      await page
+        .getByRole("button", { name: "Merge PDF", exact: true })
+        .click();
       const result = page.getByRole("region", { name: "Processing result" });
-      const primary = result.getByRole("button", { name: "Download PDF", exact: true });
+      const primary = result.getByRole("button", {
+        name: "Download PDF",
+        exact: true,
+      });
 
       for (let attempt = 0; attempt < 2; attempt++) {
         const download = page.waitForEvent("download", { timeout: 10_000 });
         await primary.click();
-        expect((await download).suggestedFilename()).toBe("merged-document.pdf");
+        expect((await download).suggestedFilename()).toBe(
+          "merged-document.pdf",
+        );
       }
       expect(popupCount).toBe(0);
       await expect(page).toHaveURL(/\/workspace\/merge-pdf\/$/);

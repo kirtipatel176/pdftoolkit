@@ -1,13 +1,9 @@
 name: Security & Quality Checks
-
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_call:
 
 jobs:
-  verify:
+  audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -16,14 +12,8 @@ jobs:
         with:
           node-version: 22
           cache: "pnpm"
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm --filter @pdftoolkit/web lint
-      - run: pnpm test
+      - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm audit --audit-level=high
-      - run: pnpm build
-      - run: pnpm exec playwright install chromium
-      - run: pnpm test:e2e
 
   secrets:
     runs-on: ubuntu-latest

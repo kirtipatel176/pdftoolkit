@@ -40,7 +40,9 @@ test.describe("Phase 5/6 Regression: Route Gating, Search & SEO", () => {
     }
   });
 
-  test("legacy category URLs redirect to the current PDF categories", async ({ request }) => {
+  test("legacy category URLs redirect to the current PDF categories", async ({
+    request,
+  }) => {
     for (const [legacy, current] of [
       ["/compression-tools", "/compress-pdf-tools/"],
       ["/conversion-tools", "/convert-pdf/"],
@@ -50,14 +52,19 @@ test.describe("Phase 5/6 Regression: Route Gating, Search & SEO", () => {
         expect(response.status()).toBe(301);
         expect(response.headers().location).toBe(current);
       }
-      expect((await request.get(current, { maxRedirects: 0 })).status()).toBe(200);
+      expect((await request.get(current, { maxRedirects: 0 })).status()).toBe(
+        200,
+      );
     }
   });
 
   test("enabled category and legal/informational routes return HTTP 200 with canonical URLs", async ({
     page,
   }) => {
-    for (const route of [...ENABLED_CATEGORY_ROUTES, ...LEGAL_AND_INFO_ROUTES]) {
+    for (const route of [
+      ...ENABLED_CATEGORY_ROUTES,
+      ...LEGAL_AND_INFO_ROUTES,
+    ]) {
       const res = await page.goto(route);
       expect(res?.status(), `Expected 200 for ${route}`).toBe(200);
       await expect(page.locator("h1")).toBeVisible();
@@ -68,12 +75,12 @@ test.describe("Phase 5/6 Regression: Route Gating, Search & SEO", () => {
     }
   });
 
-  test("homepage, navigation, universal search, and footer expose enabled PDF and P0 image tools only", async ({
+  test("homepage, navigation, universal search, and footer expose enabled PDF and image tools only", async ({
     page,
   }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toContainText(
-      "Free Online PDF and Image Tools"
+      "Free Online PDF and Image Tools",
     );
 
     const headerText = await page.locator("header").innerText();
@@ -82,7 +89,7 @@ test.describe("Phase 5/6 Regression: Route Gating, Search & SEO", () => {
     expect(headerText).not.toContain("Application");
 
     const footerText = await page.locator("footer").innerText();
-    expect(footerText).toContain("All Image Tools (9)");
+    expect(footerText).toContain("All Image Tools (21)");
     expect(footerText).not.toContain("Application Tools");
 
     const searchInput = page.locator("#universal-tool-search");
@@ -91,7 +98,7 @@ test.describe("Phase 5/6 Regression: Route Gating, Search & SEO", () => {
 
     await searchInput.fill("compress pdf to 200 kb");
     await expect(
-      page.getByRole("link", { name: /Open Compress PDF with 200 KB target/i })
+      page.getByRole("link", { name: /Open Compress PDF with 200 KB target/i }),
     ).toBeVisible();
 
     await page.getByRole("heading", { level: 1 }).click();
@@ -126,7 +133,7 @@ test.describe("Phase 5/6 Regression: Route Gating, Search & SEO", () => {
   }) => {
     await page.goto("/compress-pdf/?target=200&unit=kb");
     await expect(
-      page.getByRole("link", { name: "Select PDF files" })
+      page.getByRole("link", { name: "Select PDF files" }),
     ).toHaveAttribute("href", "/workspace/compress-pdf/?target=200&unit=kb");
 
     await page.goto("/workspace/compress-pdf/?target=200&unit=kb");

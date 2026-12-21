@@ -1,5 +1,6 @@
 "use client";
 
+import { Share } from "@/components/studio/save";
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -21,6 +22,7 @@ import {
 
 interface ProcessingSuccessCardProps {
   result: ProcessingResult;
+  shareSource?: { bytes: Uint8Array; mimeType: string };
   downloadDisabled: boolean;
   statusMessage?: string;
   downloadIssue?: ProcessingErrorInfo;
@@ -35,6 +37,7 @@ interface ProcessingSuccessCardProps {
 
 export function ProcessingSuccessCard({
   result,
+  shareSource,
   downloadDisabled,
   statusMessage,
   downloadIssue,
@@ -67,7 +70,9 @@ export function ProcessingSuccessCard({
         </span>
         <div className="min-w-0 space-y-0.5">
           <h2 className="text-lg sm:text-xl font-bold text-[var(--color-heading)]">
-            {result.isMockPreview ? "Preview ready" : `Your ${format} is ready!`}
+            {result.isMockPreview
+              ? "Preview ready"
+              : `Your ${format} is ready!`}
           </h2>
         </div>
       </div>
@@ -86,23 +91,39 @@ export function ProcessingSuccessCard({
       )}
 
       <div className="flex items-center gap-3 rounded-[10px] border border-[#E4E4E7] bg-[#F8F9FA] p-3.5">
-        <FileText className="h-6 w-6 shrink-0 text-[#E52520]" aria-hidden="true" />
+        <FileText
+          className="h-6 w-6 shrink-0 text-[#E52520]"
+          aria-hidden="true"
+        />
         <div className="min-w-0">
-          <p className="break-all text-sm font-semibold">{result.outputFilename}</p>
+          <p className="break-all text-sm font-semibold">
+            {result.outputFilename}
+          </p>
           <p className="text-xs text-[#71717A]">
             {format} · {formatDecimalBytes(result.generatedTotalBytes)}
-            {result.pageCount ? ` · ${result.pageCount} ${result.pageCount === 1 ? "page" : "pages"}` : ""}
+            {result.pageCount
+              ? ` · ${result.pageCount} ${result.pageCount === 1 ? "page" : "pages"}`
+              : ""}
           </p>
         </div>
       </div>
 
       <div className="space-y-2 text-center">
         <ManualDownloadButton
-          label={downloadIssue?.recoverable ? "Retry download" : primaryButtonLabel}
+          label={
+            downloadIssue?.recoverable ? "Retry download" : primaryButtonLabel
+          }
           disabled={downloadDisabled}
           describedBy={disclosureId}
           onClick={onPrimaryDownloadClick}
         />
+        {shareSource && !downloadDisabled && (
+          <Share
+            key={result.jobId}
+            name={result.outputFilename}
+            source={shareSource}
+          />
+        )}
         <div className={downloadIssue ? "text-left" : "min-h-6"}>
           {downloadIssue && <ProcessingNotice {...downloadIssue} />}
           <p id={disclosureId} role="status" className="text-xs text-[#71717A]">
@@ -135,20 +156,22 @@ export function ProcessingSuccessCard({
           onClick={onProcessAnother}
         >
           <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          <span>{result.toolId === "merge-pdf" ? "Merge another PDF" : "Start again"}</span>
+          <span>
+            {result.toolId === "merge-pdf"
+              ? "Merge another PDF"
+              : "Start again"}
+          </span>
         </Button>
 
-        <Button
-          variant="ghost"
-          className="min-h-[44px]"
-          onClick={onDeleteFile}
-        >
+        <Button variant="ghost" className="min-h-[44px]" onClick={onDeleteFile}>
           <Trash2 className="h-4 w-4" aria-hidden="true" />
           <span>Delete File</span>
         </Button>
       </div>
 
-      <p className="text-xs text-[#71717A]">Your file is processed and kept temporarily in this browser.</p>
+      <p className="text-xs text-[#71717A]">
+        Your file is processed and kept temporarily in this browser.
+      </p>
 
       {relatedTools.length > 0 && (
         <div className="pt-2 border-t border-[var(--color-border)] space-y-2">

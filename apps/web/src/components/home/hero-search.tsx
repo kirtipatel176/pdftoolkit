@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Search, Sparkles, X } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import {
   getEnabledTools,
   searchTools,
@@ -372,8 +372,7 @@ export function HeroSearch({ heading }: { heading: string }) {
             )}
 
             <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs text-[var(--color-muted)]">
-              <span className="inline-flex items-center gap-1 font-medium">
-                <Sparkles className="h-3 w-3 text-[var(--color-primary)]" aria-hidden="true" />
+              <span className="font-medium">
                 Try:
               </span>
               {QUICK_SUGGESTIONS.map((item) => (

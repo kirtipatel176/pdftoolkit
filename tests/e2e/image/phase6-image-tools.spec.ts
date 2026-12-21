@@ -5,19 +5,21 @@ import { createRequire } from "node:module";
 import { unzipSync } from "fflate";
 import { ImageValidationEngine } from "../../../packages/validation-engine/src/index";
 
-const requireFromRoot = createRequire(path.resolve(process.cwd(), "package.json"));
+const requireFromRoot = createRequire(
+  path.resolve(process.cwd(), "package.json"),
+);
 const napiCanvas = requireFromRoot(
   path.resolve(
     process.cwd(),
-    "node_modules/.pnpm/@napi-rs+canvas@1.2.1/node_modules/@napi-rs/canvas/index.js"
-  )
+    "node_modules/.pnpm/@napi-rs+canvas@1.2.1/node_modules/@napi-rs/canvas/index.js",
+  ),
 ) as typeof import("@napi-rs/canvas");
 
 function makeBrowserImageFixture(
   format: "jpg" | "png" | "webp",
   width = 320,
   height = 240,
-  transparent = false
+  transparent = false,
 ): Buffer {
   const canvas = napiCanvas.createCanvas(width, height);
   const ctx = canvas.getContext("2d");
@@ -32,7 +34,7 @@ function makeBrowserImageFixture(
     Math.floor(width / 3),
     Math.floor(height / 3),
     Math.floor(width / 2),
-    Math.floor(height / 2)
+    Math.floor(height / 2),
   );
   if (format === "jpg") return canvas.toBuffer("image/jpeg", 92);
   if (format === "webp") return canvas.toBuffer("image/webp", 90);
@@ -73,22 +75,22 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
 
     for (const slug of P0_IMAGE_SLUGS) {
       await expect(
-        page.locator("main").locator(`a[href="/${slug}/"]`).first()
+        page.locator("main").locator(`a[href="/${slug}/"]`).first(),
       ).toBeVisible();
     }
 
     await page.locator("#image-tool-search").fill("webp");
-    await expect(page.getByText(/Matching Image Tools \(7\)/)).toBeVisible();
+    await expect(page.getByText(/Matching Image Tools \(19\)/)).toBeVisible();
 
     await page.goto("/tools/");
     await expect(
-      page.getByRole("button", { name: /All Tools \(23\)/ })
+      page.getByRole("button", { name: /All Tools \(40\)/ }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: /PDF Tools \(14\)/ })
+      page.getByRole("button", { name: /PDF Tools \(19\)/ }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: /Image Tools \(9\)/ })
+      page.getByRole("button", { name: /Image Tools \(21\)/ }),
     ).toBeVisible();
   });
 
@@ -121,7 +123,9 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
       titles.add(title);
       descriptions.add(desc ?? "");
 
-      const workspaceLink = page.locator(`a[href^="/workspace/${slug}/"]`).first();
+      const workspaceLink = page
+        .locator(`a[href^="/workspace/${slug}/"]`)
+        .first();
       await expect(workspaceLink).toBeVisible();
     }
 
@@ -129,7 +133,9 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
     expect(descriptions.size).toBe(9);
   });
 
-  test("image size guides pass their targets into the private workspace", async ({ page }) => {
+  test("image size guides pass their targets into the private workspace", async ({
+    page,
+  }) => {
     for (const [slug, kb, tool] of [
       ["resize-image-by-kb", 75, "resize-image"],
       ["resize-image-to-20kb", 20, "resize-image"],
@@ -139,12 +145,17 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
     ] as const) {
       await page.goto(`/${slug}/`);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-        "href", `https://pdftoolkit.in/${slug}/`
+        "href",
+        `https://pdftoolkit.in/${slug}/`,
       );
       if (slug === "resize-image-by-kb") {
-        const input = page.getByRole("spinbutton", { name: /Target per image/ });
+        const input = page.getByRole("spinbutton", {
+          name: /Target per image/,
+        });
         await input.fill("9");
-        expect(await input.evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(false);
+        expect(
+          await input.evaluate((el: HTMLInputElement) => el.checkValidity()),
+        ).toBe(false);
         await input.fill(String(kb));
       }
       await page.locator("main form button").press("Enter");
@@ -161,11 +172,15 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
         await expect(target).toBeHidden();
         await page.getByRole("button", { name: "KB / MB" }).click();
         await expect(target).toHaveValue("20");
-        await page.getByRole("button", { name: "Resize Image", exact: true }).click();
+        await page
+          .getByRole("button", { name: "Resize Image", exact: true })
+          .click();
         const bytes = await downloadImageResultBytes(page);
         expect(bytes.length).toBeLessThanOrEqual(20_000);
         expect(ImageValidationEngine.validate(bytes, "jpg")).toMatchObject({
-          valid: true, width: 320, height: 24,
+          valid: true,
+          width: 320,
+          height: 24,
         });
       }
     }
@@ -184,7 +199,9 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
       buffer: jpg,
     });
     await expect(page.getByText("photo.jpg").first()).toBeVisible();
-    await page.getByRole("button", { name: "Compress Image", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Compress Image", exact: true })
+      .click();
     const compressed20 = await downloadImageResultBytes(page);
     const check20 = ImageValidationEngine.validate(compressed20, "jpg");
     expect(check20.valid).toBe(true);
@@ -200,7 +217,9 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
     });
     await page.getByLabel(/Custom Quality/i).check();
     await page.getByRole("button", { name: "Color Reduction" }).click();
-    await page.getByRole("button", { name: "Compress Image", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Compress Image", exact: true })
+      .click();
     const compressedPng = await downloadImageResultBytes(page);
     const checkPng = ImageValidationEngine.validate(compressedPng, "png");
     expect(checkPng.valid).toBe(true);
@@ -213,7 +232,9 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
       { name: "one.jpg", mimeType: "image/jpeg", buffer: jpg },
       { name: "two.jpg", mimeType: "image/jpeg", buffer: jpg },
     ]);
-    await page.getByRole("button", { name: "Compress Image", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Compress Image", exact: true })
+      .click();
     const zipBytes = await downloadImageResultBytes(page);
     const entries = unzipSync(zipBytes);
     expect(Object.keys(entries)).toHaveLength(2);
@@ -233,7 +254,9 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
     });
     await page.getByRole("button", { name: "%" }).click();
     await page.getByRole("button", { name: "50%", exact: true }).click();
-    await page.getByRole("button", { name: "Resize Image", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Resize Image", exact: true })
+      .click();
     const resizedBytes = await downloadImageResultBytes(page);
     const resizedInfo = ImageValidationEngine.validate(resizedBytes, "jpg");
     expect(resizedInfo.valid).toBe(true);
@@ -332,7 +355,7 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
       const outBytes = await downloadImageResultBytes(page);
       const info = ImageValidationEngine.validate(outBytes, c.expectedFormat);
       expect(info.valid, `${c.slug} produced invalid ${c.expectedFormat}`).toBe(
-        true
+        true,
       );
       expect(info.width).toBe(180);
       expect(info.height).toBe(120);
@@ -372,22 +395,22 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
       await page.goto("/image-tools/");
       await expect(page.locator("h1")).toBeVisible();
       const overflowHub = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth
+        () => document.documentElement.scrollWidth > window.innerWidth,
       );
       expect(overflowHub, `Overflow on /image-tools at ${vp.width}px`).toBe(
-        false
+        false,
       );
 
       await page.goto("/workspace/compress-image/");
       await expect(
-        page.getByRole("button", { name: /Select images/i })
+        page.getByRole("button", { name: /Select images/i }),
       ).toBeVisible();
       const overflowWs = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth
+        () => document.documentElement.scrollWidth > window.innerWidth,
       );
       expect(
         overflowWs,
-        `Overflow on /workspace/compress-image at ${vp.width}px`
+        `Overflow on /workspace/compress-image at ${vp.width}px`,
       ).toBe(false);
     }
   });

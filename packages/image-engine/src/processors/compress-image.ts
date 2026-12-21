@@ -6,7 +6,10 @@ import type {
   ImageProcessContext,
   ImageProcessResult,
 } from "../core/image-types";
-import { ImageLoadError, ImageSecurityLoader } from "../validation/image-loader";
+import {
+  ImageLoadError,
+  ImageSecurityLoader,
+} from "../validation/image-loader";
 import {
   buildFailedResult,
   buildOutputFilename,
@@ -28,14 +31,17 @@ interface CandidateOutput {
 
 export async function processCompressImage(
   ctx: ImageProcessContext,
-  settings: ImageCompressSettings
+  settings: ImageCompressSettings,
 ): Promise<ImageProcessResult> {
   const startedAt = Date.now();
   if (ctx.files.length === 0) {
     return buildFailedResult({
       ctx,
       startedAt,
-      err: new ImageLoadError("IMAGE_LOAD_FAILED", "Select at least one image."),
+      err: new ImageLoadError(
+        "IMAGE_LOAD_FAILED",
+        "Select at least one image.",
+      ),
       fallbackCode: "IMAGE_COMPRESSION_FAILED",
     });
   }
@@ -47,12 +53,12 @@ export async function processCompressImage(
     if (
       settings.mode === "target-size" &&
       (!settings.targetSizeBytes ||
-        settings.targetSizeBytes < COMPRESSION_LIMITS.minTargetSizeBytes ||
+        settings.targetSizeBytes < COMPRESSION_LIMITS.minImageTargetSizeBytes ||
         settings.targetSizeBytes > COMPRESSION_LIMITS.maxTargetSizeBytes)
     ) {
       throw new ImageLoadError(
         "INVALID_TARGET_SIZE",
-        `Target size must be between ${formatDecimalBytes(COMPRESSION_LIMITS.minTargetSizeBytes)} and ${formatDecimalBytes(COMPRESSION_LIMITS.maxTargetSizeBytes)}.`
+        `Target size must be between ${formatDecimalBytes(COMPRESSION_LIMITS.minImageTargetSizeBytes)} and ${formatDecimalBytes(COMPRESSION_LIMITS.maxTargetSizeBytes)}.`,
       );
     }
 
@@ -66,13 +72,13 @@ export async function processCompressImage(
       const rawFile = ctx.files[i]!;
       ctx.onProgress?.(
         Math.round((i / ctx.files.length) * 90),
-        `Compressing ${rawFile.filename}...`
+        `Compressing ${rawFile.filename}...`,
       );
 
       const validated = ImageSecurityLoader.validateFile(
         rawFile,
         SUPPORTED_COMPRESS_INPUTS,
-        ctx.deviceLimits
+        ctx.deviceLimits,
       );
       warnings.push(...validated.warnings);
 
@@ -104,7 +110,7 @@ export async function processCompressImage(
           if (best.bytes.length > settings.targetSizeBytes) {
             allTargetsAchieved = false;
             warnings.push(
-              `${validated.filename}: closest achievable size is ${formatDecimalBytes(best.bytes.length)} (target was ${formatDecimalBytes(settings.targetSizeBytes)}).`
+              `${validated.filename}: closest achievable size is ${formatDecimalBytes(best.bytes.length)} (target was ${formatDecimalBytes(settings.targetSizeBytes)}).`,
             );
           }
         } else if (settings.mode === "custom-quality") {
@@ -185,7 +191,7 @@ export async function processCompressImage(
           settings.mode === "recommended"
         ) {
           warnings.push(
-            `${validated.filename} is already well-optimized; re-encoding produced a slightly larger file.`
+            `${validated.filename} is already well-optimized; re-encoding produced a slightly larger file.`,
           );
         }
 

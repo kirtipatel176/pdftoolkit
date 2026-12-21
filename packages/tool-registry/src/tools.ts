@@ -1,3 +1,4 @@
+import { STUDIO_TOOLS } from "./studio";
 import { GLOBAL_PROCESSING_LIMITS } from "@pdftoolkit/config";
 import type { ToolDefinition, ToolFileLimits } from "@pdftoolkit/types";
 
@@ -25,7 +26,8 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     slug: "merge-pdf",
     category: "pdf",
     accentCategory: "pdf",
-    description: "Combine multiple PDF documents into one ordered file in seconds.",
+    description:
+      "Combine multiple PDF documents into one ordered file in seconds.",
     icon: "Files",
     keywords: [
       "merge pdf",
@@ -49,7 +51,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "Merge PDF Free – Combine PDF Files Without Upload",
     seoDescription:
       "Combine PDFs into one document in your browser. Arrange the files in the order you need, then download the merged PDF free with no sign-up or watermark.",
-    relatedTools: ["split-pdf", "compress-pdf", "organize-pdf", "add-page-numbers"],
+    relatedTools: [
+      "split-pdf",
+      "compress-pdf",
+      "organize-pdf",
+      "add-page-numbers",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -85,7 +92,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "Split PDF Online Free – Separate Pages Privately",
     seoDescription:
       "Save individual pages or custom page ranges from a PDF. Split files privately in your browser and download your results without signing up.",
-    relatedTools: ["extract-pdf-pages", "remove-pdf-pages", "merge-pdf", "organize-pdf"],
+    relatedTools: [
+      "extract-pdf-pages",
+      "remove-pdf-pages",
+      "merge-pdf",
+      "organize-pdf",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -159,7 +171,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "PDF to JPG Converter Free – High Quality Images",
     seoDescription:
       "Convert PDF pages to JPG images in your browser. Choose the resolution and quality, then download the images free without signing up.",
-    relatedTools: ["pdf-to-png", "jpg-to-pdf", "compress-pdf", "extract-pdf-pages"],
+    relatedTools: [
+      "pdf-to-png",
+      "jpg-to-pdf",
+      "compress-pdf",
+      "extract-pdf-pages",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -259,7 +276,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "PDF to PNG Converter – High-Quality PNG Images",
     seoDescription:
       "Convert PDF pages into high-quality PNG images online. Save individual pages or download all converted images for free.",
-    relatedTools: ["pdf-to-jpg", "png-to-pdf", "extract-pdf-pages", "compress-pdf"],
+    relatedTools: [
+      "pdf-to-jpg",
+      "png-to-pdf",
+      "extract-pdf-pages",
+      "compress-pdf",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -292,7 +314,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "Rotate PDF Online Free – Permanently Rotate Pages",
     seoDescription:
       "Rotate individual PDF pages or an entire document online. Correct page orientation and save your rotated PDF permanently.",
-    relatedTools: ["organize-pdf", "remove-pdf-pages", "extract-pdf-pages", "merge-pdf"],
+    relatedTools: [
+      "organize-pdf",
+      "remove-pdf-pages",
+      "extract-pdf-pages",
+      "merge-pdf",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -323,7 +350,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "Remove PDF Pages – Delete Pages from PDF Online Free",
     seoDescription:
       "Delete unwanted pages from your PDF online. Preview and select individual or multiple pages, remove them and download your updated PDF for free.",
-    relatedTools: ["extract-pdf-pages", "organize-pdf", "split-pdf", "rotate-pdf"],
+    relatedTools: [
+      "extract-pdf-pages",
+      "organize-pdf",
+      "split-pdf",
+      "rotate-pdf",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -354,7 +386,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "Extract Pages from PDF Online Free",
     seoDescription:
       "Select specific pages from a PDF and save them as a new document. Extract the pages you need without modifying your original file.",
-    relatedTools: ["split-pdf", "remove-pdf-pages", "merge-pdf", "organize-pdf"],
+    relatedTools: [
+      "split-pdf",
+      "remove-pdf-pages",
+      "merge-pdf",
+      "organize-pdf",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -387,7 +424,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "Organize PDF – Reorder PDF Pages Online Free",
     seoDescription:
       "Rearrange PDF pages online using drag and drop. Change the page order, organize your document and download the updated PDF for free.",
-    relatedTools: ["rotate-pdf", "remove-pdf-pages", "extract-pdf-pages", "merge-pdf"],
+    relatedTools: [
+      "rotate-pdf",
+      "remove-pdf-pages",
+      "extract-pdf-pages",
+      "merge-pdf",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -400,7 +442,8 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     slug: "add-page-numbers",
     category: "pdf",
     accentCategory: "pdf",
-    description: "Insert customizable page numbers onto PDF headers or footers.",
+    description:
+      "Insert customizable page numbers onto PDF headers or footers.",
     icon: "Hash",
     keywords: [
       "add page numbers to pdf",
@@ -481,7 +524,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "Password Protect PDF Free – AES-256 Encryption",
     seoDescription:
       "Add a password to a PDF using AES-256 encryption in your browser. Download a protected copy without uploading the document or creating an account.",
-    relatedTools: ["unlock-pdf", "compress-pdf", "merge-pdf", "add-page-numbers"],
+    relatedTools: [
+      "unlock-pdf",
+      "compress-pdf",
+      "merge-pdf",
+      "add-page-numbers",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -499,7 +547,8 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     category: "image",
     accentCategory: "compression",
     imageGroup: "optimize",
-    description: "Reduce JPG, PNG, and WebP file sizes with quality or KB target presets.",
+    description:
+      "Reduce JPG, PNG, and WebP file sizes with quality or KB target presets.",
     icon: "ImageDown",
     keywords: [
       "compress image",
@@ -538,7 +587,8 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     category: "image",
     accentCategory: "image",
     imageGroup: "optimize",
-    description: "Resize by pixels, percentage, fit, fill or a target file size in KB.",
+    description:
+      "Resize by pixels, percentage, fit, fill or a target file size in KB.",
     icon: "Scaling",
     keywords: [
       "resize image",
@@ -597,7 +647,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "Crop Image Online Free – Photo Cropper",
     seoDescription:
       "Crop JPG, PNG and WebP images online. Select custom dimensions or popular aspect ratios, preview and download your cropped photo.",
-    relatedTools: ["resize-image", "compress-image", "jpg-to-png", "png-to-jpg"],
+    relatedTools: [
+      "resize-image",
+      "compress-image",
+      "jpg-to-png",
+      "png-to-jpg",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -613,7 +668,13 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     imageGroup: "convert",
     description: "Convert JPG and JPEG photos into lossless PNG images.",
     icon: "RefreshCw",
-    keywords: ["jpg to png", "jpeg to png", "jpg converter", "convert image online", "image"],
+    keywords: [
+      "jpg to png",
+      "jpeg to png",
+      "jpg converter",
+      "convert image online",
+      "image",
+    ],
     inputFormats: ["jpg", "jpeg"],
     outputFormats: ["png"],
     limits: IMAGE_DEFAULT_LIMITS,
@@ -637,9 +698,16 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     category: "image",
     accentCategory: "conversion",
     imageGroup: "convert",
-    description: "Convert PNG graphics to JPG with custom quality and background fill.",
+    description:
+      "Convert PNG graphics to JPG with custom quality and background fill.",
     icon: "RefreshCw",
-    keywords: ["png to jpg", "png to jpeg", "png converter", "convert", "background"],
+    keywords: [
+      "png to jpg",
+      "png to jpeg",
+      "png converter",
+      "convert",
+      "background",
+    ],
     inputFormats: ["png"],
     outputFormats: ["jpg"],
     limits: IMAGE_DEFAULT_LIMITS,
@@ -674,7 +742,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "WebP to JPG Converter – Convert WebP to JPEG Free",
     seoDescription:
       "Convert WebP images to JPG online. Adjust output quality and download images compatible with commonly used applications.",
-    relatedTools: ["webp-to-png", "jpg-to-webp", "jpg-to-pdf", "compress-image"],
+    relatedTools: [
+      "webp-to-png",
+      "jpg-to-webp",
+      "jpg-to-pdf",
+      "compress-image",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -688,9 +761,16 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     category: "image",
     accentCategory: "conversion",
     imageGroup: "convert",
-    description: "Convert WebP images into lossless PNG while preserving transparency.",
+    description:
+      "Convert WebP images into lossless PNG while preserving transparency.",
     icon: "ArrowLeftRight",
-    keywords: ["webp to png", "webp converter", "lossless", "convert", "transparency"],
+    keywords: [
+      "webp to png",
+      "webp converter",
+      "lossless",
+      "convert",
+      "transparency",
+    ],
     inputFormats: ["webp"],
     outputFormats: ["png"],
     limits: IMAGE_DEFAULT_LIMITS,
@@ -699,7 +779,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "WebP to PNG Converter – Free Online Conversion",
     seoDescription:
       "Convert WebP images into PNG files online while preserving transparency where supported. Preview and download your converted images.",
-    relatedTools: ["png-to-webp", "webp-to-jpg", "png-to-pdf", "compress-image"],
+    relatedTools: [
+      "png-to-webp",
+      "webp-to-jpg",
+      "png-to-pdf",
+      "compress-image",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -724,7 +809,12 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "JPG to WebP Converter – Convert JPEG to WebP Free",
     seoDescription:
       "Convert JPG and JPEG images into WebP format. Adjust output quality and create optimized images for websites and online use.",
-    relatedTools: ["webp-to-jpg", "png-to-webp", "compress-image", "jpg-to-pdf"],
+    relatedTools: [
+      "webp-to-jpg",
+      "png-to-webp",
+      "compress-image",
+      "jpg-to-pdf",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
@@ -738,7 +828,8 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     category: "image",
     accentCategory: "conversion",
     imageGroup: "convert",
-    description: "Convert PNG graphics to WebP while preserving alpha transparency.",
+    description:
+      "Convert PNG graphics to WebP while preserving alpha transparency.",
     icon: "ArrowLeftRight",
     keywords: ["png to webp", "transparency", "webp converter", "convert"],
     inputFormats: ["png"],
@@ -749,54 +840,17 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "PNG to WebP Converter – Free Online Conversion",
     seoDescription:
       "Convert PNG images to WebP format online. Adjust image quality and preserve transparency where supported.",
-    relatedTools: ["webp-to-png", "jpg-to-webp", "compress-image", "png-to-pdf"],
+    relatedTools: [
+      "webp-to-png",
+      "jpg-to-webp",
+      "compress-image",
+      "png-to-pdf",
+    ],
     status: "available",
     verificationStatus: "verified",
     releaseEnabled: true,
     publicRoute: "/png-to-webp",
     workspaceRoute: "/workspace/png-to-webp",
-  },
-  {
-    id: "rotate-image",
-    name: "Rotate Image",
-    slug: "rotate-image",
-    category: "image",
-    accentCategory: "image",
-    imageGroup: "edit",
-    description: "Rotate images by 90, 180, or 270 degrees with zero hassle.",
-    icon: "RotateCcw",
-    keywords: ["rotate", "turn", "orientation", "image"],
-    inputFormats: ["jpg", "jpeg", "png", "webp"],
-    outputFormats: ["jpg", "png", "webp"],
-    limits: IMAGE_DEFAULT_LIMITS,
-    processingStrategy: "browser-only",
-    adEligible: true,
-    seoTitle: "Rotate Image Online Free – Rotate and Save Photos | PDFToolkit",
-    seoDescription:
-      "Rotate images left, right or upside down online. Preview the new orientation and download the result.",
-    relatedTools: ["flip-image", "crop-image", "rotate-pdf"],
-    status: "planned",
-  },
-  {
-    id: "flip-image",
-    name: "Flip Image",
-    slug: "flip-image",
-    category: "image",
-    accentCategory: "image",
-    imageGroup: "edit",
-    description: "Mirror images horizontally or vertically in one click.",
-    icon: "FlipHorizontal",
-    keywords: ["flip", "mirror", "horizontal", "vertical", "image"],
-    inputFormats: ["jpg", "jpeg", "png", "webp"],
-    outputFormats: ["jpg", "png", "webp"],
-    limits: IMAGE_DEFAULT_LIMITS,
-    processingStrategy: "browser-only",
-    adEligible: true,
-    seoTitle: "Flip Image Online Free – Mirror Photos and Pictures | PDFToolkit",
-    seoDescription:
-      "Flip photos horizontally or vertically online. Preview and save mirrored images for free.",
-    relatedTools: ["rotate-image", "crop-image", "resize-image"],
-    status: "planned",
   },
   {
     id: "heic-to-jpg",
@@ -847,7 +901,8 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     category: "image",
     accentCategory: "conversion",
     imageGroup: "convert",
-    description: "Convert images between supported JPG, PNG, WebP, and other formats.",
+    description:
+      "Convert images between supported JPG, PNG, WebP, and other formats.",
     icon: "ArrowLeftRight",
     keywords: ["image converter", "convert image", "convert photo format"],
     inputFormats: ["jpg", "jpeg", "png", "webp", "bmp", "gif"],
@@ -855,7 +910,8 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     limits: IMAGE_DEFAULT_LIMITS,
     processingStrategy: "browser-only",
     adEligible: true,
-    seoTitle: "Free Image Converter – Convert Image Formats Online | PDFToolkit",
+    seoTitle:
+      "Free Image Converter – Convert Image Formats Online | PDFToolkit",
     seoDescription:
       "Convert images between supported JPG, PNG, WebP and other formats using a free online image converter.",
     relatedTools: ["jpg-to-png", "png-to-jpg", "webp-to-jpg"],
@@ -868,7 +924,8 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     category: "image",
     accentCategory: "security",
     imageGroup: "advanced",
-    description: "Remove EXIF, GPS location, camera info, and private metadata from photos.",
+    description:
+      "Remove EXIF, GPS location, camera info, and private metadata from photos.",
     icon: "Shield",
     keywords: ["remove image metadata", "delete exif data", "remove gps data"],
     inputFormats: ["jpg", "jpeg", "png", "webp"],
@@ -883,34 +940,14 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     status: "planned",
   },
   {
-    id: "watermark-image",
-    name: "Watermark Image",
-    slug: "watermark-image",
-    category: "image",
-    accentCategory: "image",
-    imageGroup: "edit",
-    description: "Add customizable text or logo watermarks onto images.",
-    icon: "Stamp",
-    keywords: ["watermark image", "add watermark to photo"],
-    inputFormats: ["jpg", "jpeg", "png", "webp"],
-    outputFormats: ["jpg", "png", "webp"],
-    limits: IMAGE_DEFAULT_LIMITS,
-    processingStrategy: "browser-only",
-    adEligible: true,
-    seoTitle: "Add Watermark to Image Online Free | PDFToolkit",
-    seoDescription:
-      "Add text or image watermarks to photos. Customize position, size, rotation and transparency.",
-    relatedTools: ["crop-image", "resize-image"],
-    status: "planned",
-  },
-  {
     id: "image-to-text",
     name: "Image to Text",
     slug: "image-to-text",
     category: "image",
     accentCategory: "conversion",
     imageGroup: "advanced",
-    description: "Extract text from photos, screenshots, and scanned documents via OCR.",
+    description:
+      "Extract text from photos, screenshots, and scanned documents via OCR.",
     icon: "ScanText",
     keywords: ["image to text", "ocr", "extract text from image"],
     inputFormats: ["jpg", "jpeg", "png", "webp"],
@@ -973,7 +1010,8 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     category: "image",
     accentCategory: "conversion",
     imageGroup: "advanced",
-    description: "Encode images into Base64 strings and Data URIs for developers.",
+    description:
+      "Encode images into Base64 strings and Data URIs for developers.",
     icon: "Binary",
     keywords: ["image to base64", "data uri", "base64 encoder"],
     inputFormats: ["jpg", "jpeg", "png", "webp", "gif", "svg"],
@@ -997,7 +1035,8 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     slug: "pdf-size-reducer",
     category: "application",
     accentCategory: "application",
-    description: "Hit exact portal upload limits like 100 KB, 200 KB, or 500 KB.",
+    description:
+      "Hit exact portal upload limits like 100 KB, 200 KB, or 500 KB.",
     icon: "Gauge",
     keywords: ["pdf size reducer", "portal", "exam", "application", "kb"],
     inputFormats: ["pdf"],
@@ -1029,47 +1068,11 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     seoTitle: "Photo Size Reducer in KB Online Free | PDFToolkit",
     seoDescription:
       "Compress and resize application photos to 20 KB, 50 KB, or 100 KB cleanly.",
-    relatedTools: ["signature-resizer", "passport-photo-maker", "compress-image"],
-    status: "planned",
-  },
-  {
-    id: "signature-resizer",
-    name: "Signature Resizer",
-    slug: "signature-resizer",
-    category: "application",
-    accentCategory: "application",
-    description: "Crop and resize scanned signatures for official online forms.",
-    icon: "PenTool",
-    keywords: ["signature", "resizer", "exam", "form", "application"],
-    inputFormats: ["jpg", "jpeg", "png"],
-    outputFormats: ["jpg", "png"],
-    limits: IMAGE_DEFAULT_LIMITS,
-    processingStrategy: "browser-only",
-    adEligible: true,
-    seoTitle: "Signature Resizer Online Free – Exact KB & Pixels | PDFToolkit",
-    seoDescription:
-      "Resize scanned signatures to exact pixel dimensions and KB limits for forms.",
-    relatedTools: ["photo-size-reducer", "crop-image", "dpi-converter"],
-    status: "planned",
-  },
-  {
-    id: "passport-photo-maker",
-    name: "Passport Photo Maker",
-    slug: "passport-photo-maker",
-    category: "application",
-    accentCategory: "application",
-    description: "Format ID and passport photos to standard country dimensions.",
-    icon: "IdCard",
-    keywords: ["passport", "visa", "id photo", "application"],
-    inputFormats: ["jpg", "jpeg", "png"],
-    outputFormats: ["jpg", "png"],
-    limits: IMAGE_DEFAULT_LIMITS,
-    processingStrategy: "browser-only",
-    adEligible: true,
-    seoTitle: "Passport Photo Maker Online Free | PDFToolkit",
-    seoDescription:
-      "Crop and format passport and visa photos to official dimensions.",
-    relatedTools: ["photo-size-reducer", "crop-image", "dpi-converter"],
+    relatedTools: [
+      "signature-resizer",
+      "passport-photo-maker",
+      "compress-image",
+    ],
     status: "planned",
   },
   {
@@ -1098,7 +1101,8 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     slug: "dpi-converter",
     category: "application",
     accentCategory: "application",
-    description: "Update image DPI metadata (150, 200, 300 DPI) for submissions.",
+    description:
+      "Update image DPI metadata (150, 200, 300 DPI) for submissions.",
     icon: "SlidersHorizontal",
     keywords: ["dpi", "ppi", "print", "metadata", "resolution"],
     inputFormats: ["jpg", "jpeg", "png"],
@@ -1112,4 +1116,57 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     relatedTools: ["resize-image", "photo-size-reducer", "signature-resizer"],
     status: "planned",
   },
+  ...STUDIO_TOOLS.map((spec): ToolDefinition => {
+    const { id, name, description, icon } = spec;
+    const pdf = id.endsWith("-pdf") || id === "pdf-page-counter";
+    const multiple = [
+      "merge-images",
+      "photo-collage-maker",
+      "image-to-pdf",
+    ].includes(id);
+    const inputPdf = pdf && id !== "image-to-pdf";
+    return {
+      id,
+      slug: id,
+      name,
+      icon,
+      description,
+      category: pdf ? "pdf" : "image",
+      accentCategory:
+        id === "image-to-pdf" ? "conversion" : pdf ? "pdf" : "image",
+      imageGroup: pdf
+        ? undefined
+        : id.includes("resizer") || id.includes("passport")
+          ? "advanced"
+          : "edit",
+      keywords: [
+        name.toLowerCase(),
+        spec.title.toLowerCase(),
+        spec.step.toLowerCase(),
+      ],
+      inputFormats: inputPdf ? ["pdf"] : ["jpg", "png", "webp"],
+      outputFormats:
+        id.includes("checker") || id.includes("counter")
+          ? []
+          : pdf
+            ? ["pdf"]
+            : id.includes("passport")
+              ? ["jpg", "png", "pdf"]
+              : ["jpg", "png"],
+      limits: {
+        ...(inputPdf ? PDF_DEFAULT_LIMITS : IMAGE_DEFAULT_LIMITS),
+        maxFiles: multiple ? GLOBAL_PROCESSING_LIMITS.maxFilesPerBatch : 1,
+      },
+      processingStrategy: "browser-only",
+      adEligible: true,
+      seoTitle: spec.title,
+      seoDescription: description,
+      relatedTools: spec.related,
+      status: "available",
+      verificationStatus: "verified",
+      releaseEnabled: true,
+      publicRoute: "/" + id,
+      workspaceRoute: "/workspace/" + id,
+    };
+  }),
 ];

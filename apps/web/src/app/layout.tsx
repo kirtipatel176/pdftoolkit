@@ -1,13 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
-import { HOMEPAGE_SEO } from "@pdftoolkit/seo";
+import { HOMEPAGE_SEO, PRESET_PAGES } from "@pdftoolkit/seo";
 import { DOMAIN_CONFIG } from "@pdftoolkit/config";
-import { AppChrome } from "@/components/layout/app-chrome";
-import { AdvertisementProvider } from "@/components/ads/advertisement-provider";
-import {
-  GoogleAnalytics,
-  GoogleTagManagerNoScript,
-} from "@/components/analytics/google-analytics";
+import { DocumentBoundary } from "@/components/layout/document-boundary";
 import "./globals.css";
 
 const inter = Inter({
@@ -91,17 +86,15 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body className="min-h-screen flex flex-col bg-[var(--color-background)] text-[var(--color-body)]">
-        <GoogleTagManagerNoScript />
-        <GoogleAnalytics />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[var(--radius-button)] focus:bg-[var(--color-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
         >
           Skip to main content
         </a>
-        <AdvertisementProvider>
-          <AppChrome>{children}</AppChrome>
-        </AdvertisementProvider>
+        <DocumentBoundary presets={PRESET_PAGES.map((p) => p.path)}>
+          {children}
+        </DocumentBoundary>
       </body>
     </html>
   );

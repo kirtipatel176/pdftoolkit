@@ -3,15 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  ChevronDown,
-  ChevronRight,
-  Menu,
-  Search,
-  X,
-} from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, Search, X } from "lucide-react";
 import {
   getEnabledTools,
+  examTargets,
+  manualApplications,
   getToolsByCategory,
   searchTools as searchRegistryTools,
 } from "@pdftoolkit/tool-registry";
@@ -80,6 +76,8 @@ function buildNavMenus(): readonly NavMenu[] {
             { label: "Rotate PDF", href: "/rotate-pdf/" },
             { label: "Remove PDF Pages", href: "/remove-pdf-pages/" },
             { label: "Extract PDF Pages", href: "/extract-pdf-pages/" },
+            { label: "Add Blank Pages", href: "/add-blank-pages-to-pdf/" },
+            { label: "PDF Page Counter", href: "/pdf-page-counter/" },
             { label: "Organize PDF", href: "/organize-pdf/" },
             { label: "Add Page Numbers", href: "/add-page-numbers/" },
           ],
@@ -92,6 +90,9 @@ function buildNavMenus(): readonly NavMenu[] {
             { label: "PNG to PDF", href: "/png-to-pdf/" },
             { label: "PDF to PNG", href: "/pdf-to-png/" },
             { label: "Unlock PDF", href: "/unlock-pdf/" },
+            { label: "Sign PDF", href: "/sign-pdf/" },
+            { label: "Watermark PDF", href: "/watermark-pdf/" },
+            { label: "Image to PDF", href: "/image-to-pdf/" },
             { label: "Protect PDF", href: "/protect-pdf/" },
           ],
         },
@@ -132,21 +133,21 @@ function buildNavMenus(): readonly NavMenu[] {
         items: [
           {
             label: "Compress PDF to 200 KB",
-            href: "/compress-pdf/?target=200&unit=kb",
+            href: "/compress-pdf-to-200kb/",
           },
           ...(imageTools.some((t) => t.id === "compress-image")
             ? [
                 {
                   label: "Compress Image to 20 KB",
-                  href: "/compress-image/?target=20&unit=kb",
+                  href: "/compress-image-to-20kb/",
                 },
                 {
                   label: "Compress Image to 50 KB",
-                  href: "/compress-image/?target=50&unit=kb",
+                  href: "/compress-image-to-50kb/",
                 },
                 {
                   label: "Compress Image to 100 KB",
-                  href: "/compress-image/?target=100&unit=kb",
+                  href: "/compress-image-to-100kb/",
                 },
               ]
             : []),
@@ -171,7 +172,7 @@ export function Header() {
   const pathname = usePathname();
   const [openDropdown, setOpenDropdown] = React.useState<string | null>(null);
   const [dialogMode, setDialogMode] = React.useState<"menu" | "search" | null>(
-    null
+    null,
   );
   const [query, setQuery] = React.useState("");
   const dialogRef = React.useRef<HTMLDialogElement>(null);
@@ -183,14 +184,47 @@ export function Header() {
   const popularItems = React.useMemo(
     () =>
       POPULAR_TOOLS.filter((p) =>
-        enabledTools.some((t) => `/${t.slug}/` === p.href)
+        enabledTools.some((t) => `/${t.slug}/` === p.href),
       ),
-    [enabledTools]
+    [enabledTools],
   );
 
   const matches = query.trim() ? searchRegistryTools(query, "all") : [];
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const exams =
+    query.trim().length >= 2 &&
+    enabledTools.some((t) => t.id === "exam-photo-signature-resizer")
+      ? [...examTargets, ...manualApplications]
+          .filter((t) =>
+            terms.every((term) =>
+              (t.label + " " + t.slug + " " + (t.notice?.authority ?? ""))
+                .toLowerCase()
+                .includes(term),
+            ),
+          )
+          .map((t) => ({
+            label:
+              t.label +
+              (t.notice?.status === "manual"
+                ? " · custom settings"
+                : t.notice?.live === "only"
+                  ? " · signature"
+                  : " · photo" + (t.notice?.signature ? " and signature" : "")),
+            href:
+              t.notice?.status === "manual"
+                ? "/exam-photo-signature-resizer/#preset-links"
+                : "/" + t.slug + "/",
+          }))
+      : [];
   const searchResults = query.trim()
-    ? matches.map((tool) => ({ label: tool.name, href: `/${tool.slug}/` }))
+    ? [
+        ...exams,
+        ...matches
+          .map((tool) => ({ label: tool.name, href: `/${tool.slug}/` }))
+          .filter(
+            (item) => !exams.some((e) => e.href.split("#")[0] === item.href),
+          ),
+      ]
     : popularItems;
 
   React.useEffect(() => {
@@ -228,6 +262,7 @@ export function Header() {
           onMouseLeave={() => setOpenDropdown(null)}
         >
           <Link
+            prefetch={false}
             href="/"
             className="shrink-0 whitespace-nowrap rounded-[var(--radius-sm)] px-2 py-2 text-[11px] xl:text-xs font-semibold tracking-wide text-[var(--color-heading)] transition-colors hover:text-[var(--color-primary)]"
           >
@@ -248,7 +283,7 @@ export function Header() {
                   aria-haspopup="true"
                   onClick={() =>
                     setOpenDropdown((prev) =>
-                      prev === menu.label ? null : menu.label
+                      prev === menu.label ? null : menu.label,
                     )
                   }
                   className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[var(--radius-sm)] px-2 py-2 text-[11px] xl:text-xs font-semibold tracking-wide text-[var(--color-heading)] transition-colors hover:text-[var(--color-primary)] cursor-pointer"
@@ -266,6 +301,7 @@ export function Header() {
                     }`}
                   >
                     <Link
+                      prefetch={false}
                       href={menu.href}
                       onClick={() => setOpenDropdown(null)}
                       className="block rounded-[4px] px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)] hover:bg-[var(--color-primary-light)]"
@@ -292,6 +328,7 @@ export function Header() {
                           <div className="space-y-0.5">
                             {section.items.map((item) => (
                               <Link
+                                prefetch={false}
                                 key={item.href}
                                 href={item.href}
                                 onClick={() => setOpenDropdown(null)}
@@ -311,18 +348,21 @@ export function Header() {
           })}
 
           <Link
+            prefetch={false}
             href="/compress-pdf/"
             className="shrink-0 whitespace-nowrap rounded-[var(--radius-sm)] px-2 py-2 text-[11px] xl:text-xs font-semibold tracking-wide text-[var(--color-heading)] transition-colors hover:text-[var(--color-primary)]"
           >
             COMPRESS PDF
           </Link>
           <Link
+            prefetch={false}
             href="/compress-image/"
             className="shrink-0 whitespace-nowrap rounded-[var(--radius-sm)] px-2 py-2 text-[11px] xl:text-xs font-semibold tracking-wide text-[var(--color-heading)] transition-colors hover:text-[var(--color-primary)]"
           >
             COMPRESS IMAGE
           </Link>
           <Link
+            prefetch={false}
             href="/security/"
             className="hidden xl:inline-block shrink-0 whitespace-nowrap rounded-[var(--radius-sm)] px-2 py-2 text-[11px] xl:text-xs font-semibold tracking-wide text-[var(--color-heading)] transition-colors hover:text-[var(--color-primary)]"
           >
@@ -364,7 +404,9 @@ export function Header() {
           <div className="px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <div className="sticky top-0 flex min-h-14 items-center justify-between gap-3 bg-white">
               <h2 id="tool-navigation-title" className="text-lg font-semibold">
-                {dialogMode === "search" ? "Search all tools" : "PDF & Image tools"}
+                {dialogMode === "search"
+                  ? "Search all tools"
+                  : "PDF & Image tools"}
               </h2>
               <button
                 ref={menuCloseRef}
@@ -398,7 +440,7 @@ export function Header() {
                       type="search"
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
-                      placeholder="Search e.g. merge PDF, compress image, webp"
+                      placeholder="Search PDF, image, SSC, NEET, GATE…"
                       className="min-h-12 min-w-0 flex-1 px-2 text-base focus:outline-none"
                     />
                   </div>
@@ -420,7 +462,8 @@ export function Header() {
                   </ul>
                 ) : (
                   <p className="py-4 text-sm">
-                    No tools found. Try a name such as “merge”, “compress”, “crop”, or “jpg to png”.
+                    No tools found. Try a name such as “merge”, “compress”,
+                    “crop”, or “jpg to png”.
                   </p>
                 )}
               </>
@@ -447,6 +490,7 @@ export function Header() {
                         {menu.label}
                       </h3>
                       <Link
+                        prefetch={false}
                         href={menu.href}
                         onClick={closeDialog}
                         className="text-xs font-semibold text-[var(--color-primary)]"
@@ -491,6 +535,7 @@ function ToolNavigationItem({
   return (
     <li>
       <Link
+        prefetch={false}
         href={item.href}
         onClick={onClick}
         className="flex min-h-11 items-center justify-between gap-1.5 py-1 text-sm font-medium hover:text-[var(--color-action)]"

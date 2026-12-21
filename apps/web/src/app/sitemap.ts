@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { DOMAIN_CONFIG } from "@pdftoolkit/config";
 import { getEnabledCategories } from "@pdftoolkit/tool-registry";
 import {
-  COMPRESSION_TARGET_PAGES,
+  PRESET_PAGES,
   IMAGE_TARGET_PAGES,
   LAST_MEANINGFUL_SEO_UPDATE,
   getIndexableToolSeoEntries,
@@ -26,7 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const indexableTools = getIndexableToolSeoEntries();
   const indexableToolIds = new Set(indexableTools.map((t) => t.toolId));
   const enabledCategories = getEnabledCategories().filter(
-    (cat) => cat.slug !== "image-tools" || indexableToolIds.has("compress-image")
+    (cat) =>
+      cat.slug !== "image-tools" || indexableToolIds.has("compress-image"),
   );
   const publishedGuides = getPublishedGuides();
 
@@ -49,15 +50,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.9,
     })),
-    ...IMAGE_TARGET_PAGES.filter((p) => indexableToolIds.has(p.toolId)).map((p) => ({
+    ...IMAGE_TARGET_PAGES.filter(
+      (p) => p.toolId === "resize-image" && indexableToolIds.has(p.toolId),
+    ).map((p) => ({
       url: `${DOMAIN_CONFIG.canonicalOrigin}/${p.slug}/`,
       lastModified: new Date("2026-12-21"),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
-    ...COMPRESSION_TARGET_PAGES.map((preset) => ({
-      url: `${DOMAIN_CONFIG.canonicalOrigin}/${preset.slug}/`,
-      lastModified: new Date(preset.example ? "2026-12-21" : "2026-12-16"),
+    ...PRESET_PAGES.filter((p) => p.indexable).map((preset) => ({
+      url: preset.canonicalUrl,
+      lastModified: new Date(preset.lastModified),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
@@ -75,7 +78,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...STATIC_INFO_ROUTES.map((route) => ({
       url: `${DOMAIN_CONFIG.canonicalOrigin}${route}/`,
-      lastModified: route === "/privacy-policy" ? new Date("2026-12-16") : defaultLastModified,
+      lastModified:
+        route === "/privacy-policy"
+          ? new Date("2026-12-16")
+          : defaultLastModified,
       changeFrequency: "monthly" as const,
       priority: 0.5,
     })),
