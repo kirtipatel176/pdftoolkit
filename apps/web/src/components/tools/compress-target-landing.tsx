@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -217,6 +218,29 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
           ))}
         </ul>
       </section>
+
+      {spec.example && (
+        <section className="pdf-tool-section space-y-3" aria-labelledby="target-example">
+          <h2 id="target-example">A {spec.label} test in the browser</h2>
+          <p>
+            Our sample PDF had {spec.example.input}. It went from {spec.example.result}.
+            We downloaded and reopened the result to check the page count.
+          </p>
+          <Image
+            src={`/pdf-example-${spec.targetValue}kb.png`}
+            alt={`Compression result from ${spec.example.result}, below the ${spec.label} target`}
+            width={574}
+            height={231}
+            unoptimized
+            className="h-auto max-w-full"
+          />
+          <p>
+            This generated sample used selectable text and uncompressed colour gradients.
+            Photos and scans usually contain more detail and may shrink much less.
+          </p>
+          <p>{spec.example.ifOver}</p>
+        </section>
+      )}
 
       <section className="pdf-tool-section" aria-labelledby="target-tips">
         <h2 id="target-tips">Tips for hitting {spec.label}</h2>

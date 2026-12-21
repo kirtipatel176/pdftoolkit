@@ -5,7 +5,7 @@ export const FAQ_ITEMS: readonly { question: string; answer: string }[] = [
   {
     question: "Is PDFToolkit completely free to use?",
     answer:
-      "Yes. All 14 PDF tools on PDFToolkit are free with no registration, no subscriptions, and no watermarks. Public pages may carry approved advertisements in the future to keep the tools free.",
+      "Yes. All 14 PDF tools on PDFToolkit are free with no registration, no subscriptions, and no watermarks. Labelled ads on public pages help fund the tools. Processing and downloads take place in an ad-free workspace.",
   },
   {
     question: "Are my PDF files uploaded or stored on your servers?",

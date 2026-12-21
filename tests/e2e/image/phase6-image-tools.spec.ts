@@ -129,6 +129,48 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
     expect(descriptions.size).toBe(9);
   });
 
+  test("image size guides pass their targets into the private workspace", async ({ page }) => {
+    for (const [slug, kb, tool] of [
+      ["resize-image-by-kb", 75, "resize-image"],
+      ["resize-image-to-20kb", 20, "resize-image"],
+      ["resize-image-to-50kb", 50, "resize-image"],
+      ["resize-image-to-100kb", 100, "resize-image"],
+      ["compress-image-to-50kb", 50, "compress-image"],
+    ] as const) {
+      await page.goto(`/${slug}/`);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        "href", `https://pdftoolkit.in/${slug}/`
+      );
+      if (slug === "resize-image-by-kb") {
+        const input = page.getByRole("spinbutton", { name: /Target per image/ });
+        await input.fill("9");
+        expect(await input.evaluate((el: HTMLInputElement) => el.checkValidity())).toBe(false);
+        await input.fill(String(kb));
+      }
+      await page.locator("main form button").press("Enter");
+      await expect(page).toHaveURL(`/workspace/${tool}/?target=${kb}&unit=kb`);
+      await page.locator('input[type="file"]').setInputFiles({
+        name: "signature.jpg",
+        mimeType: "image/jpeg",
+        buffer: makeBrowserImageFixture("jpg", 320, 24),
+      });
+      const target = page.locator("#target-size-input");
+      await expect(target).toHaveValue(String(kb));
+      if (kb === 20) {
+        await page.getByRole("button", { name: "Pixels", exact: true }).click();
+        await expect(target).toBeHidden();
+        await page.getByRole("button", { name: "KB / MB" }).click();
+        await expect(target).toHaveValue("20");
+        await page.getByRole("button", { name: "Resize Image", exact: true }).click();
+        const bytes = await downloadImageResultBytes(page);
+        expect(bytes.length).toBeLessThanOrEqual(20_000);
+        expect(ImageValidationEngine.validate(bytes, "jpg")).toMatchObject({
+          valid: true, width: 320, height: 24,
+        });
+      }
+    }
+  });
+
   test("Compress Image supports Recommended, Target 20KB preset, PNG color reduction, and batch ZIP", async ({
     page,
   }) => {

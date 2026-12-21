@@ -2,6 +2,7 @@ export interface GuideSection {
   readonly heading: string;
   readonly paragraphs: readonly string[];
   readonly bullets?: readonly string[];
+  readonly source?: { label: string; href: string };
 }
 
 export interface SeoGuideOutline {
@@ -615,18 +616,29 @@ export const SEO_GUIDE_STRUCTURE: readonly SeoGuideOutline[] = [
       "Convert scanned photos, merge certificates in order, and compress your final PDF to fit 100 KB or 200 KB application portal rules.",
     primaryKeyword: "pdf for online application",
     targetToolIds: ["jpg-to-pdf", "merge-pdf", "compress-pdf"],
-    targetPresetSlugs: ["compress-pdf-to-200kb", "compress-pdf-to-100kb"],
+    targetPresetSlugs: ["compress-pdf-to-200kb", "compress-pdf-to-100kb", "compress-pdf-to-50kb"],
     status: "published",
     publishedDate: "2026-12-13",
-    modifiedDate: "2026-12-13",
+    modifiedDate: "2026-12-21",
     outline: [
       "Converting phone scans to PDF",
       "Merging and rotating pages cleanly",
       "Compressing to portal KB targets",
     ],
     intro:
-      "Online job, university, and government portals are strict about file format, page orientation, and KB limits. Following a simple three-tool workflow avoids upload errors.",
+      "Online job, university, and government portals are strict about file format, page orientation, and KB limits. Read the current notice for each field before converting a document.",
     sections: [
+      {
+        heading: "An Indian exam example: a marksheet with two limits",
+        paragraphs: [
+          "The written application instructions for JEE Main 2026 specified a PDF of 50–300 KB for the scanned Class 10 or equivalent marksheet. A clear 240 KB PDF was already in that range. A 35 KB result would fall below the minimum.",
+          "For a larger scan, try 200 KB and inspect the downloaded marks, roll number and seals. If the result falls below the minimum, go back to the original and use lighter compression. Check the current portal for your application year.",
+        ],
+        source: {
+          label: "JEE Main 2026 Information Bulletin, application instructions, Step 2 (PDF)",
+          href: "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/10/202510311145384616.pdf",
+        },
+      },
       {
         heading: "1. Convert photos and organize pages",
         paragraphs: [
@@ -807,10 +819,11 @@ export const SEO_GUIDE_STRUCTURE: readonly SeoGuideOutline[] = [
       "Make JPG, PNG and WebP files smaller in your browser. Compare quality and target-size settings and check the exported image.",
     primaryKeyword: "how to compress images online",
     targetToolIds: ["compress-image", "resize-image", "jpg-to-webp"],
+    targetPresetSlugs: ["compress-image-to-50kb", "resize-image-by-kb"],
     image: "/og/how-to-compress-images-in-your-browser.webp",
     status: "published",
     publishedDate: "2026-12-16",
-    modifiedDate: "2026-12-16",
+    modifiedDate: "2026-12-21",
     outline: [
       "Identify the real limit",
       "Choose quality or a file-size target",
@@ -847,10 +860,11 @@ export const SEO_GUIDE_STRUCTURE: readonly SeoGuideOutline[] = [
       "Set an image width or height in pixels, keep its proportions, and use cropping when a form requires an exact aspect ratio.",
     primaryKeyword: "resize image to specific pixels",
     targetToolIds: ["resize-image", "crop-image", "compress-image"],
+    targetPresetSlugs: ["resize-image-to-20kb", "resize-image-to-50kb", "resize-image-to-100kb"],
     image: "/og/how-to-resize-images-to-pixel-dimensions.webp",
     status: "published",
     publishedDate: "2026-12-16",
-    modifiedDate: "2026-12-16",
+    modifiedDate: "2026-12-21",
     outline: [
       "Read the required dimensions",
       "Enter a dimension and lock the aspect ratio",
@@ -859,6 +873,27 @@ export const SEO_GUIDE_STRUCTURE: readonly SeoGuideOutline[] = [
     intro:
       "Use Resize Image to set pixel dimensions. If the requested width and height have a different shape from the source, crop to the correct ratio first.",
     sections: [
+      {
+        heading: "Photo and signature limits for Indian applications",
+        paragraphs: [
+          "Check the current form for format, pixel dimensions and file size separately. For example, the JEE Main 2026 written instructions specified JPG/JPEG, 10–200 KB for a photograph and 10–100 KB for a signature. A 125 KB JPEG met the photo size rule but exceeded the signature limit.",
+          "Set any required crop and dimensions first. Then use KB / MB with dimension reduction disabled. Check the file properties before submitting, especially when a minimum size is listed.",
+        ],
+        source: {
+          label: "JEE Main 2026 Information Bulletin, application instructions, Step 2 (PDF)",
+          href: "https://cdnbbsr.s3waas.gov.in/s3f8e59f4b2fe7c5705bf878bbd494ccdf/uploads/2025/10/202510311145384616.pdf",
+        },
+      },
+      {
+        heading: "Why a saved signature may need a different size",
+        paragraphs: [
+          "The September 2025 UPSC CSO/CSteno notice specified JPG files of 20–300 KB for the photograph and signature. A 15 KB signature would have been too small here. Keep a full-resolution original so you can export a fresh copy for each application.",
+        ],
+        source: {
+          label: "UPSC CSO/CSteno notice, Appendix I (PDF)",
+          href: "https://www.upsc.gov.in/uploads/2026/05/Notif-CSO-2025-CSteno-2019-2021-Engl.pdf#page=10",
+        },
+      },
       {
         heading: "Read the required dimensions",
         paragraphs: [

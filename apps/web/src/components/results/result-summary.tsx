@@ -49,6 +49,7 @@ export function ProcessingSuccessCard({
   const isCompressionTool =
     result.toolId === "compress-pdf" ||
     result.toolId === "compress-image" ||
+    result.targetSizeBytes !== undefined ||
     result.toolId.includes("size-reducer");
 
   const disclosureId = React.useId();

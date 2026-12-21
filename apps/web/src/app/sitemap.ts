@@ -3,6 +3,7 @@ import { DOMAIN_CONFIG } from "@pdftoolkit/config";
 import { getEnabledCategories } from "@pdftoolkit/tool-registry";
 import {
   COMPRESSION_TARGET_PAGES,
+  IMAGE_TARGET_PAGES,
   LAST_MEANINGFUL_SEO_UPDATE,
   getIndexableToolSeoEntries,
   getPublishedGuides,
@@ -32,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: `${DOMAIN_CONFIG.canonicalOrigin}/`,
-      lastModified: new Date("2026-12-16"),
+      lastModified: new Date("2026-12-21"),
       changeFrequency: "weekly",
       priority: 1.0,
     },
@@ -48,9 +49,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.9,
     })),
+    ...IMAGE_TARGET_PAGES.filter((p) => indexableToolIds.has(p.toolId)).map((p) => ({
+      url: `${DOMAIN_CONFIG.canonicalOrigin}/${p.slug}/`,
+      lastModified: new Date("2026-12-21"),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
     ...COMPRESSION_TARGET_PAGES.map((preset) => ({
       url: `${DOMAIN_CONFIG.canonicalOrigin}/${preset.slug}/`,
-      lastModified: new Date("2026-12-16"),
+      lastModified: new Date(preset.example ? "2026-12-21" : "2026-12-16"),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),

@@ -334,7 +334,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
   );
   const queryTarget = React.useMemo(
     () =>
-      toolId === "compress-image"
+      (toolId === "compress-image" || toolId === "resize-image")
         ? parseCompressTargetQuery(locationSearch)
         : null,
     [locationSearch, toolId]
@@ -376,7 +376,8 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
   >("original");
 
   // Resize Image state
-  const [resizeMode, setResizeMode] = React.useState<ImageResizeMode>("pixels");
+  const [resizeModeOverride, setResizeMode] = React.useState<ImageResizeMode | "target-size" | null>(null);
+  const resizeMode = resizeModeOverride ?? (queryTarget ? "target-size" : "pixels");
   const [resizeWidthOverride, setResizeWidthOverride] = React.useState<
     number | undefined
   >(undefined);
@@ -485,7 +486,8 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
     .join(",");
 
   const isTargetSizeMode =
-    toolId === "compress-image" && compressMode === "target-size";
+    (toolId === "compress-image" && compressMode === "target-size") ||
+    (toolId === "resize-image" && resizeMode === "target-size");
   const targetValidationError = isTargetSizeMode
     ? validateCompressionTarget(targetValue, targetUnit)
     : null;
@@ -496,7 +498,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
   const isPngCompression = effectiveCompressFormat === "png";
 
   const resizePreviewDims =
-    toolId === "resize-image" && activeNaturalDims
+    toolId === "resize-image" && resizeMode !== "target-size" && activeNaturalDims
       ? computePreviewResizeDims({
           sourceWidth: activeNaturalDims.width,
           sourceHeight: activeNaturalDims.height,
@@ -584,15 +586,15 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
       );
 
       let settings: Record<string, unknown> = {};
-      if (toolId === "compress-image") {
+      if (toolId === "compress-image" || isTargetSizeMode) {
         const targetBytes =
-          compressMode === "target-size" && targetValue
+          isTargetSizeMode && targetValue
             ? targetUnit === "MB"
               ? mbToBytes(targetValue)
               : kbToBytes(targetValue)
             : undefined;
         settings = {
-          mode: compressMode,
+          mode: isTargetSizeMode ? "target-size" : compressMode,
           quality: compressQuality,
           pngStrategy,
           pngColorCount,
@@ -908,7 +910,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
               />
 
               {/* Before / After visual comparison for non-compression tools too */}
-              {toolId !== "compress-image" &&
+              {toolId !== "compress-image" && !engineResult?.targetSizeBytes &&
                 originalPreviewUrl &&
                 generatedPreviewUrl && (
                   <section className="mx-auto max-w-[640px] rounded-[10px] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6 space-y-3">
@@ -1247,65 +1249,95 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                     </h2>
                   </div>
 
-                  {/* COMPRESS IMAGE SETTINGS */}
-                  {toolId === "compress-image" && (
+                  {toolId === "resize-image" && (
+                    <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+                      {(
+                        [
+                          { id: "pixels", label: "Pixels" },
+                          { id: "percentage", label: "%" },
+                          { id: "fit", label: "Fit" },
+                          { id: "fill", label: "Fill" },
+                          { id: "target-size", label: "KB / MB" },
+                        ] as const
+                      ).map((m) => (
+                        <button
+                          key={m.id}
+                          aria-pressed={resizeMode === m.id}
+                          type="button"
+                          onClick={() => setResizeMode(m.id)}
+                          className={`min-h-11 rounded-[6px] border px-2 text-xs font-semibold cursor-pointer ${
+                            resizeMode === m.id
+                              ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
+                              : "border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-heading)]"
+                          }`}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* SHARED IMAGE COMPRESSION SETTINGS */}
+                  {(toolId === "compress-image" || isTargetSizeMode) && (
                     <div className="space-y-4">
-                      <fieldset className="space-y-2">
-                        <legend className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)]">
-                          Compression Mode
-                        </legend>
-                        <div className="grid gap-2">
-                          {(
-                            [
-                              {
-                                id: "recommended",
-                                label: "Recommended",
-                                hint: "Balanced size reduction and visual clarity",
-                              },
-                              {
-                                id: "custom-quality",
-                                label: "Custom Quality",
-                                hint: isPngCompression
-                                  ? "Choose lossless or color-palette reduction"
-                                  : "Adjust encoding quality slider (10–100%)",
-                              },
-                              {
-                                id: "target-size",
-                                label: "Target File Size",
-                                hint: "Pick a KB/MB preset or enter custom size",
-                              },
-                            ] as const
-                          ).map((opt) => {
-                            const active = compressMode === opt.id;
-                            return (
-                              <label
-                                key={opt.id}
-                                className={`flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-button)] border p-2.5 ${
-                                  active
-                                    ? "border-[var(--color-primary)] bg-[var(--color-primary-light)]"
-                                    : "border-[var(--color-border)] bg-[var(--color-surface)]"
-                                }`}
-                              >
-                                <input
-                                  type="radio"
-                                  name="img-compress-mode"
-                                  checked={active}
-                                  onChange={() => setCompressMode(opt.id)}
-                                  className="mt-0.5 accent-[var(--color-primary)]"
-                                />
-                                <div>
-                                  <p className="text-xs font-semibold text-[var(--color-heading)]">
-                                    {opt.label}
-                                  </p>
-                                  <p className="text-[11px] text-[var(--color-muted)]">
-                                    {opt.hint}
-                                  </p>
-                                </div>
-                              </label>
-                            );
-                          })}
-                        </div>
-                      </fieldset>
+                      {toolId === "compress-image" && (
+                        <fieldset className="space-y-2">
+                          <legend className="text-xs font-semibold uppercase tracking-wider text-[var(--color-muted)]">
+                            Compression Mode
+                          </legend>
+                          <div className="grid gap-2">
+                            {(
+                              [
+                                {
+                                  id: "recommended",
+                                  label: "Recommended",
+                                  hint: "Balanced size reduction and visual clarity",
+                                },
+                                {
+                                  id: "custom-quality",
+                                  label: "Custom Quality",
+                                  hint: isPngCompression
+                                    ? "Choose lossless or color-palette reduction"
+                                    : "Adjust encoding quality slider (10–100%)",
+                                },
+                                {
+                                  id: "target-size",
+                                  label: "Target File Size",
+                                  hint: "Pick a KB/MB preset or enter custom size",
+                                },
+                              ] as const
+                            ).map((opt) => {
+                              const active = compressMode === opt.id;
+                              return (
+                                <label
+                                  key={opt.id}
+                                  className={`flex cursor-pointer items-start gap-2.5 rounded-[var(--radius-button)] border p-2.5 ${
+                                    active
+                                      ? "border-[var(--color-primary)] bg-[var(--color-primary-light)]"
+                                      : "border-[var(--color-border)] bg-[var(--color-surface)]"
+                                  }`}
+                                >
+                                  <input
+                                    type="radio"
+                                    name="img-compress-mode"
+                                    checked={active}
+                                    onChange={() => setCompressMode(opt.id)}
+                                    className="mt-0.5 accent-[var(--color-primary)]"
+                                  />
+                                  <div>
+                                    <p className="text-xs font-semibold text-[var(--color-heading)]">
+                                      {opt.label}
+                                    </p>
+                                    <p className="text-[11px] text-[var(--color-muted)]">
+                                      {opt.hint}
+                                    </p>
+                                  </div>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        </fieldset>
+                      )}
 
                       {compressMode === "custom-quality" &&
                         (isPngCompression ? (
@@ -1371,7 +1403,7 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                           />
                         ))}
 
-                      {compressMode === "target-size" && (
+                      {isTargetSizeMode && (
                         <div className="space-y-3">
                           <div className="flex flex-wrap gap-1.5">
                             {COMPRESS_IMAGE_PRESETS.map((p) => {
@@ -1446,32 +1478,8 @@ export function ImageToolWorkspace({ toolId }: { toolId: ImageToolId }) {
                   )}
 
                   {/* RESIZE IMAGE SETTINGS */}
-                  {toolId === "resize-image" && (
+                  {toolId === "resize-image" && !isTargetSizeMode && (
                     <div className="space-y-4">
-                      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                        {(
-                          [
-                            { id: "pixels", label: "Pixels" },
-                            { id: "percentage", label: "%" },
-                            { id: "fit", label: "Fit" },
-                            { id: "fill", label: "Fill" },
-                          ] as const
-                        ).map((m) => (
-                          <button
-                            key={m.id}
-                            type="button"
-                            onClick={() => setResizeMode(m.id)}
-                            className={`min-h-9 rounded-[6px] border px-2 text-xs font-semibold cursor-pointer ${
-                              resizeMode === m.id
-                                ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
-                                : "border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-heading)]"
-                            }`}
-                          >
-                            {m.label}
-                          </button>
-                        ))}
-                      </div>
-
                       {resizeMode === "percentage" ? (
                         <div className="space-y-2">
                           <div className="flex items-center justify-between text-xs">

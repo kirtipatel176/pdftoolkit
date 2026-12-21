@@ -259,8 +259,9 @@ async function compressToTargetSize(params: {
 
   for (const scale of scaleFactors) {
     throwIfAborted(params.signal);
-    const width = Math.max(32, Math.round(decoded.width * scale));
-    const height = Math.max(32, Math.round(decoded.height * scale));
+    // A thin signature can be under 32 pixels tall even at its original size.
+    const width = Math.max(1, Math.round(decoded.width * scale));
+    const height = Math.max(1, Math.round(decoded.height * scale));
     if (scale < 1 && width === decoded.width && height === decoded.height) {
       continue;
     }
