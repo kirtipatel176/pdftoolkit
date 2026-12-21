@@ -12,12 +12,15 @@ const CHARSET_LOWER = "abcdefghijkmnpqrstuvwxyz";
 const CHARSET_UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 const CHARSET_DIGITS = "23456789";
 const CHARSET_SYMBOLS = "!@#$%^&*-_=+";
-const ALL_CHARS = CHARSET_LOWER + CHARSET_UPPER + CHARSET_DIGITS + CHARSET_SYMBOLS;
+const ALL_CHARS =
+  CHARSET_LOWER + CHARSET_UPPER + CHARSET_DIGITS + CHARSET_SYMBOLS;
 
 function randomIndex(max: number): number {
   const cryptoObj = globalThis.crypto;
   if (!cryptoObj || typeof cryptoObj.getRandomValues !== "function") {
-    throw new Error("Cryptographically secure random generator is unavailable.");
+    throw new Error(
+      "Cryptographically secure random generator is unavailable.",
+    );
   }
   const limit = Math.floor(0x100000000 / max) * max;
   const buf = new Uint32Array(1);
@@ -35,7 +38,7 @@ export class PDFPasswordManager {
 
   static validateNewPassword(
     password: string,
-    confirmPassword: string
+    confirmPassword: string,
   ): PasswordValidationResult {
     const utf8ByteLength = this.getUtf8ByteLength(password);
 
@@ -84,7 +87,7 @@ export class PDFPasswordManager {
   static generateSecurePassword(length = 16): string {
     const clampedLen = Math.min(
       PROTECT_PDF_PASSWORD_POLICY.maxLength,
-      Math.max(PROTECT_PDF_PASSWORD_POLICY.minLength, length)
+      Math.max(PROTECT_PDF_PASSWORD_POLICY.minLength, length),
     );
     const chars: string[] = [
       CHARSET_LOWER[randomIndex(CHARSET_LOWER.length)]!,

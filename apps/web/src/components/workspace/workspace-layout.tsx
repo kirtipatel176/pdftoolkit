@@ -4,6 +4,7 @@ import * as React from "react";
 import { ArrowLeft, LockKeyhole } from "lucide-react";
 
 interface WorkspaceLayoutProps {
+  embedded?: boolean;
   toolName: string;
   toolSlug: string;
   leftPanel: React.ReactNode;
@@ -14,6 +15,7 @@ interface WorkspaceLayoutProps {
 }
 
 export function WorkspaceLayout({
+  embedded = false,
   toolName,
   toolSlug,
   leftPanel,
@@ -22,6 +24,7 @@ export function WorkspaceLayout({
   focusStatus,
   mobileActionBar,
 }: WorkspaceLayoutProps) {
+  const Root = embedded ? "section" : "main";
   const statusRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -55,37 +58,44 @@ export function WorkspaceLayout({
   }, [hasMobileAction]);
 
   return (
-    <div className="pdf-tool-workspace flex min-h-dvh flex-col bg-[var(--color-background)]">
-      <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
-        <div className="container-pdftoolkit flex h-14 items-center gap-2 sm:gap-3">
-          {/* A document navigation applies the public route's security headers. */}
-          <a
-            href={`/${toolSlug}/`}
-            aria-label={`Back to ${toolName} information`}
-            className="-ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--color-heading)] hover:bg-[var(--color-background)]"
-          >
-            <ArrowLeft className="size-[19px]" aria-hidden="true" />
-          </a>
-          <h1 className="min-w-0 flex-1 truncate text-base leading-tight font-semibold text-[var(--color-heading)] sm:text-xl">
-            {toolName}
-          </h1>
-          <p className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[var(--color-body)]">
-            <LockKeyhole
-              className="size-4 shrink-0 text-[var(--color-success)]"
-              aria-hidden="true"
-            />
-            <span className="hidden min-[360px]:inline">
-              Private processing
-            </span>
-            <span className="sr-only min-[360px]:hidden">
-              Private processing
-            </span>
-          </p>
-        </div>
-      </header>
+    <div
+      className={
+        "pdf-tool-workspace flex flex-col bg-[var(--color-background)]" +
+        (embedded ? "" : " min-h-dvh")
+      }
+    >
+      {!embedded && (
+        <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+          <div className="container-pdftoolkit flex h-14 items-center gap-2 sm:gap-3">
+            {/* A document navigation applies the public route's security headers. */}
+            <a
+              href={`/${toolSlug}/`}
+              aria-label={`Back to ${toolName} information`}
+              className="-ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-[var(--color-heading)] hover:bg-[var(--color-background)]"
+            >
+              <ArrowLeft className="size-[19px]" aria-hidden="true" />
+            </a>
+            <h1 className="min-w-0 flex-1 truncate text-base leading-tight font-semibold text-[var(--color-heading)] sm:text-xl">
+              {toolName}
+            </h1>
+            <p className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[var(--color-body)]">
+              <LockKeyhole
+                className="size-4 shrink-0 text-[var(--color-success)]"
+                aria-hidden="true"
+              />
+              <span className="hidden min-[360px]:inline">
+                Private processing
+              </span>
+              <span className="sr-only min-[360px]:hidden">
+                Private processing
+              </span>
+            </p>
+          </div>
+        </header>
+      )}
 
-      <main
-        id="main-content"
+      <Root
+        id={embedded ? undefined : "main-content"}
         className="container-pdftoolkit w-full flex-1 py-4 sm:py-6"
       >
         {statusArea && (
@@ -124,7 +134,7 @@ export function WorkspaceLayout({
             )}
           </div>
         )}
-      </main>
+      </Root>
 
       {mobileActionBar && (
         <div

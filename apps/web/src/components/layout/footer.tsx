@@ -17,7 +17,8 @@ export function Footer() {
           <div className="col-span-2">
             <BrandLogo />
             <p className="mt-2 max-w-md text-sm leading-relaxed text-[var(--color-body)]">
-              Free PDF and image tools that process files on your device. {allCount} verified tools available with no registration.
+              Free PDF and image tools that process files on your device.{" "}
+              {allCount} verified tools available with no registration.
             </p>
           </div>
 
@@ -27,12 +28,17 @@ export function Footer() {
             </h3>
             <ul className="mt-2 space-y-1 text-sm text-[var(--color-body)]">
               <li>
-                <Link href="/pdf-tools/" className="hover:text-[var(--color-primary)]">
+                <Link
+                  prefetch={false}
+                  href="/pdf-tools/"
+                  className="hover:text-[var(--color-primary)]"
+                >
                   All PDF Tools ({pdfCount})
                 </Link>
               </li>
               <li>
                 <Link
+                  prefetch={false}
                   href="/organize-pdf-tools/"
                   className="hover:text-[var(--color-primary)]"
                 >
@@ -41,6 +47,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  prefetch={false}
                   href="/compress-pdf-tools/"
                   className="hover:text-[var(--color-primary)]"
                 >
@@ -49,6 +56,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  prefetch={false}
                   href="/convert-pdf/"
                   className="hover:text-[var(--color-primary)]"
                 >
@@ -57,6 +65,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  prefetch={false}
                   href="/pdf-security/"
                   className="hover:text-[var(--color-primary)]"
                 >
@@ -73,13 +82,30 @@ export function Footer() {
               </h3>
               <ul className="mt-2 space-y-1 text-sm text-[var(--color-body)]">
                 <li>
-                  <Link href="/image-tools/" className="hover:text-[var(--color-primary)]">
+                  <Link
+                    prefetch={false}
+                    href="/image-tools/"
+                    className="hover:text-[var(--color-primary)]"
+                  >
                     All Image Tools ({imageCount})
                   </Link>
                 </li>
+                {imageTools.some(
+                  (t) => t.id === "exam-photo-signature-resizer",
+                ) && (
+                  <li>
+                    <Link
+                      href="/exam-photo-signature-resizer/#preset-links"
+                      className="hover:text-[var(--color-primary)]"
+                    >
+                      Exam photos and signatures
+                    </Link>
+                  </li>
+                )}
                 {imageTools.slice(0, 5).map((tool) => (
                   <li key={tool.id}>
                     <Link
+                      prefetch={false}
                       href={`/${tool.slug}/`}
                       className="hover:text-[var(--color-primary)]"
                     >
@@ -97,17 +123,26 @@ export function Footer() {
             </h3>
             <ul className="mt-2 space-y-1 text-sm text-[var(--color-body)]">
               <li>
-                <Link href="/tools/" className="hover:text-[var(--color-primary)]">
+                <Link
+                  prefetch={false}
+                  href="/tools/"
+                  className="hover:text-[var(--color-primary)]"
+                >
                   All Tools ({allCount})
                 </Link>
               </li>
               <li>
-                <Link href="/about/" className="hover:text-[var(--color-primary)]">
+                <Link
+                  prefetch={false}
+                  href="/about/"
+                  className="hover:text-[var(--color-primary)]"
+                >
                   About Us
                 </Link>
               </li>
               <li>
                 <Link
+                  prefetch={false}
                   href="/security/"
                   className="hover:text-[var(--color-primary)]"
                 >
@@ -116,6 +151,7 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  prefetch={false}
                   href="/privacy-policy/"
                   className="hover:text-[var(--color-primary)]"
                 >
@@ -123,12 +159,17 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/terms/" className="hover:text-[var(--color-primary)]">
+                <Link
+                  prefetch={false}
+                  href="/terms/"
+                  className="hover:text-[var(--color-primary)]"
+                >
                   Terms of Use
                 </Link>
               </li>
               <li>
                 <Link
+                  prefetch={false}
                   href="/cookie-policy/"
                   className="hover:text-[var(--color-primary)]"
                 >
@@ -136,12 +177,17 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/faq/" className="hover:text-[var(--color-primary)]">
+                <Link
+                  prefetch={false}
+                  href="/faq/"
+                  className="hover:text-[var(--color-primary)]"
+                >
                   FAQ
                 </Link>
               </li>
               <li>
                 <Link
+                  prefetch={false}
                   href="/contact/"
                   className="hover:text-[var(--color-primary)]"
                 >
@@ -154,12 +200,10 @@ export function Footer() {
 
         <div className="mt-5 flex lg:mt-8 flex-col items-start justify-between gap-3 border-t border-[var(--color-border)] pt-6 text-xs text-[var(--color-muted)] sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} {DOMAIN_CONFIG.brandName} (pdftoolkit.in).
-            All rights reserved.
+            © {new Date().getFullYear()} {DOMAIN_CONFIG.brandName}{" "}
+            (pdftoolkit.in). All rights reserved.
           </p>
-          <p>
-            No account required.
-          </p>
+          <p>No account required.</p>
         </div>
       </div>
     </footer>

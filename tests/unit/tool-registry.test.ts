@@ -26,18 +26,20 @@ const EXPECTED_P0_IMAGE_IDS = [
 ] as const;
 
 describe("TOOL_REGISTRY & Phase 6 PDF + P0 Image Release Gating", () => {
-  it("enables all 14 PDF tools and the 9 verified P0 image tools while keeping P1/P2 and application tools planned", () => {
+  it("enables the original tools and all Phase 7 releases", () => {
     expect(RELEASE_CONFIG.ENABLE_PDF_TOOLS).toBe(true);
     expect(RELEASE_CONFIG.ENABLE_IMAGE_TOOLS).toBe(true);
     expect(RELEASE_CONFIG.ENABLE_APPLICATION_TOOLS).toBe(false);
 
-    expect(TOOL_REGISTRY.filter((t) => t.category === "pdf")).toHaveLength(14);
-    expect(TOOL_REGISTRY.filter((t) => t.category === "application")).toHaveLength(6);
+    expect(TOOL_REGISTRY.filter((t) => t.category === "pdf")).toHaveLength(19);
+    expect(
+      TOOL_REGISTRY.filter((t) => t.category === "application"),
+    ).toHaveLength(4);
 
     const enabled = getEnabledTools();
-    expect(enabled).toHaveLength(23);
-    expect(getToolsByCategory("pdf")).toHaveLength(14);
-    expect(getToolsByCategory("image")).toHaveLength(9);
+    expect(enabled).toHaveLength(40);
+    expect(getToolsByCategory("pdf")).toHaveLength(19);
+    expect(getToolsByCategory("image")).toHaveLength(21);
     expect(getToolsByCategory("application")).toHaveLength(0);
 
     for (const id of EXPECTED_P0_IMAGE_IDS) {
@@ -66,15 +68,25 @@ describe("TOOL_REGISTRY & Phase 6 PDF + P0 Image Release Gating", () => {
 
   it("excludes planned P1/P2 and application tools from public search and categories", () => {
     expect(searchTools("heic")).toHaveLength(0);
-    expect(searchTools("signature")).toHaveLength(0);
+    expect(
+      searchTools("signature").some((t) => t.id === "signature-resizer"),
+    ).toBe(true);
     expect(searchTools("remove background")).toHaveLength(0);
-    expect(searchTools("compress image", "image").length).toBeGreaterThanOrEqual(1);
-    expect(searchTools("compress pdf to 200 kb", "pdf").length).toBeGreaterThanOrEqual(1);
+    expect(
+      searchTools("compress image", "image").length,
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      searchTools("compress pdf to 200 kb", "pdf").length,
+    ).toBeGreaterThanOrEqual(1);
     expect(getPopularTools().some((t) => t.category === "pdf")).toBe(true);
     expect(getPopularTools().some((t) => t.category === "image")).toBe(true);
     expect(getToolById("merge-pdf")?.name).toBe("Merge PDF");
-    expect(getEnabledCategories().some((c) => c.slug === "image-tools")).toBe(true);
-    expect(getEnabledCategories().some((c) => c.slug === "application-tools")).toBe(false);
+    expect(getEnabledCategories().some((c) => c.slug === "image-tools")).toBe(
+      true,
+    );
+    expect(
+      getEnabledCategories().some((c) => c.slug === "application-tools"),
+    ).toBe(false);
   });
 });
 
@@ -82,6 +94,8 @@ describe("COMPRESSION_PRESETS", () => {
   it("enables PDF and P0 image target-size presets", () => {
     expect(getCompressionPresetsByType("pdf")).toHaveLength(8);
     expect(getCompressionPresetsByType("image")).toHaveLength(11);
-    expect(COMPRESSION_PRESETS.filter((p) => p.targetType === "image")).toHaveLength(11);
+    expect(
+      COMPRESSION_PRESETS.filter((p) => p.targetType === "image"),
+    ).toHaveLength(11);
   });
 });

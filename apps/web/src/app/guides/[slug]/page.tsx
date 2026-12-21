@@ -80,8 +80,11 @@ export default async function GuideArticlePage({
     return tool ? [tool] : [];
   });
   const presets = (guide.targetPresetSlugs ?? []).flatMap((presetSlug) => {
-    const preset = getCompressionTargetPage(presetSlug) ??
-      IMAGE_TARGET_PAGES.find((p) => p.slug === presetSlug && getEnabledToolById(p.toolId));
+    const preset =
+      getCompressionTargetPage(presetSlug) ??
+      IMAGE_TARGET_PAGES.find(
+        (p) => p.slug === presetSlug && getEnabledToolById(p.toolId),
+      );
     return preset ? [preset] : [];
   });
   const otherGuides = getPublishedGuides()
@@ -155,7 +158,8 @@ export default async function GuideArticlePage({
         <div className="mx-auto mt-6 max-w-3xl rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
           <header className="border-b border-[var(--color-border)] pb-5">
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary-hover)]">
-              By PDFToolkit · <time dateTime={guide.publishedDate}>{guide.publishedDate}</time>
+              By PDFToolkit ·{" "}
+              <time dateTime={guide.publishedDate}>{guide.publishedDate}</time>
             </p>
             <h1 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-[var(--color-heading)] sm:text-4xl">
               {guide.h1}
@@ -190,7 +194,10 @@ export default async function GuideArticlePage({
                   </p>
                 ))}
                 {section.source && (
-                  <a className="inline-block text-sm underline" href={section.source.href}>
+                  <a
+                    className="inline-block text-sm underline"
+                    href={section.source.href}
+                  >
                     {section.source.label}
                   </a>
                 )}

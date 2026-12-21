@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { Play, Shield } from "lucide-react";
 import { formatDecimalBytes } from "@pdftoolkit/config";
@@ -160,6 +160,60 @@ export function ReferenceToolWorkspace({
     },
   });
 
+  const [
+    pdfMode,
+    pdfTargetSizeValue,
+    pdfTargetSizeUnit,
+    pdfEmbeddedImageQuality,
+    pdfDpi,
+    pdfGrayscale,
+    pdfRemoveMetadata,
+    pdfOutputFilename,
+  ] = useWatch({
+    control: pdfForm.control,
+    name: [
+      "mode",
+      "targetSizeValue",
+      "targetSizeUnit",
+      "embeddedImageQuality",
+      "dpi",
+      "grayscale",
+      "removeMetadata",
+      "outputFilename",
+    ],
+  });
+  const mergeFilename = useWatch({
+    control: mergeForm.control,
+    name: "outputFilename",
+  });
+  const [
+    imageMode,
+    imageTargetSizeValue,
+    imageTargetSizeUnit,
+    imageQuality,
+    imageOutputFormat,
+    imageWidth,
+    imageHeight,
+    imageLockAspectRatio,
+    imagePreserveTransparency,
+    imageRemoveExifMetadata,
+    imageOutputFilename,
+  ] = useWatch({
+    control: imageForm.control,
+    name: [
+      "mode",
+      "targetSizeValue",
+      "targetSizeUnit",
+      "quality",
+      "outputFormat",
+      "width",
+      "height",
+      "lockAspectRatio",
+      "preserveTransparency",
+      "removeExifMetadata",
+      "outputFilename",
+    ],
+  });
   if (!tool) return null;
 
   const isDev = process.env.NODE_ENV === "development";
@@ -215,7 +269,10 @@ export function ReferenceToolWorkspace({
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-muted)]">
             <span>
-              Selected: <strong className="text-[var(--color-heading)]">{files.length}</strong>{" "}
+              Selected:{" "}
+              <strong className="text-[var(--color-heading)]">
+                {files.length}
+              </strong>{" "}
               {files.length === 1 ? "file" : "files"} · Total{" "}
               <strong className="text-[var(--color-heading)]">
                 {formatDecimalBytes(totalBytes)}
@@ -264,7 +321,10 @@ export function ReferenceToolWorkspace({
 
       <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-xs text-[var(--color-muted)]">
         <p className="flex items-center gap-1.5 font-semibold text-[var(--color-heading)]">
-          <Shield className="h-3.5 w-3.5 text-[var(--color-success)]" aria-hidden="true" />
+          <Shield
+            className="h-3.5 w-3.5 text-[var(--color-success)]"
+            aria-hidden="true"
+          />
           <span>Basic Frontend Checks Active</span>
         </p>
         <p className="mt-1">
@@ -293,16 +353,18 @@ export function ReferenceToolWorkspace({
           className="space-y-4"
         >
           <CompressionModeSelector
-            value={pdfForm.watch("mode")}
+            value={pdfMode}
             onChange={(m: CompressionMode) => pdfForm.setValue("mode", m)}
           />
 
-          {pdfForm.watch("mode") === "custom-target-size" && (
+          {pdfMode === "custom-target-size" && (
             <TargetSizeInput
-              value={pdfForm.watch("targetSizeValue")}
-              unit={pdfForm.watch("targetSizeUnit")}
+              value={pdfTargetSizeValue}
+              unit={pdfTargetSizeUnit}
               onValueChange={(v) => pdfForm.setValue("targetSizeValue", v)}
-              onUnitChange={(u: SizeUnit) => pdfForm.setValue("targetSizeUnit", u)}
+              onUnitChange={(u: SizeUnit) =>
+                pdfForm.setValue("targetSizeUnit", u)
+              }
               error={pdfForm.formState.errors.targetSizeValue?.message}
             />
           )}
@@ -310,26 +372,26 @@ export function ReferenceToolWorkspace({
           <AdvancedSettingsAccordion>
             <QualitySlider
               label="Embedded Image Quality"
-              value={pdfForm.watch("embeddedImageQuality")}
+              value={pdfEmbeddedImageQuality}
               onChange={(v) => pdfForm.setValue("embeddedImageQuality", v)}
             />
             <DPISelector
-              value={pdfForm.watch("dpi")}
+              value={pdfDpi}
               onChange={(d) => pdfForm.setValue("dpi", d)}
             />
             <GrayscaleToggle
-              checked={pdfForm.watch("grayscale")}
+              checked={pdfGrayscale}
               onChange={(c) => pdfForm.setValue("grayscale", c)}
             />
             <MetadataRemovalToggle
-              checked={pdfForm.watch("removeMetadata")}
+              checked={pdfRemoveMetadata}
               onChange={(c) => pdfForm.setValue("removeMetadata", c)}
               label="Remove PDF document metadata"
             />
           </AdvancedSettingsAccordion>
 
           <OutputFilenameInput
-            value={pdfForm.watch("outputFilename")}
+            value={pdfOutputFilename}
             onChange={(v) => pdfForm.setValue("outputFilename", v)}
             error={pdfForm.formState.errors.outputFilename?.message}
           />
@@ -367,7 +429,7 @@ export function ReferenceToolWorkspace({
           </div>
 
           <OutputFilenameInput
-            value={mergeForm.watch("outputFilename")}
+            value={mergeFilename}
             onChange={(v) => mergeForm.setValue("outputFilename", v)}
             error={mergeForm.formState.errors.outputFilename?.message}
           />
@@ -389,7 +451,7 @@ export function ReferenceToolWorkspace({
           className="space-y-4"
         >
           <CompressionModeSelector
-            value={imageForm.watch("mode")}
+            value={imageMode}
             allowedModes={[
               "recommended",
               "custom-target-size",
@@ -406,10 +468,10 @@ export function ReferenceToolWorkspace({
             }}
           />
 
-          {imageForm.watch("mode") === "custom-target-size" && (
+          {imageMode === "custom-target-size" && (
             <TargetSizeInput
-              value={imageForm.watch("targetSizeValue")}
-              unit={imageForm.watch("targetSizeUnit")}
+              value={imageTargetSizeValue}
+              unit={imageTargetSizeUnit}
               onValueChange={(v) => imageForm.setValue("targetSizeValue", v)}
               onUnitChange={(u) => imageForm.setValue("targetSizeUnit", u)}
               error={imageForm.formState.errors.targetSizeValue?.message}
@@ -418,12 +480,12 @@ export function ReferenceToolWorkspace({
 
           <QualitySlider
             label="Image Quality"
-            value={imageForm.watch("quality")}
+            value={imageQuality}
             onChange={(v) => imageForm.setValue("quality", v)}
           />
 
           <OutputFormatSelector
-            value={imageForm.watch("outputFormat")}
+            value={imageOutputFormat}
             options={["jpg", "png", "webp"]}
             onChange={(fmt) =>
               imageForm.setValue("outputFormat", fmt as "jpg" | "png" | "webp")
@@ -432,29 +494,29 @@ export function ReferenceToolWorkspace({
 
           <AdvancedSettingsAccordion>
             <DimensionInput
-              width={imageForm.watch("width")}
-              height={imageForm.watch("height")}
+              width={imageWidth}
+              height={imageHeight}
               onWidthChange={(w) => imageForm.setValue("width", w)}
               onHeightChange={(h) => imageForm.setValue("height", h)}
             />
             <AspectRatioToggle
-              locked={imageForm.watch("lockAspectRatio")}
+              locked={imageLockAspectRatio}
               onToggle={(l) => imageForm.setValue("lockAspectRatio", l)}
             />
             <MetadataRemovalToggle
-              checked={imageForm.watch("preserveTransparency")}
+              checked={imagePreserveTransparency}
               onChange={(c) => imageForm.setValue("preserveTransparency", c)}
               label="Preserve transparency (PNG / WebP)"
             />
             <MetadataRemovalToggle
-              checked={imageForm.watch("removeExifMetadata")}
+              checked={imageRemoveExifMetadata}
               onChange={(c) => imageForm.setValue("removeExifMetadata", c)}
               label="Remove EXIF metadata"
             />
           </AdvancedSettingsAccordion>
 
           <OutputFilenameInput
-            value={imageForm.watch("outputFilename")}
+            value={imageOutputFilename}
             onChange={(v) => imageForm.setValue("outputFilename", v)}
             error={imageForm.formState.errors.outputFilename?.message}
           />
@@ -493,7 +555,10 @@ export function ReferenceToolWorkspace({
         operationDescription={stageLabel || "Processing your document..."}
         percent={progressPercent}
         files={files}
-        stages={buildProcessingStages({ activeStage: "processing", outcome: "running" })}
+        stages={buildProcessingStages({
+          activeStage: "processing",
+          outcome: "running",
+        })}
         onRequestCancel={() => setShowCancelDialog(true)}
       />
     ) : lifecycle === "FAILED" && error ? (
@@ -507,7 +572,8 @@ export function ReferenceToolWorkspace({
         error={{
           code: "PROCESSING_CANCELLED",
           title: "Processing cancelled",
-          message: "Your current processing operation was stopped. You can select your files and try again.",
+          message:
+            "Your current processing operation was stopped. You can select your files and try again.",
           recoverable: true,
         }}
         onRetry={() => clearFiles()}

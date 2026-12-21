@@ -55,7 +55,12 @@ import {
   TOOL_PROCESSING_HEADINGS,
   buildProcessingStages,
 } from "@/lib/processing/processing-state-machine";
-import { formatProcessingError, publicProcessingWarnings, validateCompressionTarget, validatePageRangeInput } from "@/lib/processing/error-messages";
+import {
+  formatProcessingError,
+  publicProcessingWarnings,
+  validateCompressionTarget,
+  validatePageRangeInput,
+} from "@/lib/processing/error-messages";
 import { inferStageIdFromMessage } from "@/lib/processing/processing-events";
 import { PDFPasswordDialog } from "@/components/security/password-dialog";
 import {
@@ -124,10 +129,20 @@ function createResultObjectUrl(res: PDFProcessResult): string | undefined {
 }
 
 function triggerIndividualDownload(file: PDFGeneratedFile): void {
-  triggerBrowserDownload(new Uint8Array(file.bytes), file.filename, file.mimeType);
+  triggerBrowserDownload(
+    new Uint8Array(file.bytes),
+    file.filename,
+    file.mimeType,
+  );
 }
 
-export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
+export function PdfToolWorkspace({
+  toolId,
+  preset,
+}: {
+  toolId: PdfToolId;
+  preset?: { target: number; unit: "kb" | "mb" };
+}) {
   const tool = getToolById(toolId);
   const {
     lifecycle,
@@ -156,11 +171,15 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
   const deviceLimits = React.useSyncExternalStore(
     subscribeDeviceSize,
     detectClientDeviceLimits,
-    getServerDeviceLimits
+    getServerDeviceLimits,
   );
   const [isRunning, setIsRunning] = React.useState(false);
-  const [runError, setRunError] = React.useState<ProcessingErrorInfo | null>(null);
-  const [previewFailedId, setPreviewFailedId] = React.useState<string | null>(null);
+  const [runError, setRunError] = React.useState<ProcessingErrorInfo | null>(
+    null,
+  );
+  const [previewFailedId, setPreviewFailedId] = React.useState<string | null>(
+    null,
+  );
   const [isCancelling, setIsCancelling] = React.useState(false);
   const [showCancelDialog, setShowCancelDialog] = React.useState(false);
   const [wasCancelled, setWasCancelled] = React.useState(false);
@@ -209,7 +228,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
   const [numStart, setNumStart] = React.useState(1);
   const [numFromPage, setNumFromPage] = React.useState(1);
   const [numToPage, setNumToPage] = React.useState<number | undefined>(
-    undefined
+    undefined,
   );
   const [numFormat, setNumFormat] =
     React.useState<PageNumberFormat>("page-n-of-total");
@@ -247,16 +266,22 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
     Record<string, Partial<CompressPdfFormState>>
   >({});
 
+  function resetPreset() {
+    if (preset) {
+      setCompressState(null);
+      setCompressPerFile({});
+    }
+  }
   const locationSearch = React.useSyncExternalStore(
     React.useCallback(() => () => {}, []),
     () => window.location.search,
-    () => ""
+    () => "",
   );
 
   const compressState = React.useMemo<CompressPdfFormState>(() => {
     if (compressOverride) return compressOverride;
     if (toolId === "compress-pdf") {
-      const parsed = parseCompressTargetQuery(locationSearch);
+      const parsed = preset ?? parseCompressTargetQuery(locationSearch);
       if (parsed) {
         return {
           ...DEFAULT_COMPRESS_PDF_STATE,
@@ -267,14 +292,14 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
       }
     }
     return DEFAULT_COMPRESS_PDF_STATE;
-  }, [compressOverride, toolId, locationSearch]);
+  }, [compressOverride, toolId, locationSearch, preset]);
 
   // Protect & Unlock PDF + Re-protect encrypted outputs
   const [protectState, setProtectState] = React.useState<ProtectPdfFormState>(
-    DEFAULT_PROTECT_PDF_STATE
+    DEFAULT_PROTECT_PDF_STATE,
   );
   const [unlockState, setUnlockState] = React.useState<UnlockPdfFormState>(
-    DEFAULT_UNLOCK_PDF_STATE
+    DEFAULT_UNLOCK_PDF_STATE,
   );
   const [reprotectEnabled, setReprotectEnabled] = React.useState(false);
   const [reprotectPassword, setReprotectPassword] = React.useState("");
@@ -289,7 +314,12 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
     setUnlockState((prev) => ({ ...prev, password: "" }));
     setReprotectPassword("");
     setReprotectEnabled(false);
-  }, [setProtectState, setUnlockState, setReprotectPassword, setReprotectEnabled]);
+  }, [
+    setProtectState,
+    setUnlockState,
+    setReprotectPassword,
+    setReprotectEnabled,
+  ]);
 
   React.useEffect(() => {
     initializeTool(toolId);
@@ -321,8 +351,8 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
     : undefined;
   const isFirstPdfLocked = Boolean(
     firstValidatedPdf &&
-      encryptionInfoByFileId[firstValidatedPdf.id]?.isEncrypted &&
-      !firstValidatedUnlockedBytes
+    encryptionInfoByFileId[firstValidatedPdf.id]?.isEncrypted &&
+    !firstValidatedUnlockedBytes,
   );
 
   // Inspect first PDF page count for visual page selectors
@@ -374,18 +404,29 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
   const inputLimits = getPdfToolInputLimits(tool, deviceLimits);
   const isMultiFile = tool.limits.maxFiles > 1;
   const selectedBytes = files.reduce((sum, file) => sum + file.sizeBytes, 0);
-  const selectedPagesCount = files.reduce((sum, file) => sum + (file.pageCount ?? 0), 0);
-  const byteCap = isMultiFile ? inputLimits.maxBatchSizeBytes : inputLimits.maxFileSizeBytes;
+  const selectedPagesCount = files.reduce(
+    (sum, file) => sum + (file.pageCount ?? 0),
+    0,
+  );
+  const byteCap = isMultiFile
+    ? inputLimits.maxBatchSizeBytes
+    : inputLimits.maxFileSizeBytes;
   const actionLabel = PDF_TOOL_COPY[toolId]?.action ?? tool.name;
   const canConfigure = files.length > 0;
   const showFilePanels = !isRunning && !processingResult;
 
   const hasUnlockedInput = Object.keys(unlockedBytesByFileId).length > 0;
-  const primaryEncInfo = files[0] ? encryptionInfoByFileId[files[0].id] : undefined;
+  const primaryEncInfo = files[0]
+    ? encryptionInfoByFileId[files[0].id]
+    : undefined;
   const isPrimaryEncrypted = Boolean(primaryEncInfo?.isEncrypted);
 
   const missingMergeFile = toolId === "merge-pdf" && files.length === 1;
-  const canRun = securityLifecycle === "VALIDATED" && files.length > 0 && !missingMergeFile && !isRunning;
+  const canRun =
+    securityLifecycle === "VALIDATED" &&
+    files.length > 0 &&
+    !missingMergeFile &&
+    !isRunning;
   const settingsIssues: Record<string, string | null> = {};
   const pageCount = effectivePrimaryPageCount || files[0]?.pageCount || 0;
   // The filename input and engine both normalize unsafe characters, so they
@@ -394,98 +435,213 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
 
   if (toolId === "merge-pdf") {
     for (const file of files) {
-      settingsIssues[`merge-range-${file.id}`] = validatePageRangeInput(perFileRanges[file.id] ?? "", file.pageCount ?? 0, { allowEmpty: true });
+      settingsIssues[`merge-range-${file.id}`] = validatePageRangeInput(
+        perFileRanges[file.id] ?? "",
+        file.pageCount ?? 0,
+        { allowEmpty: true },
+      );
     }
   }
   if (toolId === "split-pdf") {
-    if (splitMode === "custom-ranges") settingsIssues["pdf-page-range-input"] = validatePageRangeInput(rangesText, pageCount);
-    if (splitMode === "every-n-pages" && (!Number.isInteger(everyN) || everyN < 1 || everyN > 200)) {
+    if (splitMode === "custom-ranges")
+      settingsIssues["pdf-page-range-input"] = validatePageRangeInput(
+        rangesText,
+        pageCount,
+      );
+    if (
+      splitMode === "every-n-pages" &&
+      (!Number.isInteger(everyN) || everyN < 1 || everyN > 200)
+    ) {
       settingsIssues["split-every-n"] = "Enter a whole number from 1 to 200.";
     }
     if (splitMode === "selected-pages" && selectedPages.length === 0) {
-      settingsIssues["page-selection-message"] = "Select at least one page in the preview.";
+      settingsIssues["page-selection-message"] =
+        "Select at least one page in the preview.";
     }
   }
   if (toolId === "pdf-to-jpg" || toolId === "pdf-to-png") {
-    settingsIssues["pdf-page-range-input"] = validatePageRangeInput(renderRangesText, pageCount, { allowEmpty: true });
+    settingsIssues["pdf-page-range-input"] = validatePageRangeInput(
+      renderRangesText,
+      pageCount,
+      { allowEmpty: true },
+    );
   }
-  if ((toolId === "remove-pdf-pages" || toolId === "extract-pdf-pages") && selectedPages.length === 0) {
-    settingsIssues["page-selection-message"] = toolId === "remove-pdf-pages"
-      ? "Select the pages you want to remove." : "Select the pages you want to save.";
+  if (
+    (toolId === "remove-pdf-pages" || toolId === "extract-pdf-pages") &&
+    selectedPages.length === 0
+  ) {
+    settingsIssues["page-selection-message"] =
+      toolId === "remove-pdf-pages"
+        ? "Select the pages you want to remove."
+        : "Select the pages you want to save.";
   }
-  if (toolId === "remove-pdf-pages" && pageCount > 0 && selectedPages.length >= pageCount) {
-    settingsIssues["page-selection-message"] = "Keep at least one page. Deselect a page before continuing.";
+  if (
+    toolId === "remove-pdf-pages" &&
+    pageCount > 0 &&
+    selectedPages.length >= pageCount
+  ) {
+    settingsIssues["page-selection-message"] =
+      "Keep at least one page. Deselect a page before continuing.";
   }
   if (toolId === "organize-pdf" && !organizeOps.length) {
-    settingsIssues["page-selection-message"] = previewFailedId === files[0]?.id
-      ? "The page list couldn’t load. Choose another copy of the PDF to organize it."
-      : "Keep at least one page. Restore a page before continuing.";
+    settingsIssues["page-selection-message"] =
+      previewFailedId === files[0]?.id
+        ? "The page list couldn’t load. Choose another copy of the PDF to organize it."
+        : "Keep at least one page. Restore a page before continuing.";
   }
   if (toolId === "compress-pdf") {
-    const globalError = compressState.mode === "custom-target-size"
-      ? validateCompressionTarget(compressState.targetValue, compressState.targetUnit) : null;
+    const globalError =
+      compressState.mode === "custom-target-size"
+        ? validateCompressionTarget(
+            compressState.targetValue,
+            compressState.targetUnit,
+          )
+        : null;
     settingsIssues["target-size-input"] = globalError;
     for (const file of files) {
       const override = compressPerFile[file.id];
       if (!override) continue;
       const settings = { ...compressState, ...override };
       if (settings.mode === "custom-target-size") {
-        const error = validateCompressionTarget(settings.targetValue, settings.targetUnit);
-        if (error) settingsIssues["per-file-compression-message"] = `${file.name}: ${error}`;
+        const error = validateCompressionTarget(
+          settings.targetValue,
+          settings.targetUnit,
+        );
+        if (error)
+          settingsIssues["per-file-compression-message"] =
+            `${file.name}: ${error}`;
       }
     }
   }
   if (toolId === "protect-pdf") {
     const { minLength, maxLength, maxUtf8Bytes } = PROTECT_PDF_PASSWORD_POLICY;
-    if (primaryEncInfo?.requiresPassword && !protectState.existingPassword) settingsIssues["protect-existing-password"] = "Enter the PDF’s current password.";
-    if ([...protectState.userPassword].length < minLength || [...protectState.userPassword].length > maxLength) {
-      settingsIssues["protect-new-password"] = `Use a password with ${minLength} to ${maxLength} characters.`;
-    } else if (new TextEncoder().encode(protectState.userPassword).length > maxUtf8Bytes) {
-      settingsIssues["protect-new-password"] = "Use fewer characters or choose a shorter password.";
+    if (primaryEncInfo?.requiresPassword && !protectState.existingPassword)
+      settingsIssues["protect-existing-password"] =
+        "Enter the PDF’s current password.";
+    if (
+      [...protectState.userPassword].length < minLength ||
+      [...protectState.userPassword].length > maxLength
+    ) {
+      settingsIssues["protect-new-password"] =
+        `Use a password with ${minLength} to ${maxLength} characters.`;
+    } else if (
+      new TextEncoder().encode(protectState.userPassword).length > maxUtf8Bytes
+    ) {
+      settingsIssues["protect-new-password"] =
+        "Use fewer characters or choose a shorter password.";
     } else if (protectState.userPassword !== protectState.confirmPassword) {
-      settingsIssues["protect-confirm-password"] = "Enter the same password in both fields.";
+      settingsIssues["protect-confirm-password"] =
+        "Enter the same password in both fields.";
     }
   }
   if (toolId === "unlock-pdf" && isPrimaryEncrypted) {
-    if (primaryEncInfo?.requiresPassword && !unlockState.password) settingsIssues["unlock-pdf-password"] = "Enter the PDF’s current password.";
-    if (!unlockState.confirmAuthorized) settingsIssues["unlock-confirm-authorized"] = "Confirm that you have permission to unlock this PDF.";
+    if (primaryEncInfo?.requiresPassword && !unlockState.password)
+      settingsIssues["unlock-pdf-password"] =
+        "Enter the PDF’s current password.";
+    if (!unlockState.confirmAuthorized)
+      settingsIssues["unlock-confirm-authorized"] =
+        "Confirm that you have permission to unlock this PDF.";
   }
   if (reprotectEnabled) {
     const { minLength, maxLength, maxUtf8Bytes } = PROTECT_PDF_PASSWORD_POLICY;
     const length = [...reprotectPassword].length;
-    if (length < minLength || length > maxLength || new TextEncoder().encode(reprotectPassword).length > maxUtf8Bytes) {
-      settingsIssues["reprotect-password"] = `Use ${minLength}–${maxLength} characters and at most ${maxUtf8Bytes} UTF-8 bytes.`;
+    if (
+      length < minLength ||
+      length > maxLength ||
+      new TextEncoder().encode(reprotectPassword).length > maxUtf8Bytes
+    ) {
+      settingsIssues["reprotect-password"] =
+        `Use ${minLength}–${maxLength} characters and at most ${maxUtf8Bytes} UTF-8 bytes.`;
     }
   }
   if (toolId === "add-page-numbers") {
     const numberFields = [
-      ["num-start", numStart, 1, Number.MAX_SAFE_INTEGER, "Enter a whole starting number of 1 or higher."],
-      ["num-font-size", numSize, 6, 72, "Choose a font size between 6 and 72 points."],
-      ["num-from-page", numFromPage, 1, pageCount || Infinity, "Start from a page in the PDF."],
-      ["num-to-page", numToPage ?? (pageCount || 1), 1, pageCount || Infinity, "End on a page in the PDF."],
-      ["num-margin-x", numMarginX, 0, 144, "Enter a side margin between 0 and 144 points."],
-      ["num-margin-y", numMarginY, 0, 144, "Enter a top or bottom margin between 0 and 144 points."],
+      [
+        "num-start",
+        numStart,
+        1,
+        Number.MAX_SAFE_INTEGER,
+        "Enter a whole starting number of 1 or higher.",
+      ],
+      [
+        "num-font-size",
+        numSize,
+        6,
+        72,
+        "Choose a font size between 6 and 72 points.",
+      ],
+      [
+        "num-from-page",
+        numFromPage,
+        1,
+        pageCount || Infinity,
+        "Start from a page in the PDF.",
+      ],
+      [
+        "num-to-page",
+        numToPage ?? (pageCount || 1),
+        1,
+        pageCount || Infinity,
+        "End on a page in the PDF.",
+      ],
+      [
+        "num-margin-x",
+        numMarginX,
+        0,
+        144,
+        "Enter a side margin between 0 and 144 points.",
+      ],
+      [
+        "num-margin-y",
+        numMarginY,
+        0,
+        144,
+        "Enter a top or bottom margin between 0 and 144 points.",
+      ],
     ] as const;
     for (const [id, value, min, max, message] of numberFields) {
-      if (!Number.isFinite(value) || value < min || value > max ||
-          (["num-start", "num-from-page", "num-to-page"].includes(id) && !Number.isInteger(value))) {
+      if (
+        !Number.isFinite(value) ||
+        value < min ||
+        value > max ||
+        (["num-start", "num-from-page", "num-to-page"].includes(id) &&
+          !Number.isInteger(value))
+      ) {
         settingsIssues[id] = message;
       }
     }
-    if (numToPage !== undefined && numFromPage > numToPage && !settingsIssues["num-to-page"]) {
-      settingsIssues["num-to-page"] = "Choose an end page on or after the starting page.";
+    if (
+      numToPage !== undefined &&
+      numFromPage > numToPage &&
+      !settingsIssues["num-to-page"]
+    ) {
+      settingsIssues["num-to-page"] =
+        "Choose an end page on or after the starting page.";
     }
   }
 
   const firstIssue = Object.entries(settingsIssues).find(([, issue]) => issue);
   function issueAttributes(id: string) {
     const invalid = Boolean(settingsIssues[id]);
-    return { "aria-invalid": invalid || undefined, "aria-describedby": invalid ? `${id}-error` : undefined };
+    return {
+      "aria-invalid": invalid || undefined,
+      "aria-describedby": invalid ? `${id}-error` : undefined,
+    };
   }
 
   function inlineIssue(id: string) {
     const issue = settingsIssues[id];
-    return issue && <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-[#B91C1C] [overflow-wrap:anywhere]">{issue}</p>;
+    return (
+      issue && (
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="mt-1 text-sm text-[#B91C1C] [overflow-wrap:anywhere]"
+        >
+          {issue}
+        </p>
+      )
+    );
   }
 
   const pushOrganizeChange = (nextOps: OrganizePageOp[]) => {
@@ -560,7 +716,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
           bytes:
             unlockedBytesByFileId[f.id] ??
             new Uint8Array(await f.file.arrayBuffer()),
-        }))
+        })),
       );
 
       if (controller.signal.aborted || activeJobIdRef.current !== jobId) return;
@@ -569,8 +725,8 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
       if (toolId === "merge-pdf") {
         const cleanedRanges = Object.fromEntries(
           Object.entries(perFileRanges).filter(
-            ([, val]) => val.trim().length > 0
-          )
+            ([, val]) => val.trim().length > 0,
+          ),
         );
         settings = {
           outputFilename,
@@ -589,13 +745,13 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
       } else if (toolId === "compress-pdf") {
         const baseSettings = toPdfCompressionSettings(
           compressState,
-          outputFilename
+          outputFilename,
         );
         const perFileSettings = Object.fromEntries(
           Object.entries(compressPerFile).map(([fid, override]) => [
             fid,
             toPdfCompressionSettings({ ...compressState, ...override }),
-          ])
+          ]),
         );
         settings = {
           ...baseSettings,
@@ -651,8 +807,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
           orientation: imgOrientation,
           marginPreset: imgMargin,
           fitMode: imgFitMode,
-          backgroundColorHex:
-            toolId === "png-to-pdf" ? imgBgColor : undefined,
+          backgroundColorHex: toolId === "png-to-pdf" ? imgBgColor : undefined,
           outputFilename,
         };
       } else if (toolId === "pdf-to-jpg" || toolId === "pdf-to-png") {
@@ -694,25 +849,34 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
         // Report the selected file sizes even when validation removed attachments.
         res.originalTotalBytes = selectedBytes;
         for (const report of res.compressionReports ?? []) {
-          const file = files.find(item => item.id === report.fileId);
+          const file = files.find((item) => item.id === report.fileId);
           if (!file) continue;
           report.originalBytes = file.sizeBytes;
           if (res.encryptionApplied && res.outputs[0]) {
             const index = files.indexOf(file);
-            report.compressedBytes = res.outputs[index]?.bytes.length ?? report.compressedBytes;
+            report.compressedBytes =
+              res.outputs[index]?.bytes.length ?? report.compressedBytes;
             if (report.targetSizeBytes) {
-              report.targetAchieved = report.compressedBytes <= report.targetSizeBytes;
-              report.targetDifferenceBytes = report.compressedBytes - report.targetSizeBytes;
+              report.targetAchieved =
+                report.compressedBytes <= report.targetSizeBytes;
+              report.targetDifferenceBytes =
+                report.compressedBytes - report.targetSizeBytes;
             }
           }
           report.savedBytes = file.sizeBytes - report.compressedBytes;
-          report.reductionPercent = Number((100 * report.savedBytes / file.sizeBytes).toFixed(1));
+          report.reductionPercent = Number(
+            ((100 * report.savedBytes) / file.sizeBytes).toFixed(1),
+          );
         }
       }
       setEngineResult(res);
 
       // Clear short-lived password fields immediately after processing
-      if (toolId === "protect-pdf" || toolId === "unlock-pdf" || reprotectEnabled) {
+      if (
+        toolId === "protect-pdf" ||
+        toolId === "unlock-pdf" ||
+        reprotectEnabled
+      ) {
         clearSensitivePasswords();
       }
 
@@ -726,20 +890,20 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
             ? Math.round(
                 ((res.originalTotalBytes - res.generatedTotalBytes) /
                   res.originalTotalBytes) *
-                  1000
+                  1000,
               ) / 10
             : 0;
 
         const firstCompression = res.compressionReports?.[0];
         const targetSum =
           res.compressionReports?.every(
-            (r) => typeof r.targetSizeBytes === "number"
+            (r) => typeof r.targetSizeBytes === "number",
           ) && res.compressionReports.length === 1
             ? firstCompression?.targetSizeBytes
             : undefined;
         const targetAchievedAll =
           res.compressionReports?.every(
-            (r) => r.targetAchieved !== undefined
+            (r) => r.targetAchieved !== undefined,
           ) && res.compressionReports.length > 0
             ? res.compressionReports.every((r) => r.targetAchieved === true)
             : undefined;
@@ -755,7 +919,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
           outputFilename: primaryTarget?.filename ?? `${tool.slug}-output.pdf`,
           outputFormat: res.zipBundle
             ? "zip"
-            : primaryTarget?.mimeType.split("/")[1] ?? "pdf",
+            : (primaryTarget?.mimeType.split("/")[1] ?? "pdf"),
           isZipBundle: Boolean(res.zipBundle),
           isMockPreview: false,
           createdAt: now,
@@ -795,7 +959,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
 
   const togglePage = (p: number) => {
     setSelectedPages((prev) =>
-      prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]
+      prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p],
     );
   };
 
@@ -803,8 +967,22 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
   const rejectedFileNotices = rejectedFiles.length > 0 && (
     <section aria-label="Files that couldn’t be added" className="space-y-2">
       {rejectedFiles.map(({ id, name, issue }) => (
-        <ProcessingNotice key={id} {...issue} details={[{ label: "Selected file", value: name }, ...(issue.details ?? [])]}>
-          <Button variant="secondary" className="min-h-11" aria-label={`Dismiss error for ${name}`} onClick={() => dismissRejectedFile(id)}>Dismiss</Button>
+        <ProcessingNotice
+          key={id}
+          {...issue}
+          details={[
+            { label: "Selected file", value: name },
+            ...(issue.details ?? []),
+          ]}
+        >
+          <Button
+            variant="secondary"
+            className="min-h-11"
+            aria-label={`Dismiss error for ${name}`}
+            onClick={() => dismissRejectedFile(id)}
+          >
+            Dismiss
+          </Button>
         </ProcessingNotice>
       ))}
     </section>
@@ -812,43 +990,64 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
 
   const filePicker = (
     <FileDropzone
-        allowedFormats={tool.inputFormats}
-        maxFileSizeBytes={inputLimits.maxFileSizeBytes}
-        maxFiles={inputLimits.maxFiles}
-        limitsText={inputLimits.text}
-        multiple={isMultiFile}
-        selectionHint={toolId === "merge-pdf" ? "Choose two or more PDF files." : undefined}
-        hasFiles={files.length > 0}
-        onFilesSelected={(fileList) => {
-          setEngineResult(null);
-          setProcessingResult(null);
-          setRunError(null);
-          addFiles(fileList, { ...inputLimits, allowedFormats: tool.inputFormats });
-        }}
-      />
+      allowedFormats={tool.inputFormats}
+      maxFileSizeBytes={inputLimits.maxFileSizeBytes}
+      maxFiles={inputLimits.maxFiles}
+      limitsText={inputLimits.text}
+      multiple={isMultiFile}
+      selectionHint={
+        toolId === "merge-pdf" ? "Choose two or more PDF files." : undefined
+      }
+      hasFiles={files.length > 0}
+      onFilesSelected={(fileList) => {
+        setEngineResult(null);
+        setProcessingResult(null);
+        setRunError(null);
+        addFiles(fileList, {
+          ...inputLimits,
+          allowedFormats: tool.inputFormats,
+        });
+      }}
+    />
   );
 
   const leftPanel = (
     <>
       {files.length === 0 && filePicker}
       {rejectedFileNotices}
-      {missingMergeFile && <ProcessingNotice {...formatProcessingError("MINIMUM_FILES_REQUIRED")} severity="info" />}
+      {missingMergeFile && (
+        <ProcessingNotice
+          {...formatProcessingError("MINIMUM_FILES_REQUIRED")}
+          severity="info"
+        />
+      )}
       {previewFailedId === files[0]?.id && previewFailedId && (
-        <ProcessingNotice title="The page preview couldn’t load" message="Try choosing a fresh copy if you need to select individual pages." severity="warning" />
+        <ProcessingNotice
+          title="The page preview couldn’t load"
+          message="Try choosing a fresh copy if you need to select individual pages."
+          severity="warning"
+        />
       )}
 
       {files.length > 0 && (
         <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-bold text-[var(--color-heading)]">
-              {toolId === "merge-pdf" ? "Arrange files" : "Selected files"} ({files.length})
+              {toolId === "merge-pdf" ? "Arrange files" : "Selected files"} (
+              {files.length})
             </h2>
             <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)]">
               <span role="status">
-                {inputLimits.pageCap && files.every(file => file.pageCount !== undefined) && (
-                  <>Pages {selectedPagesCount}/{inputLimits.pageCap} · </>
-                )}
-                {selectedBytes < 0.01 * DECIMAL_MB ? "<0.01" : Number((selectedBytes / DECIMAL_MB).toFixed(2))}/{byteCap / DECIMAL_MB} MB
+                {inputLimits.pageCap &&
+                  files.every((file) => file.pageCount !== undefined) && (
+                    <>
+                      Pages {selectedPagesCount}/{inputLimits.pageCap} ·{" "}
+                    </>
+                  )}
+                {selectedBytes < 0.01 * DECIMAL_MB
+                  ? "<0.01"
+                  : Number((selectedBytes / DECIMAL_MB).toFixed(2))}
+                /{byteCap / DECIMAL_MB} MB
               </span>
               <button
                 type="button"
@@ -856,6 +1055,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                   setEngineResult(null);
                   setProcessingResult(null);
                   clearSensitivePasswords();
+                  resetPreset();
                   clearFiles();
                 }}
                 className="inline-flex items-center gap-1 rounded-[var(--radius-button)] border border-[#F5C2C2] bg-[#FFF5F5] px-2.5 min-h-11 text-xs font-medium text-[var(--color-primary-hover)] hover:bg-[var(--color-primary-light)] cursor-pointer"
@@ -896,7 +1096,6 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
       {lifecycle === "CLEANED_UP" && <CleanupStatus cleaned />}
       {error && <ProcessingErrorCard error={error} />}
 
-
       {firstValidatedPdf &&
         effectivePrimaryPdfBytes &&
         effectivePrimaryPageCount > 0 &&
@@ -911,7 +1110,10 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
             onTogglePage={togglePage}
             onSelectAll={() =>
               setSelectedPages(
-                Array.from({ length: effectivePrimaryPageCount }, (_, i) => i + 1)
+                Array.from(
+                  { length: effectivePrimaryPageCount },
+                  (_, i) => i + 1,
+                ),
               )
             }
             onClearSelection={() => setSelectedPages([])}
@@ -934,7 +1136,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                 Array.from({ length: effectivePrimaryPageCount }, (_, i) => ({
                   sourcePage: i + 1,
                   rotationDelta: 0,
-                }))
+                })),
               )
             }
           />
@@ -948,10 +1150,10 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
     outcome: isRunning
       ? "running"
       : wasCancelled
-      ? "cancelled"
-      : engineResult && !engineResult.success
-      ? "failed"
-      : "completed",
+        ? "cancelled"
+        : engineResult && !engineResult.success
+          ? "failed"
+          : "completed",
   });
 
   const statusArea = isRunning ? (
@@ -970,6 +1172,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
       onRetry={() => void handleRun()}
       onSelectAnotherFile={() => {
         setRunError(null);
+        resetPreset();
         clearFiles();
       }}
     />
@@ -982,6 +1185,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
       }}
       onSelectAnotherFile={() => {
         setWasCancelled(false);
+        resetPreset();
         clearFiles();
       }}
     />
@@ -994,13 +1198,16 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
       }}
       onChangeSettings={() => setEngineResult(null)}
       onSelectAnotherFile={() => {
-        document.querySelector<HTMLInputElement>("main input[type=file]")?.click();
+        document
+          .querySelector<HTMLInputElement>("main input[type=file]")
+          ?.click();
       }}
     />
   ) : processingResult && engineResult ? (
     <div className="space-y-4">
       <DownloadAdControllerView
         result={processingResult}
+        shareSource={engineResult?.zipBundle ?? engineResult?.outputs[0]}
         adEligible={tool.adEligible}
         onDownloaded={() => {}}
         onProcessAnother={() => {
@@ -1009,12 +1216,14 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
           clearSensitivePasswords();
           setOutputFilename("");
           setPerFileRanges({});
+          resetPreset();
           clearFiles();
         }}
         onCleanup={() => {
           setEngineResult(null);
           setProcessingResult(null);
           clearSensitivePasswords();
+          resetPreset();
           cleanup();
         }}
         onChangeSettings={() => {
@@ -1214,7 +1423,13 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
               <option value="selected-pages">Selected Pages</option>
             </select>
             {splitMode === "custom-ranges" && (
-              <PDFPageRangeInput id="pdf-page-range-input" value={rangesText} onChange={setRangesText} totalPages={pageCount} error={settingsIssues["pdf-page-range-input"]} />
+              <PDFPageRangeInput
+                id="pdf-page-range-input"
+                value={rangesText}
+                onChange={setRangesText}
+                totalPages={pageCount}
+                error={settingsIssues["pdf-page-range-input"]}
+              />
             )}
             {splitMode === "every-n-pages" && (
               <input
@@ -1277,7 +1492,9 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
           <div className="space-y-3 text-xs">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="num-start" className="mb-1 block font-semibold">Starting number</label>
+                <label htmlFor="num-start" className="mb-1 block font-semibold">
+                  Starting number
+                </label>
                 <input
                   id="num-start"
                   {...issueAttributes("num-start")}
@@ -1290,7 +1507,12 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                 {inlineIssue("num-start")}
               </div>
               <div>
-                <label htmlFor="num-font-size" className="mb-1 block font-semibold">Font size</label>
+                <label
+                  htmlFor="num-font-size"
+                  className="mb-1 block font-semibold"
+                >
+                  Font size
+                </label>
                 <input
                   id="num-font-size"
                   {...issueAttributes("num-font-size")}
@@ -1306,7 +1528,12 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="num-from-page" className="mb-1 block font-semibold">From page</label>
+                <label
+                  htmlFor="num-from-page"
+                  className="mb-1 block font-semibold"
+                >
+                  From page
+                </label>
                 <input
                   id="num-from-page"
                   {...issueAttributes("num-from-page")}
@@ -1320,7 +1547,12 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                 {inlineIssue("num-from-page")}
               </div>
               <div>
-                <label htmlFor="num-to-page" className="mb-1 block font-semibold">To page</label>
+                <label
+                  htmlFor="num-to-page"
+                  className="mb-1 block font-semibold"
+                >
+                  To page
+                </label>
                 <input
                   id="num-to-page"
                   {...issueAttributes("num-to-page")}
@@ -1340,7 +1572,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                 value={numFont}
                 onChange={(e) =>
                   setNumFont(
-                    e.target.value as "Helvetica" | "TimesRoman" | "Courier"
+                    e.target.value as "Helvetica" | "TimesRoman" | "Courier",
                   )
                 }
                 className="h-9 w-full rounded border border-[var(--color-input-border)] px-2"
@@ -1376,9 +1608,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
             <select
               aria-label="Position"
               value={numPos}
-              onChange={(e) =>
-                setNumPos(e.target.value as PageNumberPosition)
-              }
+              onChange={(e) => setNumPos(e.target.value as PageNumberPosition)}
               className="h-9 w-full rounded border border-[var(--color-input-border)] px-2"
             >
               <option value="bottom-center">Bottom Center</option>
@@ -1390,7 +1620,12 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
             </select>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="num-margin-x" className="mb-1 block font-semibold">Side margin (pt)</label>
+                <label
+                  htmlFor="num-margin-x"
+                  className="mb-1 block font-semibold"
+                >
+                  Side margin (pt)
+                </label>
                 <input
                   id="num-margin-x"
                   {...issueAttributes("num-margin-x")}
@@ -1404,7 +1639,12 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
                 {inlineIssue("num-margin-x")}
               </div>
               <div>
-                <label htmlFor="num-margin-y" className="mb-1 block font-semibold">Top or bottom margin (pt)</label>
+                <label
+                  htmlFor="num-margin-y"
+                  className="mb-1 block font-semibold"
+                >
+                  Top or bottom margin (pt)
+                </label>
                 <input
                   id="num-margin-y"
                   {...issueAttributes("num-margin-y")}
@@ -1427,7 +1667,9 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
               aria-label="Page size"
               value={imgPageSize}
               onChange={(e) =>
-                setImgPageSize(e.target.value as ImagesToPdfSettings["pageSize"])
+                setImgPageSize(
+                  e.target.value as ImagesToPdfSettings["pageSize"],
+                )
               }
               className="h-9 w-full rounded border border-[var(--color-input-border)] px-2"
             >
@@ -1443,7 +1685,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
               value={imgOrientation}
               onChange={(e) =>
                 setImgOrientation(
-                  e.target.value as ImagesToPdfSettings["orientation"]
+                  e.target.value as ImagesToPdfSettings["orientation"],
                 )
               }
               className="h-9 w-full rounded border border-[var(--color-input-border)] px-2"
@@ -1457,7 +1699,7 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
               value={imgMargin}
               onChange={(e) =>
                 setImgMargin(
-                  e.target.value as ImagesToPdfSettings["marginPreset"]
+                  e.target.value as ImagesToPdfSettings["marginPreset"],
                 )
               }
               className="h-9 w-full rounded border border-[var(--color-input-border)] px-2"
@@ -1513,7 +1755,10 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
             {toolId === "pdf-to-jpg" && (
               <>
                 <div>
-                  <label htmlFor="jpg-quality" className="mb-1 block font-semibold">
+                  <label
+                    htmlFor="jpg-quality"
+                    className="mb-1 block font-semibold"
+                  >
                     JPG quality ({jpgQuality}%)
                   </label>
                   <input
@@ -1595,9 +1840,20 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
           )}
 
         {inlineIssue("reprotect-password")}
-        {["page-selection-message", "per-file-compression-message"].map((id) => settingsIssues[id] && (
-          <p key={id} id={id} tabIndex={-1} role="alert" className="text-sm text-[#B91C1C] [overflow-wrap:anywhere]">{settingsIssues[id]}</p>
-        ))}
+        {["page-selection-message", "per-file-compression-message"].map(
+          (id) =>
+            settingsIssues[id] && (
+              <p
+                key={id}
+                id={id}
+                tabIndex={-1}
+                role="alert"
+                className="text-sm text-[#B91C1C] [overflow-wrap:anywhere]"
+              >
+                {settingsIssues[id]}
+              </p>
+            ),
+        )}
         <OutputFilenameInput
           value={outputFilename}
           error={filenameError}
@@ -1648,10 +1904,13 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
   return (
     <SecurityErrorBoundary>
       <WorkspaceLayout
+        embedded={Boolean(preset)}
         toolName={tool.name}
         toolSlug={tool.slug}
         statusArea={statusArea}
-        focusStatus={processingResult?.jobId ?? (isRunning ? "processing" : undefined)}
+        focusStatus={
+          processingResult?.jobId ?? (isRunning ? "processing" : undefined)
+        }
         leftPanel={showFilePanels ? leftPanel : null}
         rightPanel={showFilePanels && canConfigure ? rightPanel : null}
         mobileActionBar={mobileActionBar}
@@ -1668,7 +1927,9 @@ export function PdfToolWorkspace({ toolId }: { toolId: PdfToolId }) {
         errorMessage={passwordError}
         isVerifying={isVerifyingPassword}
         onSubmit={submitPasswordAttempt}
-        onCancel={() => { if (pendingPasswordFileId) removeFile(pendingPasswordFileId); }}
+        onCancel={() => {
+          if (pendingPasswordFileId) removeFile(pendingPasswordFileId);
+        }}
       />
     </SecurityErrorBoundary>
   );

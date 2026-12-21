@@ -10,14 +10,24 @@ import { Upload } from "lucide-react";
 const noopSubscribe = () => () => {};
 
 export function UploadLimits({ toolId }: { toolId: string }) {
-  const device = React.useSyncExternalStore(noopSubscribe, detectClientDeviceLimits, () => DEVICE_PROCESSING_LIMITS.desktop);
+  const device = React.useSyncExternalStore(
+    noopSubscribe,
+    detectClientDeviceLimits,
+    () => DEVICE_PROCESSING_LIMITS.desktop,
+  );
   const tool = getToolById(toolId);
   if (!tool) return null;
-  return <><span className="font-semibold">Device limits</span> · {getPdfToolInputLimits(tool,device).text}</>;
+  return (
+    <>
+      <span className="font-semibold">Device limits</span> ·{" "}
+      {getPdfToolInputLimits(tool, device).text}
+    </>
+  );
 }
 
 export function parseCompressTargetQuery(
-  search: string
+  search: string,
+  minBytes = 10_000,
 ): { target: number; unit: "kb" | "mb" } | null {
   if (!search) return null;
   const params = new URLSearchParams(search);
@@ -27,7 +37,7 @@ export function parseCompressTargetQuery(
   const targetNum = Number(rawTarget);
   if (!Number.isFinite(targetNum) || targetNum <= 0) return null;
   const bytes = rawUnit === "mb" ? targetNum * 1_000_000 : targetNum * 1_000;
-  if (bytes < 10_000 || bytes > 20_000_000) return null;
+  if (bytes < minBytes || bytes > 20_000_000) return null;
   return { target: targetNum, unit: rawUnit };
 }
 
@@ -43,11 +53,13 @@ export function WorkspaceLaunchButton({
   const search = React.useSyncExternalStore(
     noopSubscribe,
     () => window.location.search,
-    () => ""
+    () => "",
   );
 
   const parsedTarget =
-    slug === "compress-pdf" || slug === "compress-image" || slug === "resize-image"
+    slug === "compress-pdf" ||
+    slug === "compress-image" ||
+    slug === "resize-image"
       ? parseCompressTargetQuery(search)
       : null;
   const href = parsedTarget

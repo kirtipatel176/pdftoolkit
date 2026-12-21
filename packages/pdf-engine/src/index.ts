@@ -35,3 +35,4 @@ export * from "./processors/pdf-to-png";
 export * from "./processors/compress-pdf";
 export * from "./processors/protect-pdf";
 export * from "./processors/unlock-pdf";
+export * from "./studio";

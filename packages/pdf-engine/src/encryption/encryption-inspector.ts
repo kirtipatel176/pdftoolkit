@@ -32,7 +32,7 @@ export class PDFEncryptionInspector {
   static async inspectWithEngine(
     bytes: Uint8Array,
     password?: string,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<DetailedEncryptionReport> {
     const basic = await PDFEncryptionDetector.detect(bytes);
     if (basic.isEncrypted && !basic.supported) {
@@ -46,7 +46,9 @@ export class PDFEncryptionInspector {
       if (p.V >= 5 || p.bits >= 256) {
         algorithm = p.R === 5 ? "AES-256 (R5)" : "AES-256 (R6)";
       } else if (p.V === 4) {
-        algorithm = p.method.toLowerCase().includes("aes") ? "AES-128" : "RC4-128";
+        algorithm = p.method.toLowerCase().includes("aes")
+          ? "AES-128"
+          : "RC4-128";
       } else if (p.V > 0) {
         algorithm = `RC4-${p.bits || 40}`;
       }

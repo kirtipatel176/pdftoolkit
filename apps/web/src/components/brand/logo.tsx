@@ -7,10 +7,14 @@ interface BrandLogoProps {
   fullNavigation?: boolean;
 }
 
-export function BrandLogo({ className = "", fullNavigation = false }: BrandLogoProps) {
+export function BrandLogo({
+  className = "",
+  fullNavigation = false,
+}: BrandLogoProps) {
   const LogoLink = fullNavigation ? "a" : Link;
   return (
     <LogoLink
+      {...(fullNavigation ? {} : { prefetch: false })}
       href="/"
       className={`inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] rounded-md ${className}`}
       aria-label="PDFToolkit — Every file. Made simple."

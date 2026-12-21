@@ -3,7 +3,12 @@ import type {
   SecurityErrorCode,
   SecurityLimits,
 } from "@pdftoolkit/types";
-import { COMPRESSION_LIMITS, GLOBAL_PROCESSING_LIMITS, kbToBytes, SECURITY_LIMITS } from "./limits";
+import {
+  COMPRESSION_LIMITS,
+  GLOBAL_PROCESSING_LIMITS,
+  kbToBytes,
+  SECURITY_LIMITS,
+} from "./limits";
 
 export const PHASE3_SECURITY_LIMITS: SecurityLimits = SECURITY_LIMITS;
 

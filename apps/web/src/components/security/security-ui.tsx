@@ -97,8 +97,8 @@ export function SecurityInspectionPanel({
         isValidated
           ? "border-[var(--color-success)]/30 bg-[#F0FDF4]"
           : isRejected
-          ? "border-[var(--color-error)]/30 bg-[#FEF3F2]"
-          : "border-[var(--color-border)] bg-[var(--color-surface)]"
+            ? "border-[var(--color-error)]/30 bg-[#FEF3F2]"
+            : "border-[var(--color-border)] bg-[var(--color-surface)]"
       }`}
     >
       <div className="flex items-center gap-2 font-semibold text-[var(--color-heading)]">
@@ -122,8 +122,8 @@ export function SecurityInspectionPanel({
           {isValidated
             ? "Ready to process"
             : isRejected
-            ? "Rejected"
-            : securityState.replace(/_/g, " ")}
+              ? "Rejected"
+              : securityState.replace(/_/g, " ")}
         </span>
       </div>
 
@@ -131,7 +131,10 @@ export function SecurityInspectionPanel({
         <ul className="mt-2 space-y-1 text-[var(--color-warning)]">
           {warnings.map((w) => (
             <li key={w} className="flex items-start gap-1.5">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <AlertTriangle
+                className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                aria-hidden="true"
+              />
               <span>{w}</span>
             </li>
           ))}

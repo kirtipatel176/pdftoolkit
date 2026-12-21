@@ -5,6 +5,7 @@ import { COMPRESSION_LIMITS, DECIMAL_KB, DECIMAL_MB } from "@pdftoolkit/config";
 import type { SizeUnit } from "@pdftoolkit/types";
 
 interface TargetSizeInputProps {
+  minBytes?: number;
   value?: number;
   unit: SizeUnit;
   onValueChange: (val: number | undefined) => void;
@@ -13,6 +14,7 @@ interface TargetSizeInputProps {
 }
 
 export function TargetSizeInput({
+  minBytes = COMPRESSION_LIMITS.minTargetSizeBytes,
   value,
   unit,
   onValueChange,
@@ -32,7 +34,7 @@ export function TargetSizeInput({
         <input
           id="target-size-input"
           type="number"
-          min={COMPRESSION_LIMITS.minTargetSizeBytes / bytesPerUnit}
+          min={minBytes / bytesPerUnit}
           max={COMPRESSION_LIMITS.maxTargetSizeBytes / bytesPerUnit}
           step="any"
           value={value ?? ""}
@@ -54,13 +56,16 @@ export function TargetSizeInput({
         </select>
       </div>
       {error ? (
-        <p role="alert" className="text-xs font-medium text-[var(--color-error)]">
+        <p
+          role="alert"
+          className="text-xs font-medium text-[var(--color-error)]"
+        >
           {error}
         </p>
       ) : (
         <p className="text-[11px] text-[var(--color-muted)]">
-          Best-effort target (decimal units). Exact size cannot be guaranteed for
-          all files without quality loss.
+          Best-effort target (decimal units). Exact size cannot be guaranteed
+          for all files without quality loss.
         </p>
       )}
     </div>

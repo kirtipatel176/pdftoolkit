@@ -1,7 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
 import { PDFDocument, degrees } from "pdf-lib";
 import { unzipSync } from "fflate";
-import { DEVICE_PROCESSING_LIMITS, GLOBAL_PROCESSING_LIMITS } from "@pdftoolkit/config";
+import {
+  DEVICE_PROCESSING_LIMITS,
+  GLOBAL_PROCESSING_LIMITS,
+} from "@pdftoolkit/config";
 import {
   PDFProcessingRouter,
   QpdfEngineAdapter,
@@ -9,7 +12,10 @@ import {
   parsePageRanges,
 } from "@pdftoolkit/pdf-engine";
 
-async function makePdfBytes(pagesCount: number, initialRotation = 0): Promise<Uint8Array> {
+async function makePdfBytes(
+  pagesCount: number,
+  initialRotation = 0,
+): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   for (let i = 0; i < pagesCount; i++) {
     const page = doc.addPage([595, 842]);
@@ -24,17 +30,17 @@ async function makePdfBytes(pagesCount: number, initialRotation = 0): Promise<Ui
 // 1x1 valid PNG
 const TINY_PNG = Uint8Array.from(
   atob(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
   ),
-  (c) => c.charCodeAt(0)
+  (c) => c.charCodeAt(0),
 );
 
 // Minimal valid 1x1 baseline JPEG
 const TINY_JPG = Uint8Array.from(
   atob(
-    "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA="
+    "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=",
   ),
-  (c) => c.charCodeAt(0)
+  (c) => c.charCodeAt(0),
 );
 
 describe("Phase 4 PDF Engine (All 11 Tools)", () => {
@@ -58,7 +64,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
         ],
         deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
       },
-      { outputFilename: "merged.pdf" }
+      { outputFilename: "merged.pdf" },
     );
 
     expect(res.success).toBe(true);
@@ -69,10 +75,19 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
   });
 
   it("distinguishes the input page limit from the merged output limit", async () => {
-    const { maxPdfPagesPerFile, maxCombinedPdfPages } = GLOBAL_PROCESSING_LIMITS;
+    const { maxPdfPagesPerFile, maxCombinedPdfPages } =
+      GLOBAL_PROCESSING_LIMITS;
     const files = [
-      { id: "a", filename: "a.pdf", bytes: await makePdfBytes(maxPdfPagesPerFile) },
-      { id: "b", filename: "b.pdf", bytes: await makePdfBytes(maxCombinedPdfPages - maxPdfPagesPerFile + 1) },
+      {
+        id: "a",
+        filename: "a.pdf",
+        bytes: await makePdfBytes(maxPdfPagesPerFile),
+      },
+      {
+        id: "b",
+        filename: "b.pdf",
+        bytes: await makePdfBytes(maxCombinedPdfPages - maxPdfPagesPerFile + 1),
+      },
     ];
     const context = {
       jobId: "merge-boundary",
@@ -91,12 +106,17 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
     expect(withinLimit.success).toBe(true);
     expect(withinLimit.outputPageCount).toBe(maxCombinedPdfPages);
 
-    const constrained = await PDFProcessingRouter.execute({
-      ...context,
-      deviceLimits: DEVICE_PROCESSING_LIMITS.mobile,
-    }, {});
+    const constrained = await PDFProcessingRouter.execute(
+      {
+        ...context,
+        deviceLimits: DEVICE_PROCESSING_LIMITS.mobile,
+      },
+      {},
+    );
     expect(constrained.errorCode).toBe("PAGE_LIMIT_EXCEEDED");
-    expect(constrained.errorMessage).toContain(String(DEVICE_PROCESSING_LIMITS.mobile.maxPdfPagesPerFile));
+    expect(constrained.errorMessage).toContain(
+      String(DEVICE_PROCESSING_LIMITS.mobile.maxPdfPagesPerFile),
+    );
   });
 
   it("splits PDF by custom ranges and creates a valid ZIP bundle", async () => {
@@ -108,7 +128,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
         files: [{ id: "f1", filename: "doc.pdf", bytes: pdf }],
         deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
       },
-      { mode: "custom-ranges", rangesText: "1-2, 3-5" }
+      { mode: "custom-ranges", rangesText: "1-2, 3-5" },
     );
 
     expect(res.success).toBe(true);
@@ -129,7 +149,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
         files: [{ id: "f1", filename: "doc.pdf", bytes: pdf }],
         deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
       },
-      { angle: 90, targetPages: [1] }
+      { angle: 90, targetPages: [1] },
     );
 
     expect(res.success).toBe(true);
@@ -147,7 +167,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
         files: [{ id: "f1", filename: "doc.pdf", bytes: pdf }],
         deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
       },
-      { pagesToRemove: [2, 4] }
+      { pagesToRemove: [2, 4] },
     );
     expect(ok.success).toBe(true);
     expect(ok.outputPageCount).toBe(2);
@@ -159,7 +179,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
         files: [{ id: "f1", filename: "doc.pdf", bytes: pdf }],
         deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
       },
-      { pagesToRemove: [1, 2, 3, 4] }
+      { pagesToRemove: [1, 2, 3, 4] },
     );
     expect(failAll.success).toBe(false);
     expect(failAll.errorCode).toBe("EMPTY_OUTPUT_DOCUMENT");
@@ -174,7 +194,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
         files: [{ id: "f1", filename: "doc.pdf", bytes: pdf }],
         deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
       },
-      { pagesToExtract: [1, 3], mode: "separate-pdfs" }
+      { pagesToExtract: [1, 3], mode: "separate-pdfs" },
     );
     expect(sep.success).toBe(true);
     expect(sep.outputs).toHaveLength(2);
@@ -196,7 +216,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
           { sourcePage: 1, rotationDelta: 90 },
           { sourcePage: 1, rotationDelta: 0 },
         ],
-      }
+      },
     );
     expect(res.success).toBe(true);
     expect(res.outputPageCount).toBe(3);
@@ -223,7 +243,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
         marginX: 24,
         marginY: 20,
         position: "bottom-center",
-      }
+      },
     );
     expect(res.success).toBe(true);
     expect(res.outputPageCount).toBe(3);
@@ -243,7 +263,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
         marginPreset: "small",
         fitMode: "contain",
         outputFilename: "jpg-out.pdf",
-      }
+      },
     );
     expect(jpgRes.success).toBe(true);
     expect(jpgRes.outputPageCount).toBe(1);
@@ -261,7 +281,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
         marginPreset: "none",
         fitMode: "contain",
         outputFilename: "png-out.pdf",
-      }
+      },
     );
     expect(pngRes.success).toBe(true);
     expect(pngRes.outputPageCount).toBe(1);
@@ -277,7 +297,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
           width: 1,
           height: 1,
           bytes: format === "jpg" ? TINY_JPG : TINY_PNG,
-        }))
+        })),
       );
 
     const jpgRes = await PDFProcessingRouter.execute(
@@ -287,7 +307,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
         files: [{ id: "f1", filename: "doc.pdf", bytes: pdf }],
         deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
       },
-      { format: "jpg", dpi: 150, quality: 85 }
+      { format: "jpg", dpi: 150, quality: 85 },
     );
     expect(jpgRes.success).toBe(true);
     expect(jpgRes.outputs).toHaveLength(2);
@@ -300,7 +320,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
         files: [{ id: "f1", filename: "doc.pdf", bytes: pdf }],
         deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
       },
-      { format: "png", dpi: 150 }
+      { format: "png", dpi: 150 },
     );
     expect(pngRes.success).toBe(true);
     expect(pngRes.outputs).toHaveLength(2);
@@ -310,9 +330,13 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
   });
 
   it("rejects encrypted PDFs without bypassing encryption", async () => {
-    const encryptedStub = await QpdfEngineAdapter.encrypt(await makePdfBytes(1), {
-      userPassword: "DocumentPassword", ownerPassword: "OwnerPassword",
-    });
+    const encryptedStub = await QpdfEngineAdapter.encrypt(
+      await makePdfBytes(1),
+      {
+        userPassword: "DocumentPassword",
+        ownerPassword: "OwnerPassword",
+      },
+    );
 
     const res = await PDFProcessingRouter.execute(
       {
@@ -321,7 +345,7 @@ describe("Phase 4 PDF Engine (All 11 Tools)", () => {
         files: [{ id: "f1", filename: "locked.pdf", bytes: encryptedStub }],
         deviceLimits: DEVICE_PROCESSING_LIMITS.desktop,
       },
-      { angle: 90 }
+      { angle: 90 },
     );
 
     expect(res.success).toBe(false);

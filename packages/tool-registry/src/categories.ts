@@ -37,7 +37,8 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
     ],
     faqs: [
       {
-        question: "Are all PDF and image tools free to use without registration?",
+        question:
+          "Are all PDF and image tools free to use without registration?",
         answer:
           "Yes. Every enabled tool on PDFToolkit is free with no account, no subscription, and no watermarks.",
       },
@@ -57,7 +58,7 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
       "Merge, split, compress, convert, rotate, organize, and secure PDF documents directly in your browser.",
     seoTitle: "Free Online PDF Tools – Merge, Split, Compress | PDFToolkit",
     seoDescription:
-      "14 verified PDF tools including Merge PDF, Split PDF, Compress PDF, PDF to JPG, Unlock PDF, and Protect PDF.",
+      "19 verified PDF tools including Merge PDF, Split PDF, Compress PDF, PDF to JPG, Unlock PDF, and Protect PDF.",
     enabled: RELEASE_CONFIG.ENABLE_PDF_TOOLS,
     filter: (tool) => isToolEnabledForRelease(tool) && tool.category === "pdf",
     relatedCategories: ["organize-pdf-tools", "convert-pdf", "pdf-security"],
@@ -120,13 +121,18 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
     heading: "PDF Conversion Tools",
     description:
       "Convert PDF pages to crisp JPG or lossless PNG images, or combine JPG and PNG images into PDF.",
-    seoTitle: "Convert PDF Online Free – PDF to JPG, PNG & Image to PDF | PDFToolkit",
+    seoTitle:
+      "Convert PDF Online Free – PDF to JPG, PNG & Image to PDF | PDFToolkit",
     seoDescription:
       "Convert PDF to JPG, PDF to PNG, JPG to PDF, and PNG to PDF cleanly in your browser.",
     enabled: RELEASE_CONFIG.ENABLE_PDF_TOOLS,
     filter: (tool) =>
       isToolEnabledForRelease(tool) && tool.accentCategory === "conversion",
-    relatedCategories: ["organize-pdf-tools", "compress-pdf-tools", "pdf-security"],
+    relatedCategories: [
+      "organize-pdf-tools",
+      "compress-pdf-tools",
+      "pdf-security",
+    ],
     faqs: [
       {
         question: "Can I download multiple converted PDF pages at once?",
@@ -148,7 +154,11 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
     enabled: RELEASE_CONFIG.ENABLE_PDF_TOOLS,
     filter: (tool) =>
       isToolEnabledForRelease(tool) && tool.accentCategory === "security",
-    relatedCategories: ["pdf-tools", "compress-pdf-tools", "organize-pdf-tools"],
+    relatedCategories: [
+      "pdf-tools",
+      "compress-pdf-tools",
+      "organize-pdf-tools",
+    ],
     faqs: [
       {
         question: "Does PDFToolkit store my PDF password?",
@@ -164,11 +174,13 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
     heading: "Free Online Image Tools",
     description:
       "Compress, resize, crop, edit and convert images online using free image tools.",
-    seoTitle: "Free Online Image Tools – Compress, Resize & Convert | PDFToolkit",
+    seoTitle:
+      "Free Online Image Tools – Compress, Resize & Convert | PDFToolkit",
     seoDescription:
       "Compress, resize, crop, edit and convert JPG, PNG, and WebP images online for free in your browser.",
     enabled: RELEASE_CONFIG.ENABLE_IMAGE_TOOLS,
-    filter: (tool) => isToolEnabledForRelease(tool) && tool.category === "image",
+    filter: (tool) =>
+      isToolEnabledForRelease(tool) && tool.category === "image",
     relatedCategories: ["pdf-tools", "convert-pdf", "compress-pdf-tools"],
     faqs: [
       {
@@ -196,7 +208,8 @@ export const CATEGORY_PAGES: readonly CategoryPageDefinition[] = [
     description:
       "Prepare photos, signatures, and scanned documents for application portals.",
     seoTitle: "Application Form Tools | PDFToolkit",
-    seoDescription: "Application form utilities (scheduled for a future release).",
+    seoDescription:
+      "Application form utilities (scheduled for a future release).",
     enabled: RELEASE_CONFIG.ENABLE_APPLICATION_TOOLS,
     filter: (tool) =>
       isToolEnabledForRelease(tool) && tool.category === "application",
@@ -209,6 +222,8 @@ export function getEnabledCategories(): readonly CategoryPageDefinition[] {
   return CATEGORY_PAGES.filter((c) => c.enabled);
 }
 
-export function getCategoryBySlug(slug: string): CategoryPageDefinition | undefined {
+export function getCategoryBySlug(
+  slug: string,
+): CategoryPageDefinition | undefined {
   return CATEGORY_PAGES.find((c) => c.slug === slug && c.enabled);
 }

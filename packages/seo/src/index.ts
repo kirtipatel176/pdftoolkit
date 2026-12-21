@@ -185,7 +185,7 @@ export function buildOrganizationJsonLd(): Record<string, unknown> {
 }
 
 export function buildFaqJsonLd(
-  items: readonly { question: string; answer: string }[]
+  items: readonly { question: string; answer: string }[],
 ): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
@@ -202,7 +202,7 @@ export function buildFaqJsonLd(
 }
 
 export function buildBreadcrumbJsonLd(
-  items: readonly { name: string; path: string }[]
+  items: readonly { name: string; path: string }[],
 ): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
@@ -217,7 +217,7 @@ export function buildBreadcrumbJsonLd(
 }
 
 export function buildSoftwareAppJsonLd(
-  tool: ToolDefinition
+  tool: ToolDefinition,
 ): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
@@ -225,9 +225,10 @@ export function buildSoftwareAppJsonLd(
     name: `${tool.name} — ${DOMAIN_CONFIG.brandName}`,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any",
-    browserRequirements: tool.category === "pdf"
-      ? "Requires JavaScript and WebAssembly"
-      : "Requires JavaScript and browser image processing support",
+    browserRequirements:
+      tool.category === "pdf"
+        ? "Requires JavaScript and WebAssembly"
+        : "Requires JavaScript and browser image processing support",
     isAccessibleForFree: true,
     inLanguage: "en",
     url: `${DOMAIN_CONFIG.canonicalOrigin}/${tool.slug}/`,
@@ -265,7 +266,10 @@ export function buildArticleJsonLd(params: {
     inLanguage: "en",
     datePublished: params.publishedDate,
     dateModified: params.modifiedDate,
-    image: new URL(params.image ?? "/og-image.png", DOMAIN_CONFIG.canonicalOrigin).href,
+    image: new URL(
+      params.image ?? "/og-image.png",
+      DOMAIN_CONFIG.canonicalOrigin,
+    ).href,
     author: {
       "@type": "Organization",
       name: DOMAIN_CONFIG.brandName,
@@ -283,3 +287,4 @@ export function buildArticleJsonLd(params: {
     },
   };
 }
+export * from "./preset-pages";

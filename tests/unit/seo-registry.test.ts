@@ -18,23 +18,23 @@ import { TOOL_REGISTRY, getEnabledTools } from "@pdftoolkit/tool-registry";
 describe("Centralized SEO Registry & JSON-LD", () => {
   it("configures Homepage and Image Tools Hub SEO metadata", () => {
     expect(HOMEPAGE_SEO.title).toBe(
-      "PDFToolkit: Free Online PDF Tools, No File Upload"
+      "PDFToolkit: Free Online PDF Tools, No File Upload",
     );
     expect(HOMEPAGE_SEO.h1).toBe("Free Online PDF and Image Tools");
     expect(HOMEPAGE_SEO.description).toBe(
-      "Merge, split, compress and convert PDFs and images for free in your browser. No file uploads, sign-up or watermarks. Choose a tool to get started."
+      "Merge, split, compress and convert PDFs and images for free in your browser. No file uploads, sign-up or watermarks. Choose a tool to get started.",
     );
     expect(HOMEPAGE_SEO.canonicalUrl).toBe("https://pdftoolkit.in/");
     expect(IMAGE_TOOLS_HUB_SEO.h1).toBe("Free Online Image Tools");
     expect(IMAGE_TOOLS_HUB_SEO.canonicalUrl).toBe(
-      "https://pdftoolkit.in/image-tools/"
+      "https://pdftoolkit.in/image-tools/",
     );
   });
 
-  it("marks only the 23 verified tools (14 PDF + 9 P0 Image) as indexable with complete SEO fields", () => {
+  it("marks only the 40 verified tools as indexable with complete SEO fields", () => {
     expect(TOOL_SEO_REGISTRY).toHaveLength(TOOL_REGISTRY.length);
     const indexable = getIndexableToolSeoEntries();
-    expect(indexable).toHaveLength(23);
+    expect(indexable).toHaveLength(40);
 
     const publicDir = path.resolve(process.cwd(), "apps/web/public");
     const canonicalSet = new Set<string>();
@@ -70,9 +70,9 @@ describe("Centralized SEO Registry & JSON-LD", () => {
       expect(content?.securityPrivacyInfo.length).toBeGreaterThan(10);
     }
 
-    expect(canonicalSet.size).toBe(23);
-    expect(titleSet.size).toBe(23);
-    expect(h1Set.size).toBe(23);
+    expect(canonicalSet.size).toBe(40);
+    expect(titleSet.size).toBe(40);
+    expect(h1Set.size).toBe(40);
   });
 
   it("builds valid JSON-LD without fabricated ratings or reviews", () => {

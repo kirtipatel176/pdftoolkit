@@ -30,7 +30,8 @@ export function formatDecimalBytes(bytes: number): string {
 }
 
 const batchCap = mbToBytes(50);
-export const outputSizeLimit = (batchBytes: number) => Math.floor(batchBytes * 1.25);
+export const outputSizeLimit = (batchBytes: number) =>
+  Math.floor(batchBytes * 1.25);
 
 export const GLOBAL_PROCESSING_LIMITS: GlobalProcessingLimits = {
   maxPdfFileSizeBytes: mbToBytes(20),
@@ -86,7 +87,7 @@ export const DEVICE_PROCESSING_LIMITS: Record<
 };
 
 export function resolveCapabilityLimits(
-  profile: CapabilityProfile = {}
+  profile: CapabilityProfile = {},
 ): DeviceProcessingLimits {
   const {
     hardwareConcurrency = 4,
@@ -128,6 +129,7 @@ export const COMPRESSION_LIMITS = {
   maxFilesPerJob: 5,
   maxCombinedPages: 200,
   minTargetSizeBytes: kbToBytes(10),
+  minImageTargetSizeBytes: kbToBytes(5),
   maxTargetSizeBytes: mbToBytes(20),
   defaultTargetSizeBytes: kbToBytes(200),
   defaultIterations: 5,
@@ -162,8 +164,7 @@ export const VALIDATION_MESSAGES: Record<
   },
   PASSWORD_PROTECTED_PDF: {
     title: "Password-protected PDF",
-    message:
-      "This PDF is encrypted. Enter the document password to continue.",
+    message: "This PDF is encrypted. Enter the document password to continue.",
   },
   PDF_PASSWORD_REQUIRED: {
     title: "Password required",
@@ -241,11 +242,13 @@ export const VALIDATION_MESSAGES: Record<
   },
   PDF_COMPRESSION_FAILED: {
     title: "PDF compression failed",
-    message: "Unable to compress this PDF document. Please check the file and settings.",
+    message:
+      "Unable to compress this PDF document. Please check the file and settings.",
   },
   PDF_OPTIMIZER_UNAVAILABLE: {
     title: "PDF optimizer unavailable",
-    message: "The WebAssembly PDF optimization engine could not be initialized.",
+    message:
+      "The WebAssembly PDF optimization engine could not be initialized.",
   },
   PDF_ENCRYPTION_FAILED: {
     title: "PDF encryption failed",
@@ -257,7 +260,8 @@ export const VALIDATION_MESSAGES: Record<
   },
   WASM_INITIALIZATION_FAILED: {
     title: "Engine initialization failed",
-    message: "Could not initialize the browser PDF processing engine. Please reload and try again.",
+    message:
+      "Could not initialize the browser PDF processing engine. Please reload and try again.",
   },
   WORKER_EXECUTION_FAILED: {
     title: "Background processing error",
@@ -265,7 +269,8 @@ export const VALIDATION_MESSAGES: Record<
   },
   DOWNLOAD_FAILED: {
     title: "Download failed",
-    message: "Automatic download could not start. Use the Download Now button below.",
+    message:
+      "Automatic download could not start. Use the Download Now button below.",
   },
   ZIP_GENERATION_FAILED: {
     title: "ZIP creation failed",
@@ -273,8 +278,7 @@ export const VALIDATION_MESSAGES: Record<
   },
   SERVICE_UNAVAILABLE: {
     title: "Processing engine unavailable",
-    message:
-      "This tool's processing engine is not yet enabled.",
+    message: "This tool's processing engine is not yet enabled.",
   },
   IMAGE_LOAD_FAILED: {
     title: "Unable to decode image",
@@ -299,7 +303,8 @@ export const VALIDATION_MESSAGES: Record<
   },
   INVALID_CROP_AREA: {
     title: "Invalid crop area",
-    message: "The crop selection must be inside the image bounds and at least 1×1 pixels.",
+    message:
+      "The crop selection must be inside the image bounds and at least 1×1 pixels.",
   },
 };
 
@@ -325,10 +330,10 @@ export function validateBasicFile(
   options: {
     allowedFormats: readonly SupportedFormat[];
     maxFileSizeBytes: number;
-  }
+  },
 ): BasicFileCheckResult {
   const parts = file.name.toLowerCase().split(".");
-  const extension = parts.length > 1 ? parts[parts.length - 1] ?? "" : "";
+  const extension = parts.length > 1 ? (parts[parts.length - 1] ?? "") : "";
 
   const normalizedAllowed = options.allowedFormats.map((f) => f.toLowerCase());
   const formatMatch =

@@ -50,13 +50,11 @@ test("blocks actual launch actions and lets the user dismiss the error", async (
   doc.addPage();
   doc.catalog.set(PDFName.of("OpenAction"), doc.context.obj({ S: "Launch" }));
   await page.goto("/workspace/rotate-pdf/");
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "test.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from(await doc.save()),
-    });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "test.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await doc.save()),
+  });
   await expect(page.getByText(/This PDF can launch programs/)).toBeVisible();
   await page.getByRole("button", { name: /Dismiss error/ }).click();
   await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
@@ -72,13 +70,11 @@ test("owner-only PDF opens without prompting, and the download can be re-protect
     ownerPassword: "OwnerPass123",
   });
   await page.goto("/workspace/compress-pdf/");
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "owner.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from(original),
-    });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "owner.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(original),
+  });
   await expect(page.getByText("Selected files (1)")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByText(/Re-protect output/).click();

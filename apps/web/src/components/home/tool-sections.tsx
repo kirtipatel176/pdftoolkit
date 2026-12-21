@@ -71,7 +71,8 @@ export function ImageToolsHomeSection() {
             Image Tools
           </h2>
           <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-            Compress, resize, crop, and convert JPG, PNG, and WebP images right in your browser.
+            Compress, resize, crop, and convert JPG, PNG, and WebP images right
+            in your browser.
           </p>
         </div>
 
@@ -216,7 +217,8 @@ export function PlatformBenefitsSection() {
             Why use PDFToolkit
           </h2>
           <p className="mt-1.5 text-sm text-[var(--color-muted)]">
-            Engineered for fast everyday PDF and image work without trading away privacy.
+            Engineered for fast everyday PDF and image work without trading away
+            privacy.
           </p>
         </div>
 
@@ -265,11 +267,11 @@ export function AboutPlatformSection() {
               The PDF &amp; image toolkit built for speed and privacy
             </h2>
             <p className="mt-2 text-sm leading-6 text-[var(--color-body)] sm:text-base">
-              PDFToolkit brings {pdfCount} essential PDF tools and {imageCount} image
-              processing tools together in one clean browser-first workspace — from
-              merging and QPDF WebAssembly compression to image resizing, cropping,
-              and format conversion — with no accounts, no subscriptions, and no
-              permanent server storage.
+              PDFToolkit brings {pdfCount} essential PDF tools and {imageCount}{" "}
+              image processing tools together in one clean browser-first
+              workspace — from merging and QPDF WebAssembly compression to image
+              resizing, cropping, and format conversion — with no accounts, no
+              subscriptions, and no permanent server storage.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link

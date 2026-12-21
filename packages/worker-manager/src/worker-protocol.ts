@@ -4,14 +4,16 @@ export const workerValidationRequestSchema = z.object({
   jobId: z.string().min(1).max(100),
   type: z.literal("VALIDATE_FILE"),
   baseOrigin: z.string(),
-  deviceClass: z.enum(["mobile","tablet","desktop"]),
+  deviceClass: z.enum(["mobile", "tablet", "desktop"]),
   filename: z.string().min(1).max(300),
   allowedFormats: z.array(z.string()),
   maxFileSizeBytes: z.number().positive(),
   buffer: z.instanceof(ArrayBuffer),
 });
 
-export type WorkerValidationRequest = z.infer<typeof workerValidationRequestSchema>;
+export type WorkerValidationRequest = z.infer<
+  typeof workerValidationRequestSchema
+>;
 
 export interface WorkerValidationResponse {
   jobId: string;
@@ -30,7 +32,7 @@ export const workerPdfJobRequestSchema = z.object({
       filename: z.string().min(1).max(300),
       buffer: z.instanceof(ArrayBuffer),
       password: z.string().optional(),
-    })
+    }),
   ),
   deviceLimits: z.object({
     deviceClass: z.enum(["mobile", "tablet", "desktop"]),

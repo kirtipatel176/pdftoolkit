@@ -36,7 +36,7 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
           self.postMessage({ jobId, type: "PROGRESS", percent, stage });
         },
       },
-      settings
+      settings,
     );
 
     const transfer: Transferable[] = [];
@@ -53,7 +53,7 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
         type: "RESULT",
         payload: res,
       },
-      { transfer }
+      { transfer },
     );
   } catch (err) {
     self.postMessage({

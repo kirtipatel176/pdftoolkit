@@ -47,12 +47,20 @@ export function ProtectPdfPanel({
   const utf8Bytes = PDFPasswordManager.getUtf8ByteLength(value.userPassword);
   const length = [...value.userPassword].length;
   const unique = new Set(value.userPassword).size;
-  const strength = !length ? 0 : length < 8 || unique < 5 ? 1 : length < 12 || unique < 8 ? 2 : length < 16 ? 3 : 4;
+  const strength = !length
+    ? 0
+    : length < 8 || unique < 5
+      ? 1
+      : length < 12 || unique < 8
+        ? 2
+        : length < 16
+          ? 3
+          : 4;
   const validation =
     value.userPassword.length > 0 || value.confirmPassword.length > 0
       ? PDFPasswordManager.validateNewPassword(
           value.userPassword,
-          value.confirmPassword
+          value.confirmPassword,
         )
       : null;
 
@@ -141,13 +149,26 @@ export function ProtectPdfPanel({
             onClick={() => setShowPw((p) => !p)}
             className="absolute right-2.5 p-1 text-[var(--color-muted)] hover:text-[var(--color-heading)] cursor-pointer"
           >
-            {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {showPw ? (
+              <EyeOff className="h-4 w-4" />
+            ) : (
+              <Eye className="h-4 w-4" />
+            )}
           </button>
         </div>
         <p>Use 12 or more characters for stronger protection.</p>
         {length > 0 && (
           <div aria-live="polite" className="flex items-center gap-2">
-            <meter className="w-24" min={0} max={4} low={2} high={3} optimum={4} value={strength} aria-label="Estimated password strength" />
+            <meter
+              className="w-24"
+              min={0}
+              max={4}
+              low={2}
+              high={3}
+              optimum={4}
+              value={strength}
+              aria-label="Estimated password strength"
+            />
             <span>{["", "Weak", "Fair", "Good", "Strong"][strength]}</span>
           </div>
         )}
@@ -156,7 +177,8 @@ export function ProtectPdfPanel({
             Length: {length}/{PROTECT_PDF_PASSWORD_POLICY.maxLength} chars
           </span>
           <span>
-            Encoded: {utf8Bytes}/{PROTECT_PDF_PASSWORD_POLICY.maxUtf8Bytes} bytes
+            Encoded: {utf8Bytes}/{PROTECT_PDF_PASSWORD_POLICY.maxUtf8Bytes}{" "}
+            bytes
           </span>
         </div>
       </div>
@@ -182,11 +204,17 @@ export function ProtectPdfPanel({
           />
           <button
             type="button"
-            aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
+            aria-label={
+              showConfirm ? "Hide confirm password" : "Show confirm password"
+            }
             onClick={() => setShowConfirm((p) => !p)}
             className="absolute right-2.5 p-1 text-[var(--color-muted)] hover:text-[var(--color-heading)] cursor-pointer"
           >
-            {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {showConfirm ? (
+              <EyeOff className="h-4 w-4" />
+            ) : (
+              <Eye className="h-4 w-4" />
+            )}
           </button>
         </div>
       </div>
@@ -248,11 +276,7 @@ export function ProtectPdfPanel({
                   permissions: {
                     ...value.permissions,
                     modify: e.target.value as
-                      | "none"
-                      | "assembly"
-                      | "form"
-                      | "annotate"
-                      | "all",
+                      "none" | "assembly" | "form" | "annotate" | "all",
                   },
                 })
               }

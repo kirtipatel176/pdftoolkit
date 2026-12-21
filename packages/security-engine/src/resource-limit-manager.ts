@@ -42,7 +42,7 @@ export class PDFResourceLimitManager {
   static validateRenderPixels(
     width: number,
     height: number,
-    pageCount: number
+    pageCount: number,
   ): { allowed: boolean; reason?: string } {
     const perPage = width * height;
     if (perPage > PHASE3_SECURITY_LIMITS.maxRenderedPixelsPerPage) {
@@ -51,7 +51,10 @@ export class PDFResourceLimitManager {
         reason: "Rendered page exceeds 20 megapixel limit.",
       };
     }
-    if (perPage * pageCount > PHASE3_SECURITY_LIMITS.maxTotalRenderedPixelsPerJob) {
+    if (
+      perPage * pageCount >
+      PHASE3_SECURITY_LIMITS.maxTotalRenderedPixelsPerJob
+    ) {
       return {
         allowed: false,
         reason: "Total rendered pixels for job exceed 200 megapixel limit.",

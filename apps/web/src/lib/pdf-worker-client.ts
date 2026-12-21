@@ -1,6 +1,9 @@
 "use client";
 
-import type { PDFProcessContext, PDFProcessResult } from "@pdftoolkit/pdf-engine";
+import type {
+  PDFProcessContext,
+  PDFProcessResult,
+} from "@pdftoolkit/pdf-engine";
 import {
   PDFAdvancedWorkerManager,
   type WorkerPdfJobResponse,
@@ -9,24 +12,24 @@ import {
 const sharedWorkerManager = new PDFAdvancedWorkerManager(1);
 
 function createWorkerForTool(
-  toolId: "compress-pdf" | "protect-pdf" | "unlock-pdf"
+  toolId: "compress-pdf" | "protect-pdf" | "unlock-pdf",
 ): Worker | null {
   if (typeof Worker === "undefined") return null;
   if (toolId === "compress-pdf") {
     return new Worker(
       new URL("../workers/pdf-compression.worker.ts", import.meta.url),
-      { type: "module" }
+      { type: "module" },
     );
   }
   if (toolId === "protect-pdf") {
     return new Worker(
       new URL("../workers/pdf-encryption.worker.ts", import.meta.url),
-      { type: "module" }
+      { type: "module" },
     );
   }
   return new Worker(
     new URL("../workers/pdf-decryption.worker.ts", import.meta.url),
-    { type: "module" }
+    { type: "module" },
   );
 }
 
@@ -37,7 +40,7 @@ function createWorkerForTool(
  */
 export async function executePdfJobInWorker(
   ctx: PDFProcessContext,
-  settings: Record<string, unknown>
+  settings: Record<string, unknown>,
 ): Promise<PDFProcessResult> {
   const toolId = ctx.toolId;
   const isAdvancedWorkerTool =
@@ -77,7 +80,7 @@ export async function executePdfJobInWorker(
 
     const failWith = (
       errorCode: PDFProcessResult["errorCode"],
-      errorMessage: string
+      errorMessage: string,
     ) => {
       finish({
         jobId: ctx.jobId,
@@ -113,17 +116,19 @@ export async function executePdfJobInWorker(
       timeoutMs,
       () => {
         failWith(
-          toolId === "compress-pdf" ? "COMPRESSION_TIMEOUT" : "PROCESSING_TIMEOUT",
-          `Processing exceeded the ${ctx.deviceLimits.maxProcessingDurationSeconds}-second limit.`
+          toolId === "compress-pdf"
+            ? "COMPRESSION_TIMEOUT"
+            : "PROCESSING_TIMEOUT",
+          `Processing exceeded the ${ctx.deviceLimits.maxProcessingDurationSeconds}-second limit.`,
         );
-      }
+      },
     );
 
     if (!registered) {
       worker.terminate();
       failWith(
         "WORKER_EXECUTION_FAILED",
-        "Another processing job is already active. Wait for it to complete or cancel it."
+        "Another processing job is already active. Wait for it to complete or cancel it.",
       );
       return;
     }
@@ -139,8 +144,9 @@ export async function executePdfJobInWorker(
 
       if (msg.type === "ERROR") {
         failWith(
-          (msg.errorCode as PDFProcessResult["errorCode"]) ?? "WORKER_EXECUTION_FAILED",
-          msg.errorMessage
+          (msg.errorCode as PDFProcessResult["errorCode"]) ??
+            "WORKER_EXECUTION_FAILED",
+          msg.errorMessage,
         );
         return;
       }
@@ -153,7 +159,7 @@ export async function executePdfJobInWorker(
     worker.onerror = () => {
       failWith(
         "WORKER_EXECUTION_FAILED",
-        "The background processing worker stopped unexpectedly. Please try again."
+        "The background processing worker stopped unexpectedly. Please try again.",
       );
     };
 
@@ -178,7 +184,7 @@ export async function executePdfJobInWorker(
         reprotectPassword: ctx.reprotectPassword,
         settings,
       },
-      payloadFiles.map((f) => f.buffer)
+      payloadFiles.map((f) => f.buffer),
     );
   });
 }

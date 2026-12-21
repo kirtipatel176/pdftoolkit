@@ -3,7 +3,10 @@
 import * as React from "react";
 import { AlertTriangle, SlidersHorizontal } from "lucide-react";
 import { COMPRESSION_LIMITS, kbToBytes, mbToBytes } from "@pdftoolkit/config";
-import type { PdfCompressionSettings, PdfRenderDpiOption } from "@pdftoolkit/pdf-engine";
+import type {
+  PdfCompressionSettings,
+  PdfRenderDpiOption,
+} from "@pdftoolkit/pdf-engine";
 import type { CompressionMode, SizeUnit } from "@pdftoolkit/types";
 import { CompressionModeSelector } from "@/components/settings/compression-mode";
 import { TargetSizeInput } from "@/components/settings/target-size-input";
@@ -15,16 +18,8 @@ import {
 } from "@/components/settings/output-format";
 import { AdvancedSettingsAccordion } from "@/components/settings/advanced-settings";
 
-const TARGET_PRESETS: ReadonlyArray<{ label: string; value: number; unit: SizeUnit }> = [
-  { label: "50 KB", value: 50, unit: "KB" },
-  { label: "100 KB", value: 100, unit: "KB" },
-  { label: "200 KB", value: 200, unit: "KB" },
-  { label: "300 KB", value: 300, unit: "KB" },
-  { label: "500 KB", value: 500, unit: "KB" },
-  { label: "1 MB", value: 1, unit: "MB" },
-  { label: "2 MB", value: 2, unit: "MB" },
-  { label: "5 MB", value: 5, unit: "MB" },
-];
+import { pdfTargets, fileSize } from "@pdftoolkit/tool-registry";
+const TARGET_PRESETS = pdfTargets.map((t) => fileSize(t.maxKB!));
 
 export interface CompressPdfFormState {
   mode: CompressionMode;
@@ -66,7 +61,7 @@ export const DEFAULT_COMPRESS_PDF_STATE: CompressPdfFormState = {
 
 export function toPdfCompressionSettings(
   state: CompressPdfFormState,
-  outputFilename?: string
+  outputFilename?: string,
 ): PdfCompressionSettings {
   const targetSizeBytes =
     state.mode === "custom-target-size" && state.targetValue !== undefined
@@ -103,7 +98,7 @@ interface CompressPdfPanelProps {
   perFileOverrides?: Record<string, Partial<CompressPdfFormState>>;
   onPerFileOverrideChange?: (
     fileId: string,
-    patch: Partial<CompressPdfFormState>
+    patch: Partial<CompressPdfFormState>,
   ) => void;
 }
 
@@ -195,7 +190,8 @@ export function CompressPdfPanel({
         </div>
       )}
 
-      {(value.mode === "advanced-manual" || value.mode === "custom-target-size") && (
+      {(value.mode === "advanced-manual" ||
+        value.mode === "custom-target-size") && (
         <AdvancedSettingsAccordion
           title="Compression Parameters"
           defaultOpen={value.mode === "advanced-manual"}
@@ -205,7 +201,9 @@ export function CompressPdfPanel({
               <QualitySlider
                 label="Embedded Image Quality"
                 value={value.imageQuality}
-                onChange={(imageQuality) => onChange({ ...value, imageQuality })}
+                onChange={(imageQuality) =>
+                  onChange({ ...value, imageQuality })
+                }
               />
               <DPISelector
                 value={value.imageDpi}
@@ -245,14 +243,19 @@ export function CompressPdfPanel({
                     }
                     className="accent-[var(--color-primary)]"
                   />
-                  <span>Compress PDF streams &amp; generate object streams</span>
+                  <span>
+                    Compress PDF streams &amp; generate object streams
+                  </span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer min-h-[32px]">
                   <input
                     type="checkbox"
                     checked={value.removeUnusedObjects}
                     onChange={(e) =>
-                      onChange({ ...value, removeUnusedObjects: e.target.checked })
+                      onChange({
+                        ...value,
+                        removeUnusedObjects: e.target.checked,
+                      })
                     }
                     className="accent-[var(--color-primary)]"
                   />
@@ -263,7 +266,10 @@ export function CompressPdfPanel({
                     type="checkbox"
                     checked={value.deduplicateResources}
                     onChange={(e) =>
-                      onChange({ ...value, deduplicateResources: e.target.checked })
+                      onChange({
+                        ...value,
+                        deduplicateResources: e.target.checked,
+                      })
                     }
                     className="accent-[var(--color-primary)]"
                   />
@@ -279,7 +285,9 @@ export function CompressPdfPanel({
           />
           <MetadataRemovalToggle
             checked={value.removeMetadata}
-            onChange={(removeMetadata) => onChange({ ...value, removeMetadata })}
+            onChange={(removeMetadata) =>
+              onChange({ ...value, removeMetadata })
+            }
           />
 
           <div className="rounded border border-[var(--color-border)] bg-[var(--color-background)] p-2.5 space-y-1.5 text-xs">
@@ -296,13 +304,14 @@ export function CompressPdfPanel({
                 className="mt-0.5 accent-[var(--color-primary)]"
               />
               <span className="text-[var(--color-heading)] font-medium">
-                Allow optional rasterized compression fallback (explicit consent)
+                Allow optional rasterized compression fallback (explicit
+                consent)
               </span>
             </label>
             <p className="text-[11px] text-[var(--color-muted)] pl-5">
               Off by default. Only used if Maximum Compression yields minimal
-              reduction; converts pages to JPEG images and removes searchable text,
-              links, and form fields.
+              reduction; converts pages to JPEG images and removes searchable
+              text, links, and form fields.
             </p>
           </div>
         </AdvancedSettingsAccordion>

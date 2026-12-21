@@ -5,12 +5,12 @@ export const FAQ_ITEMS: readonly { question: string; answer: string }[] = [
   {
     question: "Is PDFToolkit completely free to use?",
     answer:
-      "Yes. All 14 PDF tools on PDFToolkit are free with no registration, no subscriptions, and no watermarks. Labelled ads on public pages help fund the tools. Processing and downloads take place in an ad-free workspace.",
+      "Yes. All PDF tools on PDFToolkit are free with no registration, no subscriptions, and no watermarks. Labelled ads on public pages help fund the tools. Processing and downloads take place in an ad-free workspace.",
   },
   {
     question: "Are my PDF files uploaded or stored on your servers?",
     answer:
-      "No permanent document storage exists. All 14 PDF tools process your files locally inside your browser using JavaScript, Web Workers, PDF.js, pdf-lib, and QPDF WebAssembly.",
+      "No permanent document storage exists. All PDF tools process your files locally inside your browser using JavaScript, Web Workers, PDF.js, pdf-lib, and QPDF WebAssembly.",
   },
   {
     question: "What are the file size and page limits?",
@@ -38,7 +38,8 @@ export function FaqSection() {
             Frequently Asked Questions
           </h2>
           <p className="mt-1 text-sm text-[var(--color-body)]">
-            Answers about privacy, browser-first limits, and how PDFToolkit works.
+            Answers about privacy, browser-first limits, and how PDFToolkit
+            works.
           </p>
 
           <div className="mt-6 space-y-3">
