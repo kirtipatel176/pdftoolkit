@@ -134,6 +134,15 @@ export function Footer() {
               <li>
                 <Link
                   prefetch={false}
+                  href="/guides/"
+                  className="hover:text-[var(--color-primary)]"
+                >
+                  PDF and image guides
+                </Link>
+              </li>
+              <li>
+                <Link
+                  prefetch={false}
                   href="/about/"
                   className="hover:text-[var(--color-primary)]"
                 >

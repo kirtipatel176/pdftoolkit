@@ -50,10 +50,10 @@ export type {
 };
 
 export const HOMEPAGE_SEO = {
-  title: "PDFToolkit: Free Online PDF Tools, No File Upload",
+  title: "PDFToolkit – Free Online PDF & Image Tools",
   h1: "Free Online PDF and Image Tools",
   description:
-    "Merge, split, compress and convert PDFs and images for free in your browser. No file uploads, sign-up or watermarks. Choose a tool to get started.",
+    "Merge PDFs, split pages or compress a PDF to a target size in KB. Resize photos and signatures for online forms. Files stay in your browser. No sign-up.",
   canonicalUrl: `${DOMAIN_CONFIG.canonicalOrigin}/`,
   siteName: DOMAIN_CONFIG.brandName,
   ogImage: "/og-image.png",

@@ -252,7 +252,7 @@ export const PRESET_CATALOG = targets.map((target) => {
           ? "signature-resizer"
           : "exam-photo-signature-resizer",
     ],
-    lastModified: "2026-12-11",
+    lastModified: pdf ? "2026-12-28" : "2026-12-22",
     aspectRatio:
       target.width && target.height ? target.width / target.height : undefined,
   };

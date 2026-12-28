@@ -1563,23 +1563,30 @@ export const TOOL_SEO_REGISTRY: readonly ToolSeoRegistryEntry[] =
       implementationStatus: tool.status,
       verificationStatus: tool.verificationStatus ?? "pending",
       indexingEligibility: indexable,
-      lastModified: STUDIO_TOOLS.some((s) => s.id === tool.id)
-        ? "2026-12-21"
-        : !indexable
-          ? LAST_MEANINGFUL_SEO_UPDATE
-          : [
-                "compress-image",
-                "resize-image",
-                "compress-pdf",
-                "merge-pdf",
-                "split-pdf",
-                "jpg-to-pdf",
-                "pdf-to-jpg",
-                "unlock-pdf",
-                "protect-pdf",
-              ].includes(tool.id)
-            ? "2026-12-21"
-            : "2026-12-16",
+      lastModified: [
+        "compress-pdf",
+        "extract-pdf-pages",
+        "rotate-pdf",
+        "add-page-numbers",
+      ].includes(tool.id)
+        ? "2026-12-28"
+        : STUDIO_TOOLS.some((s) => s.id === tool.id)
+          ? "2026-12-21"
+          : !indexable
+            ? LAST_MEANINGFUL_SEO_UPDATE
+            : [
+                  "compress-image",
+                  "resize-image",
+                  "compress-pdf",
+                  "merge-pdf",
+                  "split-pdf",
+                  "jpg-to-pdf",
+                  "pdf-to-jpg",
+                  "unlock-pdf",
+                  "protect-pdf",
+                ].includes(tool.id)
+              ? "2026-12-21"
+              : "2026-12-16",
     };
   });
 

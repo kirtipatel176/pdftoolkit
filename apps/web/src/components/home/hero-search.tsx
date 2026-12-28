@@ -4,7 +4,11 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search, X } from "lucide-react";
-import { getEnabledTools, searchTools } from "@pdftoolkit/tool-registry";
+import {
+  getCompressionPresetsByType,
+  getEnabledTools,
+  searchTools,
+} from "@pdftoolkit/tool-registry";
 import type { ToolDefinition } from "@pdftoolkit/types";
 import { useHomeStore, type PdfNavFilter } from "@/stores/home-store";
 import { ToolCard } from "@/components/tools/tool-card";
@@ -18,11 +22,11 @@ const ROTATING_PLACEHOLDERS = [
   "Unlock or protect PDF with AES-256...",
 ] as const;
 
-const QUICK_SUGGESTIONS = [
-  { label: "Merge PDF", query: "merge pdf" },
-  { label: "Compress 200 KB", query: "compress 200 kb" },
-  { label: "PDF to JPG", query: "pdf to jpg" },
-  { label: "Resize Image", query: "resize image" },
+const QUICK_LINKS = [
+  { label: "Compress PDF to 100 KB", href: "/compress-pdf-to-100kb/" },
+  { label: "Merge PDFs", href: "/merge-pdf/" },
+  { label: "Resize photo to 50 KB", href: "/resize-image-to-50kb/" },
+  { label: "Resize signature to 20 KB", href: "/resize-signature-to-20kb/" },
 ] as const;
 
 function matchesHomeGroup(tool: ToolDefinition, group: PdfNavFilter): boolean {
@@ -124,21 +128,11 @@ export function HeroSearch({ heading }: { heading: string }) {
   const isFiltering =
     searchQuery.trim().length > 0 || selectedCategory !== "all";
 
-  const filteredTools = React.useMemo(() => {
-    const matches = searchTools(searchQuery, "all");
-    return matches.filter((t) => matchesHomeGroup(t, selectedCategory));
-  }, [searchQuery, selectedCategory]);
-
-  const dropdownTools = React.useMemo(() => {
-    if (searchQuery.trim().length === 0) return [];
-    return filteredTools.slice(0, 6);
-  }, [filteredTools, searchQuery]);
-
   const targetPresetHint = React.useMemo(() => {
     const match = searchQuery
       .trim()
       .toLowerCase()
-      .match(/\b(\d+)\s*(kb|mb)\b/);
+      .match(/(?:^|[^\d.,])(\d+(?:\.\d+)?)\s*(kb|mb)\b/);
     if (!match) return null;
     const val = Number(match[1]);
     const unit = match[2] as "kb" | "mb";
@@ -146,8 +140,34 @@ export function HeroSearch({ heading }: { heading: string }) {
     if (bytes < 10_000 || bytes > 20_000_000) return null;
     const wantsImage = /\b(image|photo|jpg|jpeg|png|webp)\b/i.test(searchQuery);
     const wantsPdf = /\bpdf\b/i.test(searchQuery);
-    return { val, unit, wantsImage, wantsPdf };
+    const preset = getCompressionPresetsByType("pdf").find(
+      (p) => p.targetSizeBytes === bytes && p.status === "available",
+    );
+    const pdfHref = preset
+      ? "/" + preset.slug + "/"
+      : "/compress-pdf/?target=" + val + "&unit=" + unit;
+    return { val, unit, wantsImage, wantsPdf, pdfHref };
   }, [searchQuery]);
+
+  const pdfTarget =
+    targetPresetHint?.wantsPdf && !targetPresetHint.wantsImage
+      ? targetPresetHint
+      : null;
+
+  const filteredTools = React.useMemo(() => {
+    if (pdfTarget) {
+      return enabledTools.filter(
+        (t) => t.id === "compress-pdf" && matchesHomeGroup(t, selectedCategory),
+      );
+    }
+    const matches = searchTools(searchQuery, "all");
+    return matches.filter((t) => matchesHomeGroup(t, selectedCategory));
+  }, [enabledTools, searchQuery, selectedCategory, pdfTarget]);
+
+  const dropdownTools = React.useMemo(() => {
+    if (searchQuery.trim().length === 0) return [];
+    return filteredTools.slice(0, 6);
+  }, [filteredTools, searchQuery]);
 
   return (
     <section className="bg-[var(--color-background)] pt-7 pb-5 sm:pt-12 sm:pb-8">
@@ -161,14 +181,18 @@ export function HeroSearch({ heading }: { heading: string }) {
           </h1>
 
           <p className="mt-3 text-base leading-6 text-[var(--color-body)] sm:text-lg sm:leading-7">
-            Free online PDF and image tools to merge, compress, split, resize,
-            crop, and convert your files. No registration required.
+            Merge documents, shrink a PDF for an upload or resize a photo for a
+            form. Your files stay on your device. No sign-up required.
           </p>
 
           <div ref={searchBoxRef} className="relative mx-auto mt-6 max-w-2xl">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                if (pdfTarget && dropdownTools.length === 1) {
+                  window.location.assign(pdfTarget.pdfHref);
+                  return;
+                }
                 const highlightedTool =
                   activeIndex >= 0 ? dropdownTools[activeIndex] : undefined;
                 if (highlightedTool) {
@@ -307,7 +331,8 @@ export function HeroSearch({ heading }: { heading: string }) {
                           aria-selected={isHighlighted}
                         >
                           <Link
-                            href={`/${tool.slug}/`}
+                            prefetch={false}
+                            href={pdfTarget?.pdfHref ?? `/${tool.slug}/`}
                             onClick={() => setIsDropdownOpen(false)}
                             onMouseEnter={() => setActiveIndex(index)}
                             className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors ${
@@ -325,7 +350,9 @@ export function HeroSearch({ heading }: { heading: string }) {
                               </span>
                               <div className="min-w-0">
                                 <p className="truncate text-sm font-semibold text-[var(--color-heading)]">
-                                  {tool.name}
+                                  {pdfTarget
+                                    ? `Compress PDF to ${pdfTarget.val} ${pdfTarget.unit.toUpperCase()}`
+                                    : tool.name}
                                 </p>
                                 <p className="truncate text-xs text-[var(--color-muted)]">
                                   {tool.description}
@@ -380,24 +407,21 @@ export function HeroSearch({ heading }: { heading: string }) {
               </div>
             )}
 
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs text-[var(--color-muted)]">
-              <span className="font-medium">Try:</span>
-              {QUICK_SUGGESTIONS.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery(item.query);
-                    setIsDropdownOpen(true);
-                    setActiveIndex(-1);
-                    inputRef.current?.focus();
-                  }}
-                  className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-body)] transition-colors hover:border-[var(--color-primary)]/50 hover:text-[var(--color-primary)] cursor-pointer"
+            <nav
+              aria-label="Quick tools"
+              className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center"
+            >
+              {QUICK_LINKS.map((item) => (
+                <Link
+                  prefetch={false}
+                  key={item.href}
+                  href={item.href}
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-1 text-xs font-medium text-[var(--color-body)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary-hover)] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
                 >
                   {item.label}
-                </button>
+                </Link>
               ))}
-            </div>
+            </nav>
           </div>
 
           <div
@@ -461,13 +485,13 @@ export function HeroSearch({ heading }: { heading: string }) {
                 </span>
                 {(!targetPresetHint.wantsImage ||
                   targetPresetHint.wantsPdf) && (
-                  <Link
-                    href={`/compress-pdf/?target=${targetPresetHint.val}&unit=${targetPresetHint.unit}`}
+                  <a
+                    href={targetPresetHint.pdfHref}
                     className="font-semibold text-[var(--color-primary)] hover:underline"
                   >
                     Open Compress PDF with {targetPresetHint.val}{" "}
                     {targetPresetHint.unit.toUpperCase()} target →
-                  </Link>
+                  </a>
                 )}
                 {hasImageTools &&
                   (!targetPresetHint.wantsPdf ||
@@ -483,7 +507,7 @@ export function HeroSearch({ heading }: { heading: string }) {
               </div>
             )}
 
-            {filteredTools.length > 0 ? (
+            {pdfTarget ? null : filteredTools.length > 0 ? (
               <div className="mt-4 grid grid-cols-1 gap-[var(--grid-gap)] sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {filteredTools.map((tool) => (
                   <ToolCard key={tool.id} tool={tool} />

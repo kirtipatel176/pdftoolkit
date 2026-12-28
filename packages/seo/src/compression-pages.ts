@@ -91,10 +91,10 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     targetValue: 100,
     unit: "kb",
     label: "100 KB",
-    seoTitle: "Compress PDF to 100KB Free – For Online Forms",
+    seoTitle: "Compress PDF to 100KB Online Free – No Upload",
     h1: "Compress PDF to 100KB",
     metaDescription:
-      "Reduce a PDF toward 100KB for exam, job and government forms in your browser. Check the actual size and readability before submitting.",
+      "Try the free PDF compressor with a 100 KB target for forms and certificates. Compare file sizes and check readability before you download. No sign-up.",
     example: {
       input: "one page with a 750 × 750 image",
       result: "1.7 MB to 15 KB",
@@ -103,7 +103,7 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
     },
     primaryKeyword: "compress pdf to 100kb",
     summary:
-      "Built for government portals, scholarship forms, and university admissions that enforce a 100 KB document cap.",
+      "Choose a PDF to start with a 100 KB target. Check the final size before submitting your form. Detailed scans may need more space.",
     bestFor: [
       "1-to-2 page resumes and CVs for online job applications",
       "Scanned mark sheets, certificates, and ID proofs capped at 100 KB",
@@ -127,7 +127,7 @@ export const COMPRESSION_TARGET_PAGES: readonly CompressionTargetPageSpec[] = [
         question:
           "How do I compress a PDF to 100 KB without losing readability?",
         answer:
-          "Launch the 100 KB workspace, add your PDF, and let PDFToolkit optimize streams and embedded images iteratively. For text-based resumes, text stays vector-sharp.",
+          "Start with the original PDF, select Compress PDF and zoom in on small text in the result. If a scan looks blurred, try a cleaner scan or export the document directly as a PDF.",
       },
       {
         question: "Is 100 KB guaranteed for large multi-page PDFs?",
