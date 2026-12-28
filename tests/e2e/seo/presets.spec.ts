@@ -244,7 +244,10 @@ test("search, application links and browser history reset the selected notice", 
   await page.goto("/");
   await page.getByLabel("Search PDF and image tools").click();
   await page.locator("#header-tool-search").fill("SSC");
-  await page.getByRole("link", { name: /SSC CGL/ }).click();
+  await page
+    .locator("#tool-navigation-dialog")
+    .getByRole("link", { name: /SSC CGL/ })
+    .click();
   await expect(page.getByLabel("Application and year")).toHaveValue(
     "SSC CGL 2026",
   );

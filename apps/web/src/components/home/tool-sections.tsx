@@ -2,10 +2,12 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Cpu, Shield, Zap } from "lucide-react";
 import {
+  getEnabledToolById,
   getEnabledTools,
   getPopularTools,
   getToolsByCategory,
 } from "@pdftoolkit/tool-registry";
+import { PRESET_PAGES } from "@pdftoolkit/seo";
 import type { ToolDefinition } from "@pdftoolkit/types";
 import { ImageTargetLinks } from "@/components/tools/image-target-links";
 import { ToolCard } from "@/components/tools/tool-card";
@@ -62,6 +64,12 @@ export function AllPdfToolsSection() {
 export function ImageToolsHomeSection() {
   const imageTools = getToolsByCategory("image");
   if (imageTools.length === 0) return null;
+  const examPresets = PRESET_PAGES.filter(
+    (p) => p.group === "exam" && p.indexable,
+  );
+  const showExamPresets =
+    examPresets.length > 0 &&
+    Boolean(getEnabledToolById("exam-photo-signature-resizer"));
 
   return (
     <section id="image-tools" className="scroll-mt-20 py-10">
@@ -82,6 +90,35 @@ export function ImageToolsHomeSection() {
           ))}
         </div>
         <ImageTargetLinks />
+        {showExamPresets && (
+          <div className="mt-6 rounded-[18px] border border-black/[0.06] bg-[#F5F5F7] p-4 sm:p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-sm font-semibold tracking-[-0.01em] text-[#1D1D1F]">
+                Exam Photo &amp; Signature Presets
+              </h3>
+              <Link
+                href="/exam-photo-signature-resizer/#preset-links"
+                className="text-xs font-medium text-[#0066CC] hover:underline"
+              >
+                All 35+ exams &amp; custom sizes →
+              </Link>
+            </div>
+            <nav
+              aria-label="Exam photo and signature presets"
+              className="mt-3 flex flex-wrap gap-2"
+            >
+              {examPresets.map((preset) => (
+                <Link
+                  key={preset.slug}
+                  href={preset.path}
+                  className="inline-flex min-h-9 items-center rounded-full border border-black/[0.08] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1D1D1F] transition-colors hover:border-[#0066CC] hover:text-[#0066CC]"
+                >
+                  {preset.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        )}
       </div>
     </section>
   );

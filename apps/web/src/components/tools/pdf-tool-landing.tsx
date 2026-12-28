@@ -1,17 +1,13 @@
 import Link from "next/link";
 import {
-  ArrowDownToLine,
   ArrowUpRight,
   BookOpen,
   Check,
   ChevronRight,
-  ListOrdered,
   LockKeyhole,
   Minus,
   Plus,
-  Settings2,
   ShieldCheck,
-  Upload,
 } from "lucide-react";
 import { DEVICE_PROCESSING_LIMITS } from "@pdftoolkit/config";
 import { STUDIO_TOOLS, getEnabledToolById } from "@pdftoolkit/tool-registry";
@@ -26,6 +22,7 @@ import { ImageTargetLinks } from "./image-target-links";
 import { PresetLinks } from "./preset-links";
 import { notices } from "../studio/presets";
 import { ToolIcon } from "./tool-icon";
+import { ToolVisualWalkthrough } from "./tool-visual-walkthrough";
 
 function MergeIllustration() {
   return (
@@ -105,19 +102,16 @@ export function PdfToolLanding({
   const label = getFileSelectionLabel(tool.inputFormats, limits.maxFiles > 1);
   const steps = [
     {
-      icon: Upload,
       title: merge ? "Select files" : label,
       text:
         content?.steps[0] ??
         (merge ? "Choose two or more PDFs." : "Choose files from your device."),
     },
     {
-      icon: merge ? ListOrdered : Settings2,
       title: copy.configure,
       text: content?.steps[1] ?? copy.instruction,
     },
     {
-      icon: ArrowDownToLine,
       title: report ? "View details" : "Download",
       text:
         content?.steps[2] ??
@@ -280,22 +274,11 @@ export function PdfToolLanding({
                 ? "merge PDF files"
                 : copy.action.charAt(0).toLowerCase() + copy.action.slice(1)}
           </h2>
-          <ol className="mt-4 grid gap-3 sm:grid-cols-3 sm:gap-4">
-            {steps.map(({ icon: Icon, title, text }) => (
-              <li
-                key={title}
-                className="flex items-start gap-3 rounded-[10px] border border-[var(--color-border)] p-3.5 sm:flex-col sm:gap-2.5"
-              >
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary-hover)]">
-                  <Icon className="size-[18px]" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-[15px] font-semibold">{title}</h3>
-                  <p className="mt-0.5 text-sm leading-snug">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <ToolVisualWalkthrough
+            toolId={tool.id}
+            category={tool.category}
+            steps={steps}
+          />
         </section>
         <div className="container-pdftoolkit w-full">
           <AdvertisementSlot placement="TOOL_CONTENT" className="my-3" />

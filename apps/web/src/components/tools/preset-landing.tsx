@@ -10,6 +10,7 @@ import { Studio } from "../studio/studio";
 import { ImageToolWorkspace } from "../workspace/image-tool-workspace";
 import { PresetLinks } from "./preset-links";
 import { ImageTargetLinks } from "./image-target-links";
+import { ToolVisualWalkthrough } from "./tool-visual-walkthrough";
 
 function describe(r: Rule) {
   const size = r.size.join(" × ") + " " + r.unit;
@@ -134,58 +135,68 @@ export function PresetLanding({ page }: { page: PresetPage }) {
           </button>
         </form>
       )}
-      <section className="pdf-tool-section space-y-4">
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="space-y-3">
-            <h2>How to prepare your {kind}</h2>
-            <ol className="list-decimal space-y-2 pl-5">
-              {page.steps.map((step) => (
-                <li key={step}>{step}</li>
+      <section className="pdf-tool-section space-y-6">
+        <div className="space-y-3">
+          <h2>How to prepare your {kind}</h2>
+          <ToolVisualWalkthrough
+            toolId={
+              image ? "compress-image" : dimensions ? "resize-image" : toolId
+            }
+            category={tool.category}
+            steps={page.steps.slice(0, 3).map((text, idx) => ({
+              title:
+                idx === 0
+                  ? `Select ${kind}`
+                  : idx === 1
+                    ? image
+                      ? "Set target size"
+                      : "Crop and resize"
+                    : `Download ${kind}`,
+              text,
+            }))}
+          />
+        </div>
+        <div className="space-y-3">
+          <h2>{n ? n.name + " requirements" : "Preset settings"}</h2>
+          <table className="w-full text-left text-sm">
+            <tbody>
+              {requirements(page).map(([k, v]) => (
+                <tr key={k} className="border-b border-[var(--color-border)]">
+                  <th scope="row" className="py-2 pr-3">
+                    {k}
+                  </th>
+                  <td className="py-2">{v}</td>
+                </tr>
               ))}
-            </ol>
-          </div>
-          <div className="space-y-3">
-            <h2>{n ? n.name + " requirements" : "Preset settings"}</h2>
-            <table className="w-full text-left text-sm">
-              <tbody>
-                {requirements(page).map(([k, v]) => (
-                  <tr key={k} className="border-b border-[var(--color-border)]">
-                    <th scope="row" className="py-2 pr-3">
-                      {k}
-                    </th>
-                    <td className="py-2">{v}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {n && (
-              <p className="text-sm">
-                <a
-                  className="underline"
-                  href={n.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {n.authority} · {n.version || "Official instructions"}
-                </a>
-                {n.supplement && (
-                  <>
-                    {" "}
-                    ·{" "}
-                    <a
-                      className="underline"
-                      href={n.supplement}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Additional upload guidance
-                    </a>
-                  </>
-                )}{" "}
-                · Checked {n.checked}
-              </p>
-            )}
-          </div>
+            </tbody>
+          </table>
+          {n && (
+            <p className="text-sm">
+              <a
+                className="underline"
+                href={n.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {n.authority} · {n.version || "Official instructions"}
+              </a>
+              {n.supplement && (
+                <>
+                  {" "}
+                  ·{" "}
+                  <a
+                    className="underline"
+                    href={n.supplement}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Additional upload guidance
+                  </a>
+                </>
+              )}{" "}
+              · Checked {n.checked}
+            </p>
+          )}
         </div>
         {n?.photo && <p>{n.photo.guidance}</p>}
         {n?.signature && <p>{n.signature.guidance}</p>}
