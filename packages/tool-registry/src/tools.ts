@@ -132,7 +132,7 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     processingStrategy: "browser-preferred",
     adEligible: true,
     popular: true,
-    seoTitle: "Compress PDF Online Free – No Upload, No Sign-Up",
+    seoTitle: "Compress PDF Online – Reduce PDF Size in KB or MB",
     seoDescription:
       "Reduce PDF size in your browser. Choose a preset or set a KB or MB target, compare the result and download a smaller PDF without a watermark.",
     relatedTools: ["merge-pdf", "pdf-to-jpg", "protect-pdf", "split-pdf"],
@@ -311,9 +311,9 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     limits: PDF_DEFAULT_LIMITS,
     processingStrategy: "browser-only",
     adEligible: true,
-    seoTitle: "Rotate PDF Online Free – Permanently Rotate Pages",
+    seoTitle: "Rotate PDF Pages and Save Permanently – Free Online",
     seoDescription:
-      "Rotate individual PDF pages or an entire document online. Correct page orientation and save your rotated PDF permanently.",
+      "Fix a sideways scan or turn an entire PDF by 90, 180 or 270 degrees. Save the rotation in a new PDF so the pages open the right way on other devices.",
     relatedTools: [
       "organize-pdf",
       "remove-pdf-pages",
@@ -383,9 +383,9 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     limits: { ...PDF_DEFAULT_LIMITS, maxFiles: 1 },
     processingStrategy: "browser-only",
     adEligible: true,
-    seoTitle: "Extract Pages from PDF Online Free",
+    seoTitle: "Extract Pages from PDF – Save Selected Pages Online",
     seoDescription:
-      "Select specific pages from a PDF and save them as a new document. Extract the pages you need without modifying your original file.",
+      "Choose individual pages or a range and save them as a new PDF. Keep the original unchanged and download the selected pages free without uploading your file.",
     relatedTools: [
       "split-pdf",
       "remove-pdf-pages",
@@ -457,9 +457,9 @@ export const TOOL_REGISTRY: readonly ToolDefinition[] = [
     limits: { ...PDF_DEFAULT_LIMITS, maxFiles: 1 },
     processingStrategy: "browser-only",
     adEligible: true,
-    seoTitle: "Add Page Numbers to PDF Online Free",
+    seoTitle: "Add Page Numbers to PDF – Choose Position & Start Number",
     seoDescription:
-      "Insert page numbers into your PDF online. Customize the position, numbering style and starting number before downloading your document.",
+      "Number PDF pages in the header or footer. Choose the starting number, style and position, then download a new copy for free. No file upload.",
     relatedTools: ["organize-pdf", "merge-pdf", "rotate-pdf", "protect-pdf"],
     status: "available",
     verificationStatus: "verified",

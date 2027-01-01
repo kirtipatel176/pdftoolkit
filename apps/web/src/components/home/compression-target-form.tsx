@@ -1,5 +1,8 @@
 "use client";
 
+import { trackEvent } from "@pdftoolkit/analytics";
+import { useAdvertisementContext } from "@/components/ads/advertisement-provider";
+
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import {
@@ -28,6 +31,7 @@ export function CompressionTargetForm({
 }: {
   presets: readonly TargetPreset[];
 }) {
+  const { analyticsConsentGranted } = useAdvertisementContext();
   const [size, setSize] = useState("100");
   const [unit, setUnit] = useState<TargetUnit>("kb");
   const target = Number(size);
@@ -41,6 +45,13 @@ export function CompressionTargetForm({
     <form
       action="/workspace/compress-pdf/"
       method="get"
+      onSubmit={() => {
+        if (valid)
+          trackEvent(
+            { event: "tool_selected", toolId: "compress-pdf" },
+            analyticsConsentGranted,
+          );
+      }}
       aria-labelledby="compression-target-title"
       className="min-w-0 rounded-[10px] border border-[#E4E4E7] bg-white p-4 sm:p-5 lg:p-6"
     >

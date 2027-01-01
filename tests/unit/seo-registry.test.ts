@@ -18,11 +18,11 @@ import { TOOL_REGISTRY, getEnabledTools } from "@pdftoolkit/tool-registry";
 describe("Centralized SEO Registry & JSON-LD", () => {
   it("configures Homepage and Image Tools Hub SEO metadata", () => {
     expect(HOMEPAGE_SEO.title).toBe(
-      "PDFToolkit: Free Online PDF Tools, No File Upload",
+      "PDFToolkit – Free Online PDF & Image Tools",
     );
     expect(HOMEPAGE_SEO.h1).toBe("Free Online PDF and Image Tools");
     expect(HOMEPAGE_SEO.description).toBe(
-      "Merge, split, compress and convert PDFs and images for free in your browser. No file uploads, sign-up or watermarks. Choose a tool to get started.",
+      "Merge PDFs, split pages or compress a PDF to a target size in KB. Resize photos and signatures for online forms. Files stay in your browser. No sign-up.",
     );
     expect(HOMEPAGE_SEO.canonicalUrl).toBe("https://pdftoolkit.in/");
     expect(IMAGE_TOOLS_HUB_SEO.h1).toBe("Free Online Image Tools");

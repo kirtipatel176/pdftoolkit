@@ -34,7 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: `${DOMAIN_CONFIG.canonicalOrigin}/`,
-      lastModified: new Date("2026-12-21"),
+      lastModified: new Date("2026-12-28"),
       changeFrequency: "weekly",
       priority: 1.0,
     },
