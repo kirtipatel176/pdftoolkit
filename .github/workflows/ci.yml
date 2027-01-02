@@ -54,6 +54,10 @@ jobs:
         env:
           E2E_BROWSER: webkit
           E2E_DEVICE: mobile
+      - name: Verify WebP ZIP downloads with the Firefox viewer
+        run: pnpm test:e2e tests/e2e/image/phase6-image-tools.spec.ts --grep "WebP can be saved as ZIP"
+        env:
+          E2E_BROWSER: firefox
       - name: Build with test integrations
         run: pnpm build
         env:

@@ -27,6 +27,7 @@ interface ProcessingSuccessCardProps {
   result: ProcessingResult;
   shareSource?: { bytes: Uint8Array; mimeType: string };
   onDownloaded?: () => void;
+  onSaveZip?: () => boolean;
   onProcessAnother: () => void;
   onDeleteFile: () => void;
   onChangeSettings?: () => void;
@@ -39,6 +40,7 @@ export function ProcessingSuccessCard({
   result,
   shareSource,
   onDownloaded,
+  onSaveZip,
   onProcessAnother,
   onDeleteFile,
   onChangeSettings,
@@ -132,6 +134,18 @@ export function ProcessingSuccessCard({
           describedBy={disclosureId}
           onClick={onPrimaryDownloadClick}
         />
+        {onSaveZip && !downloadDisabled && (
+          <p className="text-sm text-[var(--color-body)]">
+            Browser opens the image instead?{" "}
+            <button
+              type="button"
+              className="min-h-11 font-medium underline"
+              onClick={() => save(onSaveZip)}
+            >
+              Save WebP as ZIP
+            </button>
+          </p>
+        )}
         {shareSource && !downloadDisabled && (
           <Share
             key={result.jobId}

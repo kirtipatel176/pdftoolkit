@@ -32,6 +32,8 @@ import type {
   SizeUnit,
   WorkspaceFile,
 } from "@pdftoolkit/types";
+import { ImageZipBundleManager } from "@pdftoolkit/image-engine";
+import { triggerBrowserDownload } from "@pdftoolkit/download-manager";
 import type {
   ImageCompressionMode,
   ImageFormat,
@@ -941,6 +943,21 @@ export function ImageToolWorkspace({
                 key={mappedProcessingResult.jobId}
                 result={mappedProcessingResult}
                 shareSource={primaryOutput}
+                onSaveZip={
+                  primaryOutput?.format === "webp"
+                    ? () => {
+                        const archive = ImageZipBundleManager.createArchive(
+                          [primaryOutput],
+                          primaryOutput.filename.replace(/\.webp$/i, ".zip"),
+                        );
+                        return triggerBrowserDownload(
+                          archive.bytes,
+                          archive.filename,
+                          archive.mimeType,
+                        );
+                      }
+                    : undefined
+                }
                 onProcessAnother={handleResetAll}
                 onDeleteFile={() => {
                   cleanup();

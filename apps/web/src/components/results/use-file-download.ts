@@ -22,9 +22,15 @@ export function useFileDownload(expiresAt: number) {
       return false;
     }
     // Keep the browser download synchronous with the user's click.
-    const requested = start();
-    setState(requested ? "requested" : "failed");
-    return requested;
+    try {
+      const requested = start();
+      setState(requested ? "requested" : "failed");
+      return requested;
+    } catch {
+      // Preparing an optional archive can hit the output or memory limit.
+      setState("failed");
+      return false;
+    }
   }
 
   return { state, save };

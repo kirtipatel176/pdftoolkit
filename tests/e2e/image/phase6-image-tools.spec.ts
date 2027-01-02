@@ -415,6 +415,40 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
     }
   });
 
+  test("WebP can be saved as ZIP when the browser uses an internal viewer", async ({
+    page,
+  }) => {
+    await page.goto("/workspace/jpg-to-webp/");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "photo.jpg",
+      mimeType: "image/jpeg",
+      buffer: makeBrowserImageFixture("jpg", 180, 120),
+    });
+    await page
+      .getByRole("button", { name: "Convert to WebP", exact: true })
+      .click();
+    const zip = page.getByRole("button", { name: "Save WebP as ZIP" });
+    await expect(zip).toBeVisible();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      zip.click(),
+    ]);
+    expect(download.suggestedFilename()).toBe("photo-converted.zip");
+    const files = unzipSync(
+      new Uint8Array(fs.readFileSync(await download.path())),
+    );
+    expect(Object.keys(files)).toEqual(["photo-converted.webp"]);
+    const webp = files["photo-converted.webp"];
+    expect(ImageValidationEngine.validate(webp, "webp")).toMatchObject({
+      valid: true,
+      width: 180,
+      height: 120,
+    });
+    await expect(
+      page.getByRole("button", { name: "Download WebP", exact: true }),
+    ).toBeEnabled();
+  });
+
   test("rejects malicious SVG disguised as PNG inside workspace", async ({
     page,
   }) => {
