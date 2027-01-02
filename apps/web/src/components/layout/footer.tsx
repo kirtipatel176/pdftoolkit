@@ -134,6 +134,15 @@ export function Footer() {
               <li>
                 <Link
                   prefetch={false}
+                  href="/guides/"
+                  className="hover:text-[var(--color-primary)]"
+                >
+                  PDF and image guides
+                </Link>
+              </li>
+              <li>
+                <Link
+                  prefetch={false}
                   href="/about/"
                   className="hover:text-[var(--color-primary)]"
                 >
@@ -200,8 +209,7 @@ export function Footer() {
 
         <div className="mt-5 flex lg:mt-8 flex-col items-start justify-between gap-3 border-t border-[var(--color-border)] pt-6 text-xs text-[var(--color-muted)] sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} {DOMAIN_CONFIG.brandName}{" "}
-            (pdftoolkit.in). All rights reserved.
+            © {DOMAIN_CONFIG.brandName} (pdftoolkit.in). All rights reserved.
           </p>
           <p>No account required.</p>
         </div>

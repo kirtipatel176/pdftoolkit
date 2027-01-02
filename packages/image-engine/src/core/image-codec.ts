@@ -32,7 +32,7 @@ function createCanvas(width: number, height: number): CanvasSurface {
   }
   throw new ImageLoadError(
     "IMAGE_LOAD_FAILED",
-    "Browser Canvas API is unavailable in this environment."
+    "Browser Canvas API is unavailable in this environment.",
   );
 }
 
@@ -44,19 +44,31 @@ function releaseCanvas(canvas: CanvasSurface): void {
 async function canvasToBytes(
   canvas: CanvasSurface,
   mimeType: string,
-  quality?: number
+  quality?: number,
 ): Promise<Uint8Array> {
-  if ("convertToBlob" in canvas) {
-    const blob = await canvas.convertToBlob({ type: mimeType, quality });
-    return new Uint8Array(await blob.arrayBuffer());
-  }
-  const blob = await new Promise<Blob>((resolve, reject) => {
-    (canvas as HTMLCanvasElement).toBlob(
-      (b) => (b ? resolve(b) : reject(new Error("Canvas export failed"))),
-      mimeType,
-      quality
+  const blob =
+    "convertToBlob" in canvas
+      ? await canvas.convertToBlob({ type: mimeType, quality })
+      : await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, mimeType, quality),
+        );
+
+  // WebKit can silently return PNG when asked for WebP. Load the local
+  // encoder only on browsers without native WebP export support.
+  if (mimeType === "image/webp" && blob?.type !== mimeType) {
+    const ctx = canvas.getContext("2d") as Context2D | null;
+    if (!ctx)
+      throw new ImageLoadError(
+        "IMAGE_LOAD_FAILED",
+        "Cannot read image pixels.",
+      );
+    const { default: encode } = await import("@jsquash/webp/encode");
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    return new Uint8Array(
+      await encode(pixels, { quality: Math.round((quality ?? 0.85) * 100) }),
     );
-  });
+  }
+  if (!blob) throw new Error("Canvas export failed");
   return new Uint8Array(await blob.arrayBuffer());
 }
 
@@ -105,7 +117,11 @@ export class BrowserCanvasImageCodec implements ImageCodec {
   async decode(
     bytes: Uint8Array,
     format: ImageFormat,
-    options?: { orientation?: number; hasAlpha?: boolean; isAnimated?: boolean }
+    options?: {
+      orientation?: number;
+      hasAlpha?: boolean;
+      isAnimated?: boolean;
+    },
   ): Promise<DecodedImageHandle> {
     const mimeType = formatToMime(format);
     const blob = new Blob([new Uint8Array(bytes)], { type: mimeType });
@@ -125,7 +141,7 @@ export class BrowserCanvasImageCodec implements ImageCodec {
           bitmap.close();
           throw new ImageLoadError(
             "INVALID_IMAGE_DIMENSIONS",
-            "Decoded image dimensions exceed allowed limits."
+            "Decoded image dimensions exceed allowed limits.",
           );
         }
         return new BrowserDecodedImage({
@@ -143,7 +159,7 @@ export class BrowserCanvasImageCodec implements ImageCodec {
         if (typeof Image === "undefined") {
           throw new ImageLoadError(
             "IMAGE_LOAD_FAILED",
-            "Failed to decode image in browser."
+            "Failed to decode image in browser.",
           );
         }
       }
@@ -152,7 +168,7 @@ export class BrowserCanvasImageCodec implements ImageCodec {
     if (typeof Image === "undefined" || typeof URL === "undefined") {
       throw new ImageLoadError(
         "IMAGE_LOAD_FAILED",
-        "Image decoding is unavailable in this environment."
+        "Image decoding is unavailable in this environment.",
       );
     }
 
@@ -174,7 +190,7 @@ export class BrowserCanvasImageCodec implements ImageCodec {
       ) {
         throw new ImageLoadError(
           "INVALID_IMAGE_DIMENSIONS",
-          "Decoded image dimensions exceed allowed limits."
+          "Decoded image dimensions exceed allowed limits.",
         );
       }
       return new BrowserDecodedImage({
@@ -190,7 +206,7 @@ export class BrowserCanvasImageCodec implements ImageCodec {
       if (err instanceof ImageLoadError) throw err;
       throw new ImageLoadError(
         "IMAGE_LOAD_FAILED",
-        "Failed to decode image file."
+        "Failed to decode image file.",
       );
     } finally {
       URL.revokeObjectURL(url);
@@ -199,7 +215,10 @@ export class BrowserCanvasImageCodec implements ImageCodec {
 
   async encode(params: ImageEncodeParams): Promise<Uint8Array> {
     if (!(params.handle instanceof BrowserDecodedImage)) {
-      throw new ImageLoadError("IMAGE_LOAD_FAILED", "Invalid decoded image handle.");
+      throw new ImageLoadError(
+        "IMAGE_LOAD_FAILED",
+        "Invalid decoded image handle.",
+      );
     }
 
     const src = params.handle.source;
@@ -235,12 +254,15 @@ export class BrowserCanvasImageCodec implements ImageCodec {
     // Step-down resampling for large downscales (>2x) to preserve crisp detail
     let workingCanvas = createCanvas(
       Math.max(1, Math.round(sw)),
-      Math.max(1, Math.round(sh))
+      Math.max(1, Math.round(sh)),
     );
     const workCtx = workingCanvas.getContext("2d") as Context2D | null;
     if (!workCtx) {
       releaseCanvas(workingCanvas);
-      throw new ImageLoadError("IMAGE_LOAD_FAILED", "Failed to create 2D canvas.");
+      throw new ImageLoadError(
+        "IMAGE_LOAD_FAILED",
+        "Failed to create 2D canvas.",
+      );
     }
 
     workCtx.imageSmoothingEnabled = true;
@@ -254,7 +276,7 @@ export class BrowserCanvasImageCodec implements ImageCodec {
       0,
       0,
       workingCanvas.width,
-      workingCanvas.height
+      workingCanvas.height,
     );
 
     let curW = workingCanvas.width;
@@ -282,7 +304,10 @@ export class BrowserCanvasImageCodec implements ImageCodec {
     try {
       const outCtx = outCanvas.getContext("2d") as Context2D | null;
       if (!outCtx) {
-        throw new ImageLoadError("IMAGE_LOAD_FAILED", "Failed to create output 2D context.");
+        throw new ImageLoadError(
+          "IMAGE_LOAD_FAILED",
+          "Failed to create output 2D context.",
+        );
       }
 
       if (params.targetFormat === "jpg") {
@@ -295,13 +320,16 @@ export class BrowserCanvasImageCodec implements ImageCodec {
       outCtx.drawImage(workingCanvas, 0, 0, curW, curH, 0, 0, targetW, targetH);
       releaseCanvas(workingCanvas);
 
-      if (params.targetFormat === "png" && params.pngStrategy === "color-reduction") {
+      if (
+        params.targetFormat === "png" &&
+        params.pngStrategy === "color-reduction"
+      ) {
         const imageData = outCtx.getImageData(0, 0, targetW, targetH);
         return encodeIndexedPng(
           imageData.data,
           targetW,
           targetH,
-          params.pngColorCount ?? 256
+          params.pngColorCount ?? 256,
         );
       }
 
@@ -313,7 +341,7 @@ export class BrowserCanvasImageCodec implements ImageCodec {
       const rawBytes = await canvasToBytes(
         outCanvas,
         formatToMime(params.targetFormat),
-        quality
+        quality,
       );
 
       if (params.targetFormat === "png" && params.stripMetadata !== false) {

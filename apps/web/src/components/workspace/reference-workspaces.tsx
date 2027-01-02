@@ -45,7 +45,7 @@ import {
   SecurityErrorBoundary,
   SecurityInspectionPanel,
 } from "@/components/security/security-ui";
-import { DownloadAdControllerView } from "@/components/ads/download-ad-controller";
+import { ProcessingSuccessCard } from "@/components/results/result-summary";
 import { Button } from "@/components/ui/button";
 
 const compressPdfSchema = z.object({
@@ -579,12 +579,12 @@ export function ReferenceToolWorkspace({
         onRetry={() => clearFiles()}
       />
     ) : (lifecycle === "COMPLETED" || lifecycle === "DOWNLOADED") && result ? (
-      <DownloadAdControllerView
+      <ProcessingSuccessCard
+        key={result.jobId}
         result={result}
-        adEligible={tool.adEligible}
         onDownloaded={markDownloaded}
         onProcessAnother={clearFiles}
-        onCleanup={cleanup}
+        onDeleteFile={cleanup}
       />
     ) : undefined;
 

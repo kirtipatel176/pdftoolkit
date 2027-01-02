@@ -4,7 +4,6 @@ import * as React from "react";
 import {
   AlertTriangle,
   ArrowRight,
-  Download,
   Lock,
   RotateCcw,
   RotateCw,
@@ -19,13 +18,12 @@ import {
   PROTECT_PDF_PASSWORD_POLICY,
   formatDecimalBytes,
 } from "@pdftoolkit/config";
-import { triggerBrowserDownload } from "@pdftoolkit/download-manager";
+import { IndividualDownloadButton } from "@/components/results/individual-download-button";
 import { getToolById } from "@pdftoolkit/tool-registry";
 import type { ProcessingErrorInfo, ProcessingResult } from "@pdftoolkit/types";
 import type {
   ImagesToPdfSettings,
   OrganizePageOp,
-  PDFGeneratedFile,
   PDFProcessResult,
   PageNumberFormat,
   PageNumberPosition,
@@ -50,7 +48,7 @@ import { ProcessingProgressCard } from "@/components/processing/processing-progr
 import { ProcessingCancellationDialog } from "@/components/processing/processing-cancel-dialog";
 import { ProcessingNotice } from "@/components/processing/processing-notice";
 import { ProcessingErrorCard } from "@/components/processing/processing-error-card";
-import { DownloadAdControllerView } from "@/components/ads/download-ad-controller";
+import { ProcessingSuccessCard } from "@/components/results/result-summary";
 import {
   TOOL_PROCESSING_HEADINGS,
   buildProcessingStages,
@@ -126,14 +124,6 @@ function createResultObjectUrl(res: PDFProcessResult): string | undefined {
     type: target.mimeType,
   });
   return URL.createObjectURL(blob);
-}
-
-function triggerIndividualDownload(file: PDFGeneratedFile): void {
-  triggerBrowserDownload(
-    new Uint8Array(file.bytes),
-    file.filename,
-    file.mimeType,
-  );
 }
 
 export function PdfToolWorkspace({
@@ -1205,11 +1195,10 @@ export function PdfToolWorkspace({
     />
   ) : processingResult && engineResult ? (
     <div className="space-y-4">
-      <DownloadAdControllerView
+      <ProcessingSuccessCard
+        key={processingResult.jobId}
         result={processingResult}
         shareSource={engineResult?.zipBundle ?? engineResult?.outputs[0]}
-        adEligible={tool.adEligible}
-        onDownloaded={() => {}}
         onProcessAnother={() => {
           setEngineResult(null);
           setProcessingResult(null);
@@ -1219,7 +1208,7 @@ export function PdfToolWorkspace({
           resetPreset();
           clearFiles();
         }}
-        onCleanup={() => {
+        onDeleteFile={() => {
           setEngineResult(null);
           setProcessingResult(null);
           clearSensitivePasswords();
@@ -1298,16 +1287,12 @@ export function PdfToolWorkspace({
             Individual Output Files ({engineResult.outputs.length})
           </p>
           <div className="flex flex-wrap gap-2">
-            {engineResult.outputs.map((out) => (
-              <Button
-                key={out.filename}
-                variant="secondary"
-                size="sm"
-                onClick={() => triggerIndividualDownload(out)}
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="truncate max-w-[200px]">{out.filename}</span>
-              </Button>
+            {engineResult.outputs.map((out, index) => (
+              <IndividualDownloadButton
+                key={`${processingResult.jobId}-${index}`}
+                file={out}
+                expiresAt={processingResult.expiresAt}
+              />
             ))}
           </div>
         </div>

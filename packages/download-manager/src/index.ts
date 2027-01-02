@@ -20,12 +20,14 @@ function isIosNonSafariBrowser(): boolean {
  */
 export function triggerObjectUrlDownload(
   objectUrl: string,
-  filename: string
+  filename: string,
 ): boolean {
   if (typeof document === "undefined" || !objectUrl) return false;
   let anchor: HTMLAnchorElement | undefined;
   try {
-    const ext = filename.includes(".") ? filename.split(".").pop() ?? "pdf" : "pdf";
+    const ext = filename.includes(".")
+      ? (filename.split(".").pop() ?? "pdf")
+      : "pdf";
     const safeName = sanitizeOutputFilename(filename, ext);
     const link = document.createElement("a");
     anchor = link;
@@ -55,17 +57,25 @@ export function triggerObjectUrlDownload(
 export function triggerBrowserDownload(
   data: Blob | Uint8Array,
   filename: string,
-  mimeType = "application/pdf"
-): void {
-  if (typeof document === "undefined") return;
-  const blob =
-    data instanceof Blob
-      ? data
-      : new Blob(
-          [data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer],
-          { type: mimeType }
-        );
-  const url = URL.createObjectURL(blob);
-  triggerObjectUrlDownload(url, filename);
-  setTimeout(() => URL.revokeObjectURL(url), 15_000);
+  mimeType = "application/pdf",
+): boolean {
+  if (
+    typeof document === "undefined" ||
+    !data ||
+    !(data instanceof Blob ? data.size : data.byteLength)
+  )
+    return false;
+  try {
+    const blob =
+      data instanceof Blob
+        ? data
+        : new Blob([data.slice()], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const requested = triggerObjectUrlDownload(url, filename);
+    if (requested) setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    else URL.revokeObjectURL(url);
+    return requested;
+  } catch {
+    return false;
+  }
 }

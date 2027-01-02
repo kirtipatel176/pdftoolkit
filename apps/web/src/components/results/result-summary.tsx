@@ -11,7 +11,10 @@ import {
   Trash2,
 } from "lucide-react";
 import { formatDecimalBytes } from "@pdftoolkit/config";
-import type { ProcessingErrorInfo, ProcessingResult } from "@pdftoolkit/types";
+import { triggerObjectUrlDownload } from "@pdftoolkit/download-manager";
+import { formatProcessingError } from "@/lib/processing/error-messages";
+import { useFileDownload } from "./use-file-download";
+import type { ProcessingResult } from "@pdftoolkit/types";
 import { Button } from "@/components/ui/button";
 import { ProcessingNotice } from "@/components/processing/processing-notice";
 import { CompressionComparisonCard } from "./compression-comparison";
@@ -23,10 +26,8 @@ import {
 interface ProcessingSuccessCardProps {
   result: ProcessingResult;
   shareSource?: { bytes: Uint8Array; mimeType: string };
-  downloadDisabled: boolean;
-  statusMessage?: string;
-  downloadIssue?: ProcessingErrorInfo;
-  onPrimaryDownloadClick: () => void;
+  onDownloaded?: () => void;
+  onSaveZip?: () => boolean;
   onProcessAnother: () => void;
   onDeleteFile: () => void;
   onChangeSettings?: () => void;
@@ -38,10 +39,8 @@ interface ProcessingSuccessCardProps {
 export function ProcessingSuccessCard({
   result,
   shareSource,
-  downloadDisabled,
-  statusMessage,
-  downloadIssue,
-  onPrimaryDownloadClick,
+  onDownloaded,
+  onSaveZip,
   onProcessAnother,
   onDeleteFile,
   onChangeSettings,
@@ -49,6 +48,24 @@ export function ProcessingSuccessCard({
   originalPreviewUrl,
   generatedPreviewUrl,
 }: ProcessingSuccessCardProps) {
+  const { state, save } = useFileDownload(result.expiresAt);
+  const downloadDisabled = !result.objectUrl || state === "expired";
+  const downloadIssue = downloadDisabled
+    ? formatProcessingError("DOWNLOAD_EXPIRED")
+    : state === "failed"
+      ? formatProcessingError("DOWNLOAD_FAILED")
+      : undefined;
+
+  function onPrimaryDownloadClick() {
+    const { objectUrl, outputFilename } = result;
+    if (
+      objectUrl &&
+      save(() => triggerObjectUrlDownload(objectUrl, outputFilename))
+    ) {
+      onDownloaded?.();
+    }
+  }
+
   const isCompressionTool =
     result.toolId === "compress-pdf" ||
     result.toolId === "compress-image" ||
@@ -117,6 +134,18 @@ export function ProcessingSuccessCard({
           describedBy={disclosureId}
           onClick={onPrimaryDownloadClick}
         />
+        {onSaveZip && !downloadDisabled && (
+          <p className="text-sm text-[var(--color-body)]">
+            Browser opens the image instead?{" "}
+            <button
+              type="button"
+              className="min-h-11 font-medium underline"
+              onClick={() => save(onSaveZip)}
+            >
+              Save WebP as ZIP
+            </button>
+          </p>
+        )}
         {shareSource && !downloadDisabled && (
           <Share
             key={result.jobId}
@@ -127,7 +156,9 @@ export function ProcessingSuccessCard({
         <div className={downloadIssue ? "text-left" : "min-h-6"}>
           {downloadIssue && <ProcessingNotice {...downloadIssue} />}
           <p id={disclosureId} role="status" className="text-xs text-[#71717A]">
-            {statusMessage}
+            {!downloadDisabled &&
+              state === "requested" &&
+              "Download requested. Check your browser’s downloads."}
           </p>
         </div>
       </div>

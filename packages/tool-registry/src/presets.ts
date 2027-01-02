@@ -26,9 +26,9 @@ export const COMPRESSION_PRESETS: readonly CompressionPresetDefinition[] = [
     title: "Compress PDF to 100 KB",
     description:
       "Popular target for government and university application forms.",
-    seoTitle: "Compress PDF to 100KB Free – For Online Forms",
+    seoTitle: "Compress PDF to 100KB Online Free – No Upload",
     seoDescription:
-      "Reduce a PDF toward 100KB for exam, job and government forms in your browser. Check the actual size and readability before submitting.",
+      "Try the free PDF compressor with a 100 KB target for forms and certificates. Compare file sizes and check readability before you download. No sign-up.",
     relatedToolId: "compress-pdf",
     status: "available",
   },

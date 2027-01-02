@@ -159,34 +159,41 @@ export const SEO_GUIDE_STRUCTURE: readonly SeoGuideOutline[] = [
   },
   {
     slug: "how-to-compress-pdf-to-100kb",
-    title: "How to Compress PDF to 100KB for Online Forms | PDFToolkit",
-    h1: "How to Compress PDF to 100KB for Online Forms",
+    title: "PDF Still Over 100 KB? How to Reduce It for Online Forms",
+    h1: "How to get a PDF under 100 KB for an online form",
     metaDescription:
-      "Practical steps to compress resumes, forms, and single-page certificates toward 100 KB for strict portal uploads.",
-    primaryKeyword: "compress pdf to 100kb",
+      "If a portal rejects your PDF, check its size in bytes, reduce scanned pages and verify the text before submitting your application.",
+    primaryKeyword: "how to reduce pdf size below 100 kb",
     targetToolIds: ["compress-pdf", "remove-pdf-pages"],
     targetPresetSlugs: ["compress-pdf-to-100kb", "compress-pdf-to-50kb"],
     status: "published",
     publishedDate: "2026-12-13",
-    modifiedDate: "2026-12-13",
+    modifiedDate: "2026-12-28",
     outline: [
-      "Why online forms set 100 KB caps",
-      "Steps to compress toward 100 KB",
-      "What to do when scanned PDFs exceed 100 KB",
+      "Check the upload limit",
+      "Start from the original document",
+      "Check the saved PDF",
     ],
     intro:
-      "Scholarship, government, and exam portals frequently set a strict 100 KB maximum on PDF uploads. Reaching that target cleanly requires both smart compression and keeping unnecessary pages out of your document.",
+      "A file shown as 100 KB can still exceed a portal’s limit. A rounded size can hide a few extra bytes. Check the saved file first, then decide whether you need another compression pass.",
     sections: [
       {
-        heading: "1. Start with the 100 KB target preset",
+        heading: "1. Check the upload limit",
         paragraphs: [
-          "Open the Compress PDF to 100 KB page and launch the workspace. The target size is pre-configured to 100 KB so QPDF WebAssembly and iterative image optimization work automatically toward that limit.",
+          "PDFToolkit uses 100,000 bytes for its 100 KB target. If a form asks for less than 100 KB, a file of exactly 100,000 bytes may fail. Try a custom target of 95 KB to leave a little room. Check for a minimum size too.",
         ],
       },
       {
-        heading: "2. Keep page count minimal",
+        heading: "2. Start from the original document",
         paragraphs: [
-          "A single-page digital resume usually hits under 100 KB effortlessly with sharp vector text. A 5-page high-resolution scan, however, may hit a practical floor above 100 KB. Remove extra cover pages first with Remove PDF Pages or split multi-page records if the portal accepts separate uploads.",
+          "For a résumé or typed form, export a PDF from the editor. A screenshot turns each letter into pixels and can make the document harder to shrink. For a scanned certificate, crop the desk and shadows around the paper without cutting off any seals.",
+          "Choose the 100 KB preset, select your original PDF and confirm compression. If several scans still exceed the limit, split them only when the portal allows separate files.",
+        ],
+      },
+      {
+        heading: "3. Check the saved PDF",
+        paragraphs: [
+          "Compare the result with the limit, then reopen the download. Verify the page count, zoom in on your name and registration number, and check signatures and stamps. If details are missing, go back to the original instead of compressing a blurry copy again.",
         ],
       },
     ],

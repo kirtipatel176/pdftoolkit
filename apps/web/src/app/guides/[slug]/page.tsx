@@ -88,7 +88,16 @@ export default async function GuideArticlePage({
     return preset ? [preset] : [];
   });
   const otherGuides = getPublishedGuides()
-    .filter((item) => item.slug !== guide.slug)
+    .filter(
+      (item) =>
+        item.slug !== guide.slug &&
+        item.targetToolIds.some((id) => guide.targetToolIds.includes(id)),
+    )
+    .sort(
+      (a, b) =>
+        Number(b.targetToolIds[0] === guide.targetToolIds[0]) -
+        Number(a.targetToolIds[0] === guide.targetToolIds[0]),
+    )
     .slice(0, 4);
 
   const path = `/guides/${guide.slug}/`;
@@ -263,7 +272,7 @@ export default async function GuideArticlePage({
           {otherGuides.length > 0 && (
             <section className="mt-8 border-t border-[var(--color-border)] pt-6">
               <h2 className="text-lg font-semibold text-[var(--color-heading)]">
-                More PDF guides
+                Related guides
               </h2>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                 {otherGuides.map((item) => (

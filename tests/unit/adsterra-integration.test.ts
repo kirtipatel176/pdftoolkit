@@ -9,7 +9,6 @@ import {
   ADSTERRA_SOCIAL_BAR,
   detectVisitorRegion,
   getIncompleteAdsterraBanners,
-  requiresAdvertisingConsentForDownload,
   resolveEffectiveAdPrivacyMode,
 } from "@pdftoolkit/config";
 import {
@@ -43,15 +42,27 @@ describe("Adsterra Centralized Configuration & Feature Flags", () => {
   });
 
   it("configures exact provider-issued keys and keeps incomplete banners disabled without fabricated URLs", () => {
-    expect(ADSTERRA_BANNERS["160x600"].key).toBe("85001236569fdf488b71f0bb295d2fcd");
-    expect(ADSTERRA_BANNERS["160x300"].key).toBe("89acd2aecb59a0ef27c8119251947584");
-    expect(ADSTERRA_BANNERS["320x50"].key).toBe("9e84a8b5a5b94c849568bf81f841b03a");
-    expect(ADSTERRA_BANNERS["468x60"].key).toBe("0e8473efac53dd2f025b7142d7e4986a");
-    expect(ADSTERRA_BANNERS["300x250"].key).toBe("53fcb424dcbfad663e9ce49459f45635");
-    expect(ADSTERRA_BANNERS["728x90"].key).toBe("6f8a2109c1800d56e96a3860a76148b7");
+    expect(ADSTERRA_BANNERS["160x600"].key).toBe(
+      "85001236569fdf488b71f0bb295d2fcd",
+    );
+    expect(ADSTERRA_BANNERS["160x300"].key).toBe(
+      "89acd2aecb59a0ef27c8119251947584",
+    );
+    expect(ADSTERRA_BANNERS["320x50"].key).toBe(
+      "9e84a8b5a5b94c849568bf81f841b03a",
+    );
+    expect(ADSTERRA_BANNERS["468x60"].key).toBe(
+      "0e8473efac53dd2f025b7142d7e4986a",
+    );
+    expect(ADSTERRA_BANNERS["300x250"].key).toBe(
+      "53fcb424dcbfad663e9ce49459f45635",
+    );
+    expect(ADSTERRA_BANNERS["728x90"].key).toBe(
+      "6f8a2109c1800d56e96a3860a76148b7",
+    );
 
     expect(ADSTERRA_BANNERS["728x90"].invokeScriptUrl).toBe(
-      "https://bauval.org/22/6f8a2109c1800d56e96a3860a76148b7"
+      "https://bauval.org/22/6f8a2109c1800d56e96a3860a76148b7",
     );
     expect(ADSTERRA_BANNERS["728x90"].enabled).toBe(true);
 
@@ -66,16 +77,16 @@ describe("Adsterra Centralized Configuration & Feature Flags", () => {
 
     expect(getIncompleteAdsterraBanners()).toHaveLength(5);
     expect(ADSTERRA_NATIVE_BANNER.containerId).toBe(
-      "container-4450e4289b4eae9cabcf57f2d7ede996"
+      "container-4450e4289b4eae9cabcf57f2d7ede996",
     );
     expect(ADSTERRA_NATIVE_BANNER.scriptUrl).toBe(
-      "https://bauval.org/21/4450e4289b4eae9cabcf57f2d7ede996"
+      "https://bauval.org/21/4450e4289b4eae9cabcf57f2d7ede996",
     );
     expect(ADSTERRA_SOCIAL_BAR.scriptUrl).toBe(
-      "https://bauval.org/14/5768e0c5d49d977ea8f5804c1d861db5"
+      "https://bauval.org/14/5768e0c5d49d977ea8f5804c1d861db5",
     );
     expect(ADSTERRA_POPUNDER.scriptUrl).toBe(
-      "https://abscloud.org/1/eaf72c967f47b1333b24cf8ea3bfa975"
+      "https://abscloud.org/1/eaf72c967f47b1333b24cf8ea3bfa975",
     );
     expect(ADSTERRA_SMARTLINK.url).toBe("");
   });
@@ -91,22 +102,24 @@ describe("Adsterra Security, Isolation & Responsive Selection", () => {
       isLiveAdsterraActive({
         pathname: "/workspace/merge-pdf/",
         consentGranted: true,
-      })
+      }),
     ).toBe(false);
 
     expect(
       isSafeAdsterraScriptUrl(
-        "https://bauval.org/21/4450e4289b4eae9cabcf57f2d7ede996"
-      )
+        "https://bauval.org/21/4450e4289b4eae9cabcf57f2d7ede996",
+      ),
     ).toBe(true);
-    expect(isSafeAdsterraScriptUrl("http://bauval.org/insecure.js")).toBe(false);
+    expect(isSafeAdsterraScriptUrl("http://bauval.org/insecure.js")).toBe(
+      false,
+    );
     expect(isSafeAdsterraScriptUrl("https://evil.example.com/ad.js")).toBe(
-      false
+      false,
     );
     expect(
       isSafeAdsterraLinkUrl(
-        "https://araplhn.org/4/38b96d9a2df1273a4e9455c70fdc8c92"
-      )
+        "https://araplhn.org/4/38b96d9a2df1273a4e9455c70fdc8c92",
+      ),
     ).toBe(true);
   });
 
@@ -117,7 +130,7 @@ describe("Adsterra Security, Isolation & Responsive Selection", () => {
     expect(srcDoc).toContain("window.atOptions");
     expect(srcDoc).toContain("6f8a2109c1800d56e96a3860a76148b7");
     expect(srcDoc).toContain(
-      "https://bauval.org/22/6f8a2109c1800d56e96a3860a76148b7"
+      "https://bauval.org/22/6f8a2109c1800d56e96a3860a76148b7",
     );
   });
 
@@ -133,10 +146,14 @@ describe("Adsterra Security, Isolation & Responsive Selection", () => {
     expect(coordinator.claimSlot("HOME_BOTTOM")).toBe(false);
 
     expect(
-      coordinator.claimContainerId("container-4450e4289b4eae9cabcf57f2d7ede996")
+      coordinator.claimContainerId(
+        "container-4450e4289b4eae9cabcf57f2d7ede996",
+      ),
     ).toBe(true);
     expect(
-      coordinator.claimContainerId("container-4450e4289b4eae9cabcf57f2d7ede996")
+      coordinator.claimContainerId(
+        "container-4450e4289b4eae9cabcf57f2d7ede996",
+      ),
     ).toBe(false);
   });
 
@@ -144,15 +161,27 @@ describe("Adsterra Security, Isolation & Responsive Selection", () => {
     const onlyLeaderboard = (size: string) => size === "728x90";
     const onlyNative = (size: string) => size === "native-4x1";
 
-    expect(selectResponsiveAdSizeForContainer("TOOL_TOP", 752, onlyLeaderboard)).toBe("728x90");
-    expect(selectResponsiveAdSizeForContainer("TOOL_TOP", 700, onlyLeaderboard)).toBeNull();
-    expect(selectResponsiveAdSizeForContainer("TOOL_CONTENT", 320, onlyNative)).toBe("native-4x1");
+    expect(
+      selectResponsiveAdSizeForContainer("TOOL_TOP", 752, onlyLeaderboard),
+    ).toBe("728x90");
+    expect(
+      selectResponsiveAdSizeForContainer("TOOL_TOP", 700, onlyLeaderboard),
+    ).toBeNull();
+    expect(
+      selectResponsiveAdSizeForContainer("TOOL_CONTENT", 320, onlyNative),
+    ).toBe("native-4x1");
   });
 
   it("enforces privacy-protective ad modes and regional detection without assuming Adsterra is cookieless", () => {
-    expect(AD_PROVIDER_CAPABILITIES.adsterra.supportsCookielessContextual).toBe(false);
-    expect(AD_PROVIDER_CAPABILITIES.adsterra.supportsLimitedNoConsent).toBe(false);
-    expect(AD_PROVIDER_CAPABILITIES.adsterra.requiresConsentForTrackingScripts).toBe(true);
+    expect(AD_PROVIDER_CAPABILITIES.adsterra.supportsCookielessContextual).toBe(
+      false,
+    );
+    expect(AD_PROVIDER_CAPABILITIES.adsterra.supportsLimitedNoConsent).toBe(
+      false,
+    );
+    expect(
+      AD_PROVIDER_CAPABILITIES.adsterra.requiresConsentForTrackingScripts,
+    ).toBe(true);
 
     expect(detectVisitorRegion("Asia/Kolkata")).toBe("IN");
     expect(detectVisitorRegion("Europe/London")).toBe("UK");
@@ -166,7 +195,7 @@ describe("Adsterra Security, Isolation & Responsive Selection", () => {
         isPublicRouteAllowed: false,
         advertisingConsentGranted: true,
         region: "US",
-      })
+      }),
     ).toBe("DISABLED");
 
     expect(
@@ -175,12 +204,10 @@ describe("Adsterra Security, Isolation & Responsive Selection", () => {
         isPublicRouteAllowed: true,
         advertisingConsentGranted: false,
         region: "EEA",
-      })
+      }),
     ).toBe("DISABLED");
 
-    // When ads are disabled in config, download consent gating is inactive
-    expect(requiresAdvertisingConsentForDownload("IN")).toBe(false);
-    expect(requiresAdvertisingConsentForDownload("EEA")).toBe(false);
-    expect(requiresAdvertisingConsentForDownload("UK")).toBe(false);
+    expect(ADS_FEATURE_FLAGS.mandatoryAdGate).toBe(false);
+    expect(ADS_FEATURE_FLAGS.workspaceAdsEnabled).toBe(false);
   });
 });

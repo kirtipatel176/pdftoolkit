@@ -164,7 +164,7 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
               className="size-4 shrink-0 text-[var(--color-success)]"
               aria-hidden="true"
             />
-            100% Free · Browser-Local QPDF Compression · No Watermark
+            Free · Files stay on your device · No watermark
           </p>
         </section>
       </div>
@@ -207,6 +207,44 @@ export function CompressTargetLandingPage({ slug }: { slug: string }) {
         <a href={workspaceHref} className="inline-block underline">
           Open a separate {spec.label} workspace
         </a>
+      </section>
+
+      <section
+        className="pdf-tool-section space-y-2"
+        aria-labelledby="target-over"
+      >
+        <h2 id="target-over">Still over {spec.label}?</h2>
+        <p>
+          If you have the source document, export it as a PDF instead of taking
+          screenshots. For a scan, crop empty borders and check that small print
+          and stamps are still readable. Keep every page the form requires.
+        </p>
+        <nav
+          aria-label="PDF size help"
+          className="flex flex-wrap gap-x-5 text-sm font-medium text-[var(--color-primary-hover)]"
+        >
+          <Link
+            prefetch={false}
+            href="/guides/how-to-compress-a-scanned-pdf/"
+            className="inline-flex min-h-11 items-center underline"
+          >
+            Compress a scanned PDF
+          </Link>
+          <Link
+            prefetch={false}
+            href="/guides/why-is-my-pdf-file-so-large/"
+            className="inline-flex min-h-11 items-center underline"
+          >
+            Find out why a PDF is large
+          </Link>
+          <Link
+            prefetch={false}
+            href="/guides/how-to-prepare-pdf-for-online-applications/"
+            className="inline-flex min-h-11 items-center underline"
+          >
+            Check a PDF for an online form
+          </Link>
+        </nav>
       </section>
 
       <section className="pdf-tool-section" aria-labelledby="target-best-for">

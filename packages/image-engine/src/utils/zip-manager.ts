@@ -9,6 +9,13 @@ export class ImageZipBundleManager {
     files: readonly ImageGeneratedFile[],
     archiveFilename: string,
   ): ImageGeneratedFile {
+    return this.createBatch(files, archiveFilename).zipBundle;
+  }
+
+  static createBatch(
+    files: readonly ImageGeneratedFile[],
+    archiveFilename: string,
+  ): { outputs: ImageGeneratedFile[]; zipBundle: ImageGeneratedFile } {
     if (files.length === 0) {
       throw new ImageLoadError(
         "ZIP_GENERATION_FAILED",
@@ -17,6 +24,7 @@ export class ImageZipBundleManager {
     }
 
     const entries: Record<string, Uint8Array> = {};
+    const outputs: ImageGeneratedFile[] = [];
     const usedNames = new Set<string>();
     let totalRawBytes = 0;
 
@@ -30,17 +38,19 @@ export class ImageZipBundleManager {
       }
 
       let safeName = FilenameSanitizer.sanitize(file.filename, file.format);
-      if (usedNames.has(safeName)) {
+      if (usedNames.has(safeName.toLowerCase())) {
         const dotIdx = safeName.lastIndexOf(".");
         const stem = dotIdx > 0 ? safeName.slice(0, dotIdx) : safeName;
         const ext = dotIdx > 0 ? safeName.slice(dotIdx) : "";
         let counter = 2;
-        while (usedNames.has(`${stem}-${counter}${ext}`)) {
+        while (usedNames.has(`${stem}-${counter}${ext}`.toLowerCase())) {
           counter++;
         }
         safeName = `${stem}-${counter}${ext}`;
       }
-      usedNames.add(safeName);
+      usedNames.add(safeName.toLowerCase());
+      // Keep individual saves and their ZIP entries in sync without copying bytes.
+      outputs.push({ ...file, filename: safeName });
       entries[safeName] = file.bytes;
     }
 
@@ -53,10 +63,13 @@ export class ImageZipBundleManager {
     }
 
     return {
-      filename: FilenameSanitizer.sanitize(archiveFilename, "zip"),
-      bytes: zipBytes,
-      mimeType: "application/zip",
-      format: "zip",
+      outputs,
+      zipBundle: {
+        filename: FilenameSanitizer.sanitize(archiveFilename, "zip"),
+        bytes: zipBytes,
+        mimeType: "application/zip",
+        format: "zip",
+      },
     };
   }
 }
