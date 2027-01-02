@@ -78,11 +78,11 @@ export function finalizeImageResult(params: {
   targetAchieved?: boolean;
   appliedQuality?: number;
 }): ImageProcessResult {
-  const { ctx, outputs, warnings } = params;
-  const zipBundle =
-    outputs.length > 1
-      ? ImageZipBundleManager.createArchive(outputs, params.zipArchiveName)
-      : undefined;
+  const { ctx, warnings } = params;
+  const { outputs, zipBundle } =
+    params.outputs.length > 1
+      ? ImageZipBundleManager.createBatch(params.outputs, params.zipArchiveName)
+      : { outputs: params.outputs, zipBundle: undefined };
 
   if (zipBundle) {
     validateImageOutput(zipBundle);

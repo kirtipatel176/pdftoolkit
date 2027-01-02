@@ -24,6 +24,7 @@ export function ManualDownloadButton({
 }: ManualDownloadButtonProps) {
   return (
     <Button
+      type="button"
       variant="primary"
       disabled={disabled}
       aria-describedby={describedBy}

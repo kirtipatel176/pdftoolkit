@@ -3,7 +3,6 @@
 import * as React from "react";
 import {
   ArrowLeft,
-  Download,
   Lock,
   LockKeyhole,
   RotateCcw,
@@ -14,12 +13,12 @@ import {
 import {
   COMPRESSION_LIMITS,
   DEVICE_PROCESSING_LIMITS,
+  DOWNLOAD_AD_CONFIG,
   GLOBAL_PROCESSING_LIMITS,
   formatDecimalBytes,
   kbToBytes,
   mbToBytes,
 } from "@pdftoolkit/config";
-import { triggerBrowserDownload } from "@pdftoolkit/download-manager";
 import {
   fileSize,
   imageTargets,
@@ -36,7 +35,6 @@ import type {
 import type {
   ImageCompressionMode,
   ImageFormat,
-  ImageGeneratedFile,
   ImageProcessResult,
   ImageResizeMode,
   ImageToolId,
@@ -58,8 +56,9 @@ import {
 import { ProcessingProgressCard } from "@/components/processing/processing-progress-card";
 import { ProcessingCancellationDialog } from "@/components/processing/processing-cancel-dialog";
 import { ProcessingNotice } from "@/components/processing/processing-notice";
+import { IndividualDownloadButton } from "@/components/results/individual-download-button";
 import { ProcessingErrorCard } from "@/components/processing/processing-error-card";
-import { DownloadAdControllerView } from "@/components/ads/download-ad-controller";
+import { ProcessingSuccessCard } from "@/components/results/result-summary";
 import {
   TOOL_PROCESSING_HEADINGS,
   buildProcessingStages,
@@ -142,14 +141,6 @@ function createFirstImagePreviewUrl(
     type: first.mimeType,
   });
   return URL.createObjectURL(blob);
-}
-
-function triggerIndividualDownload(file: ImageGeneratedFile): void {
-  triggerBrowserDownload(
-    new Uint8Array(file.bytes),
-    file.filename,
-    file.mimeType,
-  );
 }
 
 function computePreviewResizeDims(params: {
@@ -707,7 +698,10 @@ export function ImageToolWorkspace({
       setResultObjectUrl(objUrl);
       setOriginalPreviewUrl(origUrl);
       setGeneratedPreviewUrl(previewUrl);
-      setResultTimestamps({ createdAt: now, expiresAt: now + 15 * 60 * 1000 });
+      setResultTimestamps({
+        createdAt: now,
+        expiresAt: now + DOWNLOAD_AD_CONFIG.temporaryOutputRetentionMs,
+      });
       setEngineResult(res);
       setFocusStatus("complete");
     } catch (err) {
@@ -943,13 +937,12 @@ export function ImageToolWorkspace({
 
           {mappedProcessingResult && engineResult ? (
             <div className="space-y-6">
-              <DownloadAdControllerView
+              <ProcessingSuccessCard
+                key={mappedProcessingResult.jobId}
                 result={mappedProcessingResult}
                 shareSource={primaryOutput}
-                adEligible={tool.adEligible}
-                onDownloaded={() => {}}
                 onProcessAnother={handleResetAll}
-                onCleanup={() => {
+                onDeleteFile={() => {
                   cleanup();
                   handleResetAll();
                 }}
@@ -1029,9 +1022,9 @@ export function ImageToolWorkspace({
                     </span>
                   </div>
                   <ul className="divide-y divide-[var(--color-border)]">
-                    {engineResult.outputs.map((out) => (
+                    {engineResult.outputs.map((out, index) => (
                       <li
-                        key={out.filename}
+                        key={`${engineResult.jobId}-${index}`}
                         className="flex items-center justify-between gap-3 py-2.5 text-xs"
                       >
                         <div className="min-w-0">
@@ -1046,17 +1039,11 @@ export function ImageToolWorkspace({
                             {` · ${formatDecimalBytes(out.bytes.length)}`}
                           </p>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => triggerIndividualDownload(out)}
-                          className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-[var(--radius-button)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-semibold text-[var(--color-heading)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] cursor-pointer"
-                        >
-                          <Download
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-                          <span>Save</span>
-                        </button>
+                        <IndividualDownloadButton
+                          file={out}
+                          expiresAt={mappedProcessingResult.expiresAt}
+                          compact
+                        />
                       </li>
                     ))}
                   </ul>

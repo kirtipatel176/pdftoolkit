@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { triggerObjectUrlDownload } from "@pdftoolkit/download-manager";
+import { triggerBrowserDownload } from "@pdftoolkit/download-manager";
 
 export function Share({
   name,
@@ -62,9 +62,7 @@ export function Save({ blob, name }: { blob: Blob; name: string }) {
         type="button"
         className="primary"
         onClick={() => {
-          const url = URL.createObjectURL(blob);
-          setFailed(!triggerObjectUrlDownload(url, name));
-          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          setFailed(!triggerBrowserDownload(blob, name));
         }}
       >
         Download {name.split(".").pop()?.toUpperCase()}

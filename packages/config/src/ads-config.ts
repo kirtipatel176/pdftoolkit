@@ -22,7 +22,6 @@ declare const process: {
     readonly NEXT_PUBLIC_ADS_EMERGENCY_KILL_SWITCH?: string;
     readonly NEXT_PUBLIC_DIRECT_SPONSOR_NAME?: string;
     readonly NEXT_PUBLIC_DIRECT_SPONSOR_URL?: string;
-    readonly NEXT_PUBLIC_REQUIRE_CONSENT_FOR_DOWNLOAD?: string;
   };
 };
 
@@ -36,15 +35,40 @@ function parseFlag(value: string | undefined, fallback: boolean): boolean {
 
 export const ADS_FEATURE_FLAGS = {
   enabled: parseFlag(process.env.NEXT_PUBLIC_ADS_ENABLED, false),
-  provider: (process.env.NEXT_PUBLIC_ADS_PROVIDER?.trim() || "adsterra") as "adsterra" | "none",
-  contextualAdsEnabled: parseFlag(process.env.NEXT_PUBLIC_CONTEXTUAL_ADS_ENABLED, false),
-  limitedAdsEnabled: parseFlag(process.env.NEXT_PUBLIC_LIMITED_ADS_ENABLED, false),
-  personalizedAdsEnabled: parseFlag(process.env.NEXT_PUBLIC_PERSONALIZED_ADS_ENABLED, true),
-  bannersEnabled: parseFlag(process.env.NEXT_PUBLIC_ADSTERRA_BANNERS_ENABLED, true),
-  nativeBannerEnabled: parseFlag(process.env.NEXT_PUBLIC_ADSTERRA_NATIVE_ENABLED, true),
-  socialBarEnabled: parseFlag(process.env.NEXT_PUBLIC_ADSTERRA_SOCIAL_BAR_ENABLED, false),
-  popunderEnabled: parseFlag(process.env.NEXT_PUBLIC_ADSTERRA_POPUNDER_ENABLED, false),
-  smartlinkEnabled: parseFlag(process.env.NEXT_PUBLIC_ADSTERRA_SMARTLINK_ENABLED, false),
+  provider: (process.env.NEXT_PUBLIC_ADS_PROVIDER?.trim() || "adsterra") as
+    "adsterra" | "none",
+  contextualAdsEnabled: parseFlag(
+    process.env.NEXT_PUBLIC_CONTEXTUAL_ADS_ENABLED,
+    false,
+  ),
+  limitedAdsEnabled: parseFlag(
+    process.env.NEXT_PUBLIC_LIMITED_ADS_ENABLED,
+    false,
+  ),
+  personalizedAdsEnabled: parseFlag(
+    process.env.NEXT_PUBLIC_PERSONALIZED_ADS_ENABLED,
+    true,
+  ),
+  bannersEnabled: parseFlag(
+    process.env.NEXT_PUBLIC_ADSTERRA_BANNERS_ENABLED,
+    true,
+  ),
+  nativeBannerEnabled: parseFlag(
+    process.env.NEXT_PUBLIC_ADSTERRA_NATIVE_ENABLED,
+    true,
+  ),
+  socialBarEnabled: parseFlag(
+    process.env.NEXT_PUBLIC_ADSTERRA_SOCIAL_BAR_ENABLED,
+    false,
+  ),
+  popunderEnabled: parseFlag(
+    process.env.NEXT_PUBLIC_ADSTERRA_POPUNDER_ENABLED,
+    false,
+  ),
+  smartlinkEnabled: parseFlag(
+    process.env.NEXT_PUBLIC_ADSTERRA_SMARTLINK_ENABLED,
+    false,
+  ),
   videoAdsEnabled: parseFlag(process.env.NEXT_PUBLIC_VIDEO_ADS_ENABLED, false),
   mandatoryAdGate: false,
   automaticDownload: parseFlag(process.env.NEXT_PUBLIC_AUTO_DOWNLOAD, false),
@@ -52,26 +76,11 @@ export const ADS_FEATURE_FLAGS = {
   maxDisplayAdsPerPage: 2,
   lazyLoading: true,
   consentRequiredWhereApplicable: true,
-  requireConsentForDownload: parseFlag(process.env.NEXT_PUBLIC_REQUIRE_CONSENT_FOR_DOWNLOAD, true),
-  emergencyKillSwitch: parseFlag(process.env.NEXT_PUBLIC_ADS_EMERGENCY_KILL_SWITCH, false),
+  emergencyKillSwitch: parseFlag(
+    process.env.NEXT_PUBLIC_ADS_EMERGENCY_KILL_SWITCH,
+    false,
+  ),
 } as const;
-
-/**
- * Returns true when advertising cookie acceptance is required before downloading.
- * Never enforces a cookie-wall restriction in EEA or UK where GDPR/UK GDPR invalidates forced consent.
- */
-export function requiresAdvertisingConsentForDownload(region: AdRegionCode): boolean {
-  if (!ADS_FEATURE_FLAGS.enabled || ADS_FEATURE_FLAGS.emergencyKillSwitch) {
-    return false;
-  }
-  if (!ADS_FEATURE_FLAGS.requireConsentForDownload) {
-    return false;
-  }
-  if (region === "EEA" || region === "UK") {
-    return false;
-  }
-  return true;
-}
 
 export const DIRECT_SPONSOR = {
   name: process.env.NEXT_PUBLIC_DIRECT_SPONSOR_NAME?.trim() ?? "",
@@ -172,7 +181,10 @@ export function resolveEffectiveAdPrivacyMode(params: {
 
   const capabilities = AD_PROVIDER_CAPABILITIES[provider];
 
-  if (params.advertisingConsentGranted && ADS_FEATURE_FLAGS.personalizedAdsEnabled) {
+  if (
+    params.advertisingConsentGranted &&
+    ADS_FEATURE_FLAGS.personalizedAdsEnabled
+  ) {
     return "STANDARD";
   }
 

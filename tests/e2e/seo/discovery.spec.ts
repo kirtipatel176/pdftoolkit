@@ -3,6 +3,10 @@ import { expect, test } from "@playwright/test";
 test("homepage opens canonical size results by keyboard and keeps private presets isolated", async ({
   page,
 }) => {
+  // A static export may remain online across the New Year.
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.clock.setFixedTime(new Date("2035-01-01T12:00:00Z"));
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
   const quick = page.getByRole("navigation", { name: "Quick tools" });
@@ -13,6 +17,7 @@ test("homepage opens canonical size results by keyboard and keeps private preset
   await expect(page.getByRole("option").first()).toContainText(
     "Compress PDF to 100 KB",
   );
+  expect(errors).toEqual([]);
   await search.press("Enter");
   await expect(page).toHaveURL(/\/compress-pdf-to-100kb\/$/);
   await expect(page.locator("link[rel=canonical]")).toHaveAttribute(

@@ -226,18 +226,71 @@ test.describe("Phase 6 E2E: Image Tools Hub, All 9 P0 Tools, Security & Responsi
     expect(checkPng.width).toBe(240);
     expect(checkPng.height).toBe(180);
 
-    // 3. Batch compression produces ZIP
+    // 3. Advertising consent must never change ZIP or individual saves.
+    await page.context().route(/^https:\/\//, (route) => route.abort());
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "pdftoolkit_ad_consent_v1",
+        JSON.stringify({
+          status: "custom",
+          advertising: true,
+          analytics: false,
+        }),
+      );
+    });
+    const popups: Page[] = [];
+    page.on("popup", (popup) => popups.push(popup));
+    await page.clock.install();
     await page.goto("/workspace/compress-image/");
     await page.locator('input[type="file"]').setInputFiles([
       { name: "one.jpg", mimeType: "image/jpeg", buffer: jpg },
-      { name: "two.jpg", mimeType: "image/jpeg", buffer: jpg },
+      {
+        name: "one.jpg",
+        mimeType: "image/jpeg",
+        buffer: makeBrowserImageFixture("jpg", 320, 240),
+      },
     ]);
     await page
       .getByRole("button", { name: "Compress Image", exact: true })
       .click();
     const zipBytes = await downloadImageResultBytes(page);
     const entries = unzipSync(zipBytes);
-    expect(Object.keys(entries)).toHaveLength(2);
+    expect(Object.keys(entries)).toEqual([
+      "one-compressed.jpg",
+      "one-compressed-2.jpg",
+    ]);
+
+    const individual = page.getByRole("region", {
+      name: "Individual processed images",
+    });
+    const saves = individual.getByRole("button", { name: /^Save / });
+    await expect(saves).toHaveCount(2);
+    // Simulate a browser that refuses the first individual save.
+    await page.evaluate(() => {
+      const original = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        HTMLAnchorElement.prototype.click = original;
+        throw new Error("Download unavailable");
+      };
+    });
+    await saves.first().click();
+    await expect(individual.getByRole("alert")).toBeVisible();
+    for (const save of await saves.all()) {
+      const [download] = await Promise.all([
+        page.waitForEvent("download", { timeout: 5_000 }),
+        save.click(),
+      ]);
+      const bytes = new Uint8Array(fs.readFileSync(await download.path()));
+      expect(bytes).toEqual(entries[download.suggestedFilename()]);
+    }
+    await expect(individual.getByRole("alert")).toHaveCount(0);
+    expect(popups).toHaveLength(0);
+    await page.clock.fastForward("00:16:00");
+    await expect(saves.first()).toBeDisabled();
+    await expect(saves.last()).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Download ZIP" }),
+    ).toBeDisabled();
   });
 
   test("Resize Image and Crop Image process images to exact output dimensions", async ({
