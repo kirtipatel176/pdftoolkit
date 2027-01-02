@@ -1,18 +1,22 @@
 import type { FileValidationPipelineResult } from "@pdftoolkit/types";
 import type { WorkerValidationRequest } from "@pdftoolkit/worker-manager";
 
-// Terminating a dedicated worker also stops synchronous parsing/WASM on timeout.
+const STARTUP_TIMEOUT_MS = 30_000;
+const VALIDATION_TIMEOUT_MS = 15_000;
+
 export function validateInWorker(
   request: WorkerValidationRequest,
 ): Promise<FileValidationPipelineResult> {
   return new Promise((resolve) => {
-    const worker = new Worker(
-      new URL("../workers/validation.worker.ts", import.meta.url),
-      { type: "module" },
-    );
+    let worker: Worker | undefined;
+    let timer: ReturnType<typeof setTimeout>;
+    let phase: "starting" | "validating" | "finished" = "starting";
+
     const finish = (result: FileValidationPipelineResult) => {
+      if (phase === "finished") return;
+      phase = "finished";
       clearTimeout(timer);
-      worker.terminate();
+      worker?.terminate();
       resolve(result);
     };
     const fail = (errorCode: "PROCESSING_TIMEOUT" | "WORKER_FAILURE") =>
@@ -24,13 +28,47 @@ export function validateInWorker(
         sanitizedFilename: request.filename,
         warnings: [],
       });
-    const timer = setTimeout(() => fail("PROCESSING_TIMEOUT"), 15_000);
-    worker.onmessage = ({ data }) => {
-      if (data.jobId === request.jobId && data.type === "VALIDATION_RESULT")
-        finish(data.payload);
-      else fail("WORKER_FAILURE");
-    };
+
+    try {
+      worker = new Worker(
+        new URL("../workers/validation.worker.ts", import.meta.url),
+        { type: "module" },
+      );
+    } catch {
+      fail("WORKER_FAILURE");
+      return;
+    }
+
+    // Downloading the worker and its modules is separate from parsing a file.
+    timer = setTimeout(() => fail("WORKER_FAILURE"), STARTUP_TIMEOUT_MS);
     worker.onerror = worker.onmessageerror = () => fail("WORKER_FAILURE");
-    worker.postMessage(request, [request.buffer]);
+    worker.onmessage = ({ data }) => {
+      if (phase === "finished") return;
+      if (phase === "starting" && data?.type === "VALIDATION_READY") {
+        clearTimeout(timer);
+        phase = "validating";
+        // Keep the hard parsing limit, even if the worker stalls synchronously.
+        timer = setTimeout(
+          () => fail("PROCESSING_TIMEOUT"),
+          VALIDATION_TIMEOUT_MS,
+        );
+        try {
+          worker.postMessage(request, [request.buffer]);
+        } catch {
+          fail("WORKER_FAILURE");
+        }
+        return;
+      }
+      if (
+        phase === "validating" &&
+        data?.jobId === request.jobId &&
+        data.type === "VALIDATION_RESULT" &&
+        typeof data.payload?.accepted === "boolean"
+      ) {
+        finish(data.payload);
+      } else {
+        fail("WORKER_FAILURE");
+      }
+    };
   });
 }

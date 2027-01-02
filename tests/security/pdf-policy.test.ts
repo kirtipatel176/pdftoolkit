@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PDFDocument, PDFName, PDFString, PDFHexString } from "pdf-lib";
 import { zlibSync } from "fflate";
 import {
@@ -409,38 +409,90 @@ describe("Document-aware upload and output policy", () => {
 });
 
 describe("Upload worker and validation messages", () => {
-  it("terminates a stalled validation worker after 15 seconds", async () => {
+  async function startValidation() {
     const { validateInWorker } =
       await import("../../apps/web/src/lib/validation-worker-client");
-    vi.useFakeTimers();
-    const terminate = vi.fn();
+    const worker = {
+      postMessage: vi.fn(),
+      terminate: vi.fn(),
+      onmessage: vi.fn<(event: { data: unknown }) => void>(),
+    };
     vi.stubGlobal(
       "Worker",
       class {
-        postMessage() {}
-        terminate = terminate;
+        constructor() {
+          return worker;
+        }
       },
     );
-    try {
-      const pending = validateInWorker({
-        type: "VALIDATE_FILE",
-        jobId: "one",
-        deviceClass: "mobile",
-        baseOrigin: "https://example.org",
-        filename: "file.pdf",
-        buffer: new ArrayBuffer(32),
-        allowedFormats: ["pdf"],
-        maxFileSizeBytes: mbToBytes(10),
-      });
-      vi.advanceTimersByTime(14999);
-      expect(terminate).not.toHaveBeenCalled();
-      vi.advanceTimersByTime(1);
-      expect((await pending).errorCode).toBe("PROCESSING_TIMEOUT");
-      expect(terminate).toHaveBeenCalledOnce();
-    } finally {
+    const pending = validateInWorker({
+      type: "VALIDATE_FILE",
+      jobId: "one",
+      deviceClass: "mobile",
+      baseOrigin: "https://example.org",
+      filename: "file.pdf",
+      buffer: new ArrayBuffer(32),
+      allowedFormats: ["pdf"],
+      maxFileSizeBytes: mbToBytes(10),
+    });
+    return {
+      worker,
+      pending,
+      ready: () => worker.onmessage({ data: { type: "VALIDATION_READY" } }),
+    };
+  }
+  describe("validation worker timing", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
       vi.unstubAllGlobals();
       vi.useRealTimers();
-    }
+    });
+
+    it("does not spend the 15 second validation budget loading the worker", async () => {
+      const { worker, pending, ready } = await startValidation();
+      vi.advanceTimersByTime(20_000);
+      expect(worker.postMessage).not.toHaveBeenCalled();
+      ready();
+      expect(worker.postMessage).toHaveBeenCalledOnce();
+      vi.advanceTimersByTime(14_999);
+      expect(worker.terminate).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect((await pending).errorCode).toBe("PROCESSING_TIMEOUT");
+      expect(worker.terminate).toHaveBeenCalledOnce();
+    });
+    it("terminates a stalled startup without transferring the file", async () => {
+      const { worker, pending, ready } = await startValidation();
+      vi.advanceTimersByTime(30_000);
+      ready();
+      expect((await pending).errorCode).toBe("WORKER_FAILURE");
+      expect(worker.terminate).toHaveBeenCalledOnce();
+      expect(worker.postMessage).not.toHaveBeenCalled();
+    });
+    it("accepts a matching response after a slow start and clears both timers", async () => {
+      const { worker, pending, ready } = await startValidation();
+      vi.advanceTimersByTime(19_000);
+      ready();
+      worker.onmessage({
+        data: {
+          type: "VALIDATION_RESULT",
+          jobId: "one",
+          payload: { accepted: true },
+        },
+      });
+      expect((await pending).accepted).toBe(true);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(worker.terminate).toHaveBeenCalledOnce();
+    });
+    it("never transfers the same file twice or extends the timeout for a duplicate ready message", async () => {
+      const { worker, pending, ready } = await startValidation();
+      ready();
+      ready();
+      expect((await pending).errorCode).toBe("WORKER_FAILURE");
+      expect(worker.postMessage).toHaveBeenCalledOnce();
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
   it("uses calculated sizes in guidance for a large file", async () => {
     const r = await validate(new Uint8Array(mbToBytes(24)));

@@ -38,3 +38,6 @@ self.onmessage = async (event: MessageEvent<unknown>) => {
     self.postMessage({ jobId, type: "VALIDATION_ERROR" });
   }
 };
+
+// The client transfers the file only after module loading has completed.
+self.postMessage({ type: "VALIDATION_READY" });
